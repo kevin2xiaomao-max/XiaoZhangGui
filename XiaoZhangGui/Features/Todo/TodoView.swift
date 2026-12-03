@@ -76,7 +76,7 @@ struct TodoView: View {
             }
         }
         .accessibilityIdentifier(V371AccessibilityID.screenTodo)
-        .v371Canvas()
+        .qaCanvas()
         // V3.8.1 P0-2：共享浮动 Tab 栏底部避让（safeAreaInset，非内容内 Spacer）。
         .v32PageBottomInset()
         .navigationTitle("待办")
@@ -645,7 +645,7 @@ private struct RecordEditorSheet: View {
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
-        .v371Canvas()
+        .qaCanvas()
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .onChange(of: selectedItem) { _, item in

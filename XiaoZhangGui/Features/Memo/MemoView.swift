@@ -43,7 +43,7 @@ struct MemoView: View {
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenMemo)
-        .v371Canvas()
+        .qaCanvas()
         .navigationTitle("备忘记录")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

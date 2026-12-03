@@ -20,7 +20,7 @@ struct DailyReportSheet: View {
                 .padding(.bottom, 28)
             }
             .scrollIndicators(.hidden)
-            .v371Canvas()
+            .qaCanvas()
             .navigationTitle("今日经营日报")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

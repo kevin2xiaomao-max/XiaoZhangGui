@@ -65,7 +65,7 @@ struct ExpiryView: View {
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenExpiry)
-        .v371Canvas()
+        .qaCanvas()
         .navigationTitle("临期提醒")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

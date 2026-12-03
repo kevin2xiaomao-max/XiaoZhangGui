@@ -104,7 +104,7 @@ struct CustomerView: View {
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenCustomer)
-        .v371Canvas()
+        .qaCanvas()
         .navigationTitle("客户配送")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -194,11 +194,11 @@ struct CustomerView: View {
     private func swipeActions(for request: CustomerRequest) -> [CustomerSwipeAction] {
         switch request.statusEnum {
         case .pending:
-            return [CustomerSwipeAction(title: "开始配送", systemName: "bicycle", tint: V371.Colors.blue) {
+            return [CustomerSwipeAction(title: "开始配送", systemName: "bicycle", tint: QuietAtlasTokens.passportTealTop) {
                 advance(request)
             }]
         case .delivering:
-            return [CustomerSwipeAction(title: "完成", systemName: "checkmark", tint: V371.Colors.blue) {
+            return [CustomerSwipeAction(title: "完成", systemName: "checkmark", tint: QuietAtlasTokens.passportTealTop) {
                 advance(request)
             }]
         case .done:
@@ -227,10 +227,11 @@ private struct CustomerWorkRow: View {
     }
 
     /// 彩色微状态只用于 icon / badge（§2-D）。
+    /// Quiet Atlas：配送中状态改用 Atlas Teal（#0E6B6B，配送场景专属色），其余语义不变。
     private var statusColor: Color {
         switch status {
         case .pending: return V400Tokens.warningInk
-        case .delivering: return V400Tokens.infoInk
+        case .delivering: return QuietAtlasTokens.passportTealTop
         case .done: return V400Tokens.greenInk
         }
     }
@@ -262,9 +263,9 @@ private struct CustomerWorkRow: View {
                     Button(action: onAdvance) {
                         Image(systemName: status == .pending ? "bicycle" : "checkmark")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(V371.Colors.blue)
+                            .foregroundStyle(QuietAtlasTokens.passportTealTop)
                             .frame(width: 44, height: 44)
-                            .background(V371.Colors.tinted(V371.Colors.blue), in: Circle())
+                            .background(QuietAtlasTokens.passportTealTop.opacity(0.12), in: Circle())
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)

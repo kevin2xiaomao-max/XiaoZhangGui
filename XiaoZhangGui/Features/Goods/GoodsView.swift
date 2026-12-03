@@ -45,7 +45,7 @@ struct GoodsView: View {
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenGoods)
-        .v371Canvas()
+        .qaCanvas()
         .navigationTitle("临时商品")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

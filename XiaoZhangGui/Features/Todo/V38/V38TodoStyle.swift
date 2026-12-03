@@ -8,15 +8,16 @@ import SwiftUI
 /// - Page 16pt，Section 24pt，Group radius 20pt，行高 ≥60pt，触点 ≥44pt
 /// - 统计数字 SF Rounded 等宽；不引入第三方字体
 enum V38TodoStyle {
-    /// 低饱和经营绿（Accent）：与 Home 同一来源，避免色值漂移。
-    static var businessGreen: Color { V400Tokens.greenInk }
+    /// Quiet Atlas：待办强调统一为唯一系统蓝（进度 / 筛选 / 完成标记同一来源）。
+    /// 名称保留 businessGreen 以兼容既有调用点，色值已切换，勿按名误读。
+    static var businessGreen: Color { QuietAtlasTokens.accent }
     /// Hero 深墨绿（与 Home 同一来源，Todo 仅用于进度强调，不铺满屏）。
     static var heroBackground: Color { V38HomeStyle.heroBackground }
 
-    /// Section 标题（与 Home 同规格：20pt bold）。
-    static let sectionTitle: Font = V38HomeStyle.sectionTitle
-    /// 进度大数字：SF Rounded 等宽。
-    static let statNumber: Font = V400Tokens.serifAmount(size: 32, relativeTo: .title).weight(.semibold)
+    /// Quiet Atlas：分节标题改用 QA 字阶（17 semibold，Editorial 分节）。
+    static let sectionTitle: Font = QuietAtlasTokens.sectionHead
+    /// 进度大数字：Native 中等字重等宽（代衬线粗体）。
+    static let statNumber: Font = QuietAtlasTokens.figure(size: 32).monospacedDigit()
     /// 进度标签。
     static let statLabel: Font = .footnote
 

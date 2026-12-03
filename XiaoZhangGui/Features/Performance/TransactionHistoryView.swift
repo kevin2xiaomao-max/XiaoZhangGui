@@ -34,7 +34,8 @@ struct TransactionHistoryView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(V371.Colors.canvas)
+        // Quiet Atlas：交易记录画布（Native Minimal）。
+        .background(QuietAtlasTokens.canvas)
         .safeAreaPadding(.bottom, 20)
         .accessibilityIdentifier(V371AccessibilityID.screenTransactions)
         .navigationTitle("全部交易")
@@ -67,9 +68,10 @@ private struct TransactionHistoryRow: View {
             }
             Spacer(minLength: 8)
             Text((record.kind == .income ? "+" : "-") + Fmt.money(record.amount))
-                .font(V400Tokens.serifAmount(size: 17, relativeTo: .body))
-                .foregroundStyle(record.kind == .income ? V371.Colors.blue : V371.Colors.red)
-                .monospacedDigit()
+                // Quiet Atlas：金额一律 ink + 正负号（Native 规则），不用衬线、不用红蓝染金额；
+                // 收支方向由正负号与左侧图标表达。
+                .font(QuietAtlasTokens.rowValue)
+                .foregroundStyle(QuietAtlasTokens.ink)
         }
         .padding(.vertical, 4)
         .frame(minHeight: 60)
