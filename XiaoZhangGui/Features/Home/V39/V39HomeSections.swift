@@ -34,7 +34,9 @@ struct V39HeroCard: View {
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white.opacity(0.72))
                     Text("¥" + Fmt.groupedAmount(monthRevenue))
-                        .font(Font.custom("Georgia", fixedSize: heroAmountSize).monospacedDigit().weight(.semibold))
+                        // Quiet Atlas：大数字按 Native 规则（系统字体 500 中等字重 + 等宽数字），
+                        // 不再用 Georgia 衬线粗体。
+                        .font(QuietAtlasTokens.figure(size: heroAmountSize).monospacedDigit())
                         .tracking(-1.2)
                         .foregroundStyle(.white)
                         .lineLimit(1)
@@ -82,8 +84,15 @@ struct V39HeroCard: View {
                 }
             }
             .padding(18)
-            .background(V400Tokens.heroBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            // Quiet Atlas：Hero 改为 Atlas 藏青护照卡（深浅两模同渐变，圆角取护照卡 18）。
+            .background(
+                LinearGradient(
+                    colors: [QuietAtlasTokens.passportNavyTop, QuietAtlasTokens.passportNavyBottom],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                ),
+                in: RoundedRectangle(cornerRadius: QuietAtlasTokens.Radius.passport, style: .continuous)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: QuietAtlasTokens.Radius.passport, style: .continuous))
         }
         .buttonStyle(V39PressFeedbackStyle())
         .accessibilityIdentifier("v38.home.hero")
@@ -222,7 +231,8 @@ struct V39TrendCard: View {
                         Spacer(minLength: 8)
                         Text("¥" + Fmt.groupedAmount(total))
                             .font(V400Tokens.serifAmount(size: 20, relativeTo: .title3).weight(.bold))
-                            .foregroundStyle(V400Tokens.greenInk)
+                            // Quiet Atlas：金额一律 ink，不染绿（Native 语义规则）。
+                            .foregroundStyle(QuietAtlasTokens.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .contentTransition(.numericText())
@@ -232,7 +242,8 @@ struct V39TrendCard: View {
                             ForEach(points) { point in
                                 let isToday = point.id == (points.last?.id ?? -1)
                                 RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                    .fill(isToday ? V400Tokens.brandGreen : Color.primary.opacity(0.22))
+                                    // Quiet Atlas：已行进段用唯一强调蓝（Native 图表规则）。
+                                    .fill(isToday ? QuietAtlasTokens.accent : Color.primary.opacity(0.22))
                                     .frame(height: barHeight(for: point))
                                     .frame(maxHeight: 44, alignment: .bottom)
                                     .accessibilityHidden(true)

@@ -107,7 +107,9 @@ struct HomeView: View {
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenHome)
-        .v39Canvas()
+        // Quiet Atlas 阶段 4：首页画布迁移至 QA 画布（Native 暖白/深黑 + 顶部雾气），
+        // 其余页面仍用 v371Canvas，逐页迁移。
+        .qaCanvas()
         // V3.8.1 P0-2：iOS 26/27 浮动 Tab 栏为覆盖层，系统底部安全区不含栏体；
         // 用共享 safeAreaInset 机制让内容可完整滚动到栏上方（禁内容内 Spacer 掩盖）。
         .v32PageBottomInset()

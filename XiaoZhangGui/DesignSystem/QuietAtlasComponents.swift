@@ -3,6 +3,27 @@ import SwiftUI
 /// Quiet Atlas 共享组件。数值全部取自 QuietAtlasTokens（Native + Atlas Visa 规格），
 /// 页面只许调用组件与 Token，禁止在页面内另写颜色 / 圆角 / 阴影。
 
+// MARK: - 页面画布（Native §4 Atmosphere：暖白/深黑 + 顶部雾气）
+
+extension View {
+    /// Quiet Atlas 画布：canvas 满铺 + 顶部 330pt 雾气渐隐（Native Quiet 氛围）。
+    /// 逐页迁移时替代旧画布修饰符；未迁移页面不受影响。
+    func qaCanvas() -> some View {
+        background {
+            ZStack(alignment: .top) {
+                QuietAtlasTokens.canvas
+                LinearGradient(
+                    colors: [QuietAtlasTokens.mist.opacity(0.9), QuietAtlasTokens.mist.opacity(0)],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: 330)
+                .frame(maxHeight: .infinity, alignment: .top)
+            }
+            .ignoresSafeArea()
+        }
+    }
+}
+
 // MARK: - 玻璃面板（Native §4 Glass Panel）
 
 /// 唯一面板形态：玻璃填充 + 材质模糊 + 0.5pt 顶光边 + 全系统唯一阴影。
