@@ -50,16 +50,20 @@ final class V39UnifyContractTests: XCTestCase {
 
     func testHomeSectionHeaderMatchesGlobalTick() throws {
         let homeStyle = try source("XiaoZhangGui/Features/Home/V38/V38HomeStyle.swift")
-        XCTAssertTrue(homeStyle.contains(".fill(V400Tokens.brandGreen)"), "首页 SectionHeader 与共享组件同源")
+        // Quiet Atlas（2026-12-03 用户批准改版）：首页分节竖条改用 QA 唯一强调蓝，
+        // 不再与共享组件的品牌绿竖条同源（共享 SectionHeader 本体不在本轮改动范围）。
+        XCTAssertTrue(homeStyle.contains(".fill(QuietAtlasTokens.accent)"), "首页 SectionHeader 竖条使用 Quiet Atlas 强调蓝")
     }
 
     // MARK: - 经营页 Hero 同语言
 
     func testPerformanceHeroUsesV39CardAndKeepsIdentifier() throws {
         let perf = try source("XiaoZhangGui/Features/Performance/PerformanceView.swift")
-        XCTAssertTrue(perf.contains(".background(V400Tokens.surface"), "V4 经营页使用定稿表面")
+        // Quiet Atlas（2026-12-03 用户批准改版）：经营头卡改用 Atlas 藏青护照卡
+        //（藏青渐变 + 护照圆角），替代 V4 纸面表面与发丝线描边。
+        XCTAssertTrue(perf.contains("QuietAtlasTokens.passportNavyTop"), "经营页头卡使用 Quiet Atlas 藏青护照渐变")
+        XCTAssertTrue(perf.contains("QuietAtlasTokens.Radius.passport"), "经营页头卡使用护照圆角")
         XCTAssertFalse(perf.contains("V39Palette.heroGradient"), "V4 不保留旧全色渐变")
-        XCTAssertTrue(perf.contains(".strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)"), "V4 使用发丝线")
         XCTAssertFalse(perf.contains("V39Palette.heroStroke"), "经营页不可使用日历金")
         XCTAssertTrue(perf.contains("\"v38.performance.hero\""), "Hero 无障碍标识符契约不变")
         XCTAssertTrue(perf.contains("V400Tokens.greenInk"))
