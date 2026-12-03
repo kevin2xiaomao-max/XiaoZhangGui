@@ -95,7 +95,8 @@ struct PerformanceView: View {
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenBusiness)
-        .v371Canvas()
+        // Quiet Atlas 阶段 4：经营页画布迁移至 QA 画布。
+        .qaCanvas()
         // V3.8.1 P0-2：共享浮动 Tab 栏底部避让（safeAreaInset，非内容内 Spacer）。
         .v32PageBottomInset()
         // V3.8 P1-B2：标题与 Tab 口径统一为「经营」（Tab/首页入口/页面标题三处一致）。
@@ -204,10 +205,10 @@ struct PerformanceView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("本月营业额")
                 .font(V38PerformanceStyle.heroLabel)
-                .foregroundStyle(V400Tokens.tertiaryInk)
+                .foregroundStyle(QuietAtlasTokens.passportInk2)
             Text(Fmt.money(header.month))
                 .font(V38PerformanceStyle.heroAmount)
-                .foregroundStyle(.primary)
+                .foregroundStyle(QuietAtlasTokens.passportInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.58)
                 .contentTransition(.numericText())
@@ -219,10 +220,13 @@ struct PerformanceView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .background(V400Tokens.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+        // Quiet Atlas：经营头卡改为 Atlas 藏青护照卡（与首页 Hero 同族，深浅两模同渐变）。
+        .background(
+            LinearGradient(
+                colors: [QuietAtlasTokens.passportNavyTop, QuietAtlasTokens.passportNavyBottom],
+                startPoint: .topLeading, endPoint: .bottomTrailing
+            ),
+            in: RoundedRectangle(cornerRadius: QuietAtlasTokens.Radius.passport, style: .continuous)
         )
         .accessibilityIdentifier("v38.performance.hero")
     }
@@ -231,10 +235,10 @@ struct PerformanceView: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("今日")
                 .font(V371.Typography.rowSubtitle)
-                .foregroundStyle(V400Tokens.tertiaryInk)
+                .foregroundStyle(QuietAtlasTokens.passportInk2)
             Text(Fmt.money(header.today))
                 .font(V38PerformanceStyle.secondaryAmount)
-                .foregroundStyle(.primary)
+                .foregroundStyle(QuietAtlasTokens.passportInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .contentTransition(.numericText())
