@@ -106,6 +106,7 @@ enum MonthlyReportBuilder {
 // MARK: - 月报分享卡片(固定宽度排版,供 ImageRenderer)
 
 struct MonthlyReportCard: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let report: MonthlyReport
     /// 分享图排版宽度:导出固定 390(见 renderShareImage);Sheet 预览传入可用宽度,
     /// 防止小屏下 390pt 卡片溢出(V3.9.1 P1-9)。生产导出宽度不得改。
@@ -117,12 +118,12 @@ struct MonthlyReportCard: View {
         self.width = width
     }
 
-    /// 分享图图例固定色:深色卡面上三色可辨,不随系统明暗漂移(P0-2)。
+    /// Fusion 来源图例：深绿、品牌绿、灰；同时保留来源文字与百分比。
     static func sourceColor(for source: IncomeSource) -> Color {
         switch source {
-        case .store: return V39Palette.sourceStoreFixed
-        case .meituan: return V39Palette.heroGold
-        case .other: return V39Palette.sourceOtherFixed
+        case .store: return V400Tokens.greenInk
+        case .meituan: return V400Tokens.brandGreen
+        case .other: return V400Tokens.tertiaryInk
         }
     }
 
@@ -130,26 +131,46 @@ struct MonthlyReportCard: View {
         max(report.trendPoints.map(\.value).max() ?? 0, 1)
     }
 
+    private var adaptiveRowLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+    }
+
+    private var revenueValue: some View {
+        Text("¥" + Fmt.groupedAmount(report.revenue))
+            .font(V400Tokens.serifAmount(size: 44).weight(.bold))
+            .foregroundStyle(.primary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+    }
+
+    private var expenseValue: some View {
+        Text("支出 ¥" + Fmt.groupedAmount(report.expense))
+            .font(.footnote.monospacedDigit())
+            .foregroundStyle(V400Tokens.tertiaryInk)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .firstTextBaseline) {
+            adaptiveRowLayout {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("掌柜的月报")
                         .font(.system(.title3, design: .rounded).weight(.bold))
-                        .foregroundStyle(V39Palette.heroGold)
+                        .foregroundStyle(V400Tokens.greenInk)
                     Text(report.monthLabel)
                         .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.7))
+                        .foregroundStyle(V400Tokens.tertiaryInk)
                 }
-                Spacer()
+                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                 if let change = report.revenueChangePercent {
                     Text("\(change >= 0 ? "↑" : "↓")\(String(format: "%.1f", abs(change)))% \(report.comparisonLabel)")
                         .font(.caption.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(change >= 0 ? V39Palette.heroGold : V39Style.changeDown)
+                        .foregroundStyle(change >= 0 ? V400Tokens.greenInk : V400Tokens.dangerText)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(
-                            (change >= 0 ? V39Palette.heroGold : V39Style.changeDown).opacity(0.2)
+                            (change >= 0 ? V400Tokens.greenInk : V400Tokens.dangerText).opacity(0.04)
                         ))
                         .accessibilityLabel("\(report.comparisonLabel)\(change >= 0 ? "上涨" : "下降")\(String(format: "%.1f", abs(change)))%,对比区间\(report.previousPeriodLabel)")
                 }
@@ -158,14 +179,17 @@ struct MonthlyReportCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("本月营业额")
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.6))
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("¥" + Fmt.groupedAmount(report.revenue))
-                        .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(.white)
-                    Text("支出 ¥" + Fmt.groupedAmount(report.expense))
-                        .font(.footnote.monospacedDigit())
-                        .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(V400Tokens.tertiaryInk)
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 8) {
+                        revenueValue
+                        expenseValue
+                    }
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        revenueValue
+                        expenseValue
+                    }
                 }
             }
 
@@ -173,74 +197,97 @@ struct MonthlyReportCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("近7日趋势\(report.trendPoints.first.map { "（\($0.label)" } ?? "")\(report.trendPoints.last.map { "–\($0.label)）" } ?? "")")
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.6))
-                HStack(alignment: .bottom, spacing: 7) {
+                    .foregroundStyle(V400Tokens.tertiaryInk)
+                if dynamicTypeSize.isAccessibilitySize {
                     ForEach(report.trendPoints) { point in
-                        let isLast = point.id == (report.trendPoints.last?.id ?? -1)
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
-                            .fill(isLast ? V39Palette.heroGold : Color.white.opacity(0.3))
-                            .frame(width: 22, height: max(CGFloat(point.value / maxValue) * 52, 4))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(point.label).font(.caption)
+                            Text(Fmt.money(point.value))
+                                .font(.body.monospacedDigit())
+                        }
+                        .accessibilityElement(children: .combine)
                     }
-                }
-                .frame(height: 52, alignment: .bottom)
-                HStack(spacing: 7) {
-                    ForEach(report.trendPoints) { point in
-                        Text(point.label)
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.white.opacity(0.55))
-                            .frame(width: 22)
+                } else {
+                    HStack(alignment: .bottom, spacing: 7) {
+                        ForEach(report.trendPoints) { point in
+                            let isLast = point.id == (report.trendPoints.last?.id ?? -1)
+                            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                .fill(isLast ? V400Tokens.greenInk : V400Tokens.greenTint)
+                                .frame(width: 22, height: max(CGFloat(point.value / maxValue) * 52, 4))
+                                .frame(maxWidth: .infinity, alignment: .bottom)
+                        }
                     }
+                    .frame(height: 52, alignment: .bottom)
+                    HStack(spacing: 7) {
+                        ForEach(report.trendPoints) { point in
+                            Text(point.label)
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(V400Tokens.tertiaryInk)
+                                .lineLimit(1)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .accessibilityHidden(true)
                 }
-                .accessibilityHidden(true)
             }
 
-            // 收入来源:三色固定区分(门店浅蓝 / 美团香槟金 / 其他浅灰),深色卡上均可辨;
+            // 收入来源:三色区分，纸面适配系统明暗；
             // 百分比用最大余数法取整,和为 100%(见 IncomeSourceSummary.displayPercents)。
             if !report.sourceSplit.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("收入来源")
                         .font(.caption)
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(V400Tokens.tertiaryInk)
                     ForEach(Array(report.sourceSplit.enumerated()), id: \.element.id) { index, item in
-                        HStack {
-                            Circle()
-                                .fill(MonthlyReportCard.sourceColor(for: item.source))
-                                .frame(width: 6, height: 6)
-                            Text(item.source.rawValue)
-                                .font(.footnote)
-                                .foregroundStyle(.white.opacity(0.85))
-                            Text("¥" + Fmt.groupedAmount(item.amount) + " · \(IncomeSourceSummary.displayPercents(for: report.sourceSplit)[index])%")
-                                .font(.footnote.monospacedDigit())
-                                .foregroundStyle(.white.opacity(0.6))
+                        if dynamicTypeSize.isAccessibilitySize {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.source.rawValue).font(.footnote.weight(.semibold))
+                                Text("¥" + Fmt.groupedAmount(item.amount)).font(.body.monospacedDigit())
+                                Text("占 \(IncomeSourceSummary.displayPercents(for: report.sourceSplit)[index])%")
+                                    .font(.caption)
+                                    .foregroundStyle(V400Tokens.tertiaryInk)
+                            }
+                            .accessibilityElement(children: .combine)
+                        } else {
+                            HStack {
+                                Circle()
+                                    .fill(MonthlyReportCard.sourceColor(for: item.source))
+                                    .frame(width: 6, height: 6)
+                                Text(item.source.rawValue)
+                                    .font(.footnote)
+                                    .foregroundStyle(.primary)
+                                Text("¥" + Fmt.groupedAmount(item.amount) + " · \(IncomeSourceSummary.displayPercents(for: report.sourceSplit)[index])%")
+                                    .font(.footnote.monospacedDigit())
+                                    .foregroundStyle(V400Tokens.tertiaryInk)
+                            }
                         }
                     }
                 }
             }
 
-            HStack {
-                // 待办口径明确标注:当前统计为全部历史待办(同 V38TodoProgress),非本月待办。
-                Label("待办完成 \(report.todoCompletionPercent)%（全部历史待办）", systemImage: "checklist")
-                Spacer()
+            adaptiveRowLayout {
+                // 待办口径保持全部历史，不改为本月。
+                if dynamicTypeSize.isAccessibilitySize {
+                    Text("待办完成 \(report.todoCompletionPercent)%（全部历史待办）")
+                } else {
+                    Label("待办完成 \(report.todoCompletionPercent)%（全部历史待办）", systemImage: "checklist")
+                    Spacer()
+                }
                 Text("你的小掌柜")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(V39Palette.heroGold.opacity(0.8))
+                    .foregroundStyle(V400Tokens.greenInk)
             }
             .font(.footnote)
-            .foregroundStyle(.white.opacity(0.7))
+            .foregroundStyle(V400Tokens.tertiaryInk)
             .padding(.top, 2)
         }
         .padding(24)
         .frame(width: width, alignment: .leading)
-        .background(
-            ZStack {
-                V39Palette.heroGradient
-                V39Palette.heroGlow.blendMode(.plusLighter)
-            }
-        )
+        .background(V400Tokens.paperAdaptive)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(V39Palette.heroStroke, lineWidth: 1)
+                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
         )
     }
 }
@@ -251,33 +298,35 @@ struct MonthlyReportSheet: View {
     let report: MonthlyReport
     @Environment(\.dismiss) private var dismiss
     @State private var shareImage: Image?
+    @State private var previewWidth: CGFloat = 280
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 18) {
                     // 预览按可用宽度缩放排版(导出仍固定 390,见 renderShareImage)。
-                    GeometryReader { geo in
-                        MonthlyReportCard(report: report, width: min(390, max(280, geo.size.width)))
-                            .accessibilityIdentifier("v39.report.card")
-                    }
-                    .frame(height: 560)
+                    MonthlyReportCard(report: report, width: previewWidth)
+                        .accessibilityIdentifier("v39.report.card")
                     if let shareImage {
-                        // P0-2:金底必须配深色文字(白字在金底上仅约 1.6:1,深色字 >7:1)。
+                        // V4 主按钮使用深绿底白字。
                         ShareLink("分享月报图片", item: shareImage, preview: SharePreview("掌柜的月报", image: shareImage))
                             .font(.headline)
-                            .foregroundStyle(V39Palette.heroInk)
+                            .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 50)
                             .background(
                                 RoundedRectangle(cornerRadius: V371.Radius.control, style: .continuous)
-                                    .fill(V39Palette.heroGold)
+                                    .fill(V400Tokens.primaryButton)
                             )
                             .accessibilityIdentifier("v39.report.share")
                     }
                 }
+                .frame(maxWidth: .infinity)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth in
+                    previewWidth = min(390, max(280, availableWidth))
+                }
                 .padding(16)
             }
-            .background(V39Palette.canvasGradientDark.ignoresSafeArea())
+            .background(V400Tokens.pageBackground.ignoresSafeArea())
             .navigationTitle("月度报表")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -294,7 +343,7 @@ struct MonthlyReportSheet: View {
 
     /// ImageRenderer 渲染分享图(主线程)。
     private func renderShareImage() {
-        let renderer = ImageRenderer(content: MonthlyReportCard(report: report))
+        let renderer = ImageRenderer(content: MonthlyReportCard(report: report).environment(\.colorScheme, .light).dynamicTypeSize(.large))
         renderer.scale = UIScreen.main.scale
         if let uiImage = renderer.uiImage {
             shareImage = Image(uiImage: uiImage)

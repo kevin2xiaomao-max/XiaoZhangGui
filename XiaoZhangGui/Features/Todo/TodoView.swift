@@ -76,7 +76,7 @@ struct TodoView: View {
             }
         }
         .accessibilityIdentifier(V371AccessibilityID.screenTodo)
-        .v371Canvas()
+        .qaCanvas()
         // V3.8.1 P0-2：共享浮动 Tab 栏底部避让（safeAreaInset，非内容内 Spacer）。
         .v32PageBottomInset()
         .navigationTitle("待办")
@@ -171,7 +171,7 @@ struct TodoView: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(V371.Colors.divider.opacity(0.6))
                     Capsule()
-                        .fill(V38TodoStyle.businessGreen)
+                        .fill(V400Tokens.brandGreen)
                         .frame(width: max(0, geo.size.width * progress.fraction))
                 }
             }
@@ -196,7 +196,7 @@ struct TodoView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 2)
-        .animation(V38MotionTokens.animation(for: .contentChange, reduceMotion: reduceMotion), value: value)
+        .animation(reduceMotion ? nil : V38MotionTokens.animation(for: .contentChange, reduceMotion: false), value: value)
     }
 
     // MARK: 内容
@@ -269,6 +269,9 @@ struct TodoView: View {
     /// 防重复点击：保存窗口内忽略同一项（失败态点按 = 重试，走同一入口）。
     private func toggle(_ todo: Todo) {
         let pid = todo.persistentModelID
+        // 移出动画中的旧行仍可能接到点按；已不属于当前列表的行不能再次反转保存结果。
+        // 已完成筛选中的真实可见行仍可正常标为未完成，失败行仍可重试。
+        guard list.contains(where: { $0.persistentModelID == pid }) else { return }
         guard !togglingIDs.contains(pid) else { return }
         let current = toggleMachines[pid] ?? V38PageMotionState(isDone: todo.isCompleted)
         guard let saving = V38TodoToggleFlow.begin(from: current) else { return }
@@ -299,7 +302,7 @@ struct TodoView: View {
                 lingeringIDs.insert(pid)
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 700_000_000)
-                    withAnimation(V38MotionTokens.animation(for: .contentChange, reduceMotion: reduceMotion)) {
+                    withAnimation(reduceMotion ? nil : V38MotionTokens.animation(for: .contentChange, reduceMotion: false)) {
                         lingeringIDs.remove(pid)
                     }
                     togglingIDs.remove(pid)
@@ -446,7 +449,7 @@ private struct TodoListRow: View {
             travel: reduceMotion ? 0 : 6,
             animatableData: CGFloat(shakeTrigger)
         ))
-        .animation(V38MotionTokens.animation(for: .contentChange, reduceMotion: reduceMotion), value: shakeTrigger)
+        .animation(reduceMotion ? nil : V38MotionTokens.animation(for: .contentChange, reduceMotion: false), value: shakeTrigger)
         .transition(.opacity.combined(with: reduceMotion ? .identity : .scale(scale: 0.98)))
     }
 
@@ -642,7 +645,7 @@ private struct RecordEditorSheet: View {
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
-        .v371Canvas()
+        .qaCanvas()
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .onChange(of: selectedItem) { _, item in

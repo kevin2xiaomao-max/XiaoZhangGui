@@ -25,6 +25,96 @@ final class XiaoZhangGuiUISmokeTests: XCTestCase {
         }
     }
 
+    func testV400LaunchPerformance() {
+        app.terminate()
+        let options = XCTMeasureOptions()
+        options.iterationCount = 3
+        measure(metrics: [XCTApplicationLaunchMetric()], options: options) {
+            app.launch()
+            XCTAssertTrue(element("screen.home").waitForExistence(timeout: 10))
+            app.terminate()
+        }
+    }
+
+    func testV400BusinessScrollPerformance() {
+        assertTab("tab.business", shows: "screen.business")
+        let options = XCTMeasureOptions()
+        options.iterationCount = 3
+        measure(metrics: [XCTClockMetric(), XCTCPUMetric(application: app), XCTMemoryMetric(application: app)], options: options) {
+            app.swipeUp()
+            app.swipeDown()
+        }
+        XCTAssertTrue(element("v38.performance.hero").exists)
+    }
+
+    func testV400MonthlyReportMaximumTypeKeepsShareReachable() {
+        app.terminate()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL", "v391-force-light"]
+        app.launch()
+        assertTab("tab.business", shows: "screen.business")
+        openMoreMenu(item: "v39.performance.monthlyReport")
+        XCTAssertTrue(element("v39.report.card").waitForExistence(timeout: 10))
+        let heading = app.staticTexts["掌柜的月报"].firstMatch
+        XCTAssertGreaterThan(heading.frame.height, 40, "必须实际使用无障碍大字号，不能因参数无效而假通过")
+        func shot(_ suffix: String) {
+            let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            attachment.name = "v400-monthly-report-maximum-type-" + suffix
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        shot("top")
+        let share = element("v39.report.share")
+        XCTAssertTrue(share.waitForExistence(timeout: 10))
+        for _ in 0..<10 where !share.isHittable { app.swipeUp() }
+        XCTAssertTrue(share.isHittable, "最大字号的月报分享按钮必须仍可滚动触达")
+        shot("bottom")
+    }
+
+    func testV400SecondaryScreensLight() { captureV400SecondaryScreens(appearance: "light") }
+    func testV400SecondaryScreensDark() { captureV400SecondaryScreens(appearance: "dark") }
+
+    private func captureV400SecondaryScreens(appearance: String) {
+        app.terminate()
+        app.launchArguments.append("v391-force-\(appearance)")
+        app.launch()
+        XCTAssertTrue(element("screen.home").waitForExistence(timeout: 10))
+        func shot(_ page: String) {
+            let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            attachment.name = "v400-\(page)-\(appearance)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        for (route, screen, name) in [("home.customer", "screen.customer", "customer"),
+                                       ("home.expiry", "screen.expiry", "expiry")] {
+            tapElement(route)
+            XCTAssertTrue(element(screen).waitForExistence(timeout: 10))
+            shot(name)
+            tapNavigationBack()
+        }
+        assertTab("tab.business", shows: "screen.business")
+        tapElement("business.goods")
+        XCTAssertTrue(element("screen.goods").waitForExistence(timeout: 10))
+        shot("goods")
+        tapNavigationBack()
+        openMoreMenu(item: "business.memo")
+        XCTAssertTrue(element("screen.memo").waitForExistence(timeout: 10))
+        shot("memo")
+        tapNavigationBack()
+        openMoreMenu(item: "business.dailyReport")
+        XCTAssertTrue(element("sheet.dailyReport").waitForExistence(timeout: 10))
+        shot("daily-report")
+        tapElement("dailyReport.close")
+        openMoreMenu(item: "v39.performance.monthlyReport")
+        XCTAssertTrue(element("v39.report.sheet").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("v39.report.share").waitForExistence(timeout: 10), "月报必须真实生成可分享图片")
+        shot("monthly-report")
+        app.buttons["关闭"].firstMatch.tap()
+        assertTab("tab.home", shows: "screen.home")
+        tapElement("home.profile")
+        XCTAssertTrue(element("screen.profile").waitForExistence(timeout: 10))
+        shot("settings")
+    }
+
     func testAppLaunches() {
         XCTAssertTrue(element("screen.home").waitForExistence(timeout: 10))
         // P0-A: 原生 TabView 在 iOS 27 不暴露自定义 accessibilityIdentifier，
@@ -130,6 +220,17 @@ final class XiaoZhangGuiUISmokeTests: XCTestCase {
         XCTAssertTrue(element("profile.voiceTest").waitForExistence(timeout: 5))
         tapElement("profile.voiceTest")
         XCTAssertTrue(element("sheet.voice").waitForExistence(timeout: 5))
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "v400-voice-panel"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    func testProfileVoiceOrbDark() {
+        app.terminate()
+        app.launchArguments.append("v391-force-dark")
+        app.launch()
+        testProfileRoutesPaymentCodesAndVoiceTest()
     }
 
     func testCustomerAdvanceFailureDoesNotReportSuccessAndRetrySucceeds() {

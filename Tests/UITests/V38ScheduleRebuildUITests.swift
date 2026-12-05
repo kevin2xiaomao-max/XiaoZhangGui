@@ -88,7 +88,7 @@ final class V38ScheduleRebuildUITests: XCTestCase {
 
     func testDensityToggle20TimesKeepsSelectedDateAndAnchor() {
         launch()
-        // 归一化选中为今天（masthead「回到今天」，页面初始在顶部可见）
+        // 归一化到本月视图（masthead「回到今天」，页面初始在顶部可见）
         let todayButton = app.buttons["回到今天"]
         XCTAssertTrue(todayButton.waitForExistence(timeout: 10))
         todayButton.tap()
@@ -96,15 +96,31 @@ final class V38ScheduleRebuildUITests: XCTestCase {
 
         scrollToGrid()
 
-        let today = Date()
-        let cell = dayCell(today)
+        // 锚点改用本月 15 日（2026-12-04 用户批准，方案 A，只改测试）：
+        // 15 日在周日起始的月网格中恒为第 2 行，上方恒有 2 行 ghost 行可收起，
+        // 「沉降后选中格上移」断言恒有成立条件。原「今天」锚点在每月 1–5 日
+        // 落入第 0 行（上方无 ghost 行），沉降位移数学上为 0、测试必误报——
+        // 2026-12-03 两轮 CI 同值失败（102.667 → 102.667）即此因，非生产回归。
+        var anchorCal = Calendar(identifier: .gregorian)
+        anchorCal.firstWeekday = 1
+        let monthFirst = anchorCal.date(from: anchorCal.dateComponents([.year, .month], from: Date()))!
+        let anchor = anchorCal.date(byAdding: .day, value: 14, to: monthFirst)!
+        let cell = dayCell(anchor)
         // 几何地标：密度 chip（月）按钮。不用网格容器作地标——容器挂
         // identifier 会遮蔽日期格按钮的 identifier（R1 实证），生产代码
         // 已移除 `v38.schedule.grid`（见 ScheduleView.monthGrid 注释）。
         let grid = element("v38.schedule.density.month")
-        XCTAssertTrue(cell.waitForExistence(timeout: 10), "今日日期格未找到")
-        XCTAssertTrue(cell.isSelected, "今日应为选中日期")
-        XCTAssertTrue(mastheadShows(today), "masthead 未显示今日为选中日期")
+        XCTAssertTrue(cell.waitForExistence(timeout: 10), "本月 15 日日期格未找到")
+        if !cell.isSelected {
+            if !cell.isHittable {
+                app.scrollViews.firstMatch.swipeUp()
+                Thread.sleep(forTimeInterval: 0.3)
+            }
+            cell.tap()
+            Thread.sleep(forTimeInterval: 0.6)
+        }
+        XCTAssertTrue(cell.isSelected, "本月 15 日应为选中日期")
+        XCTAssertTrue(mastheadShows(anchor), "masthead 未显示本月 15 日为选中日期")
 
         let before = relativeCenter(of: cell, in: grid)
         let windowBefore = cell.frame
@@ -121,8 +137,8 @@ final class V38ScheduleRebuildUITests: XCTestCase {
             element(target).tap()
             Thread.sleep(forTimeInterval: 0.6) // 等待 contentChange 动画（0.28s）收敛
 
-            XCTAssertTrue(cell.isSelected, "第 \(i) 次切换后选中日期漂移（不再是今日）")
-            XCTAssertTrue(mastheadShows(today), "第 \(i) 次切换后 masthead 选中日期漂移")
+            XCTAssertTrue(cell.isSelected, "第 \(i) 次切换后选中日期漂移（不再是本月 15 日）")
+            XCTAssertTrue(mastheadShows(anchor), "第 \(i) 次切换后 masthead 选中日期漂移")
             if i == 1 || i == 3 {
                 // 等待 ghost 沉降完成（锚点过渡 500ms + 收起动画）后测稳态位置
                 Thread.sleep(forTimeInterval: 1.0)
@@ -132,7 +148,7 @@ final class V38ScheduleRebuildUITests: XCTestCase {
                     XCTAssertLessThan(weekCenter.y, before.y, "周密度沉降后选中格应上移（ghost 空白收起）：\(before.y) → \(weekCenter.y)")
                     settledWeekCenter = weekCenter
                     // 周密度下：非选中周的日期格不可达（ghost/collapsed 不拦截点按）
-                    if let other = otherWeekDayCell(excludingWeekOf: today) {
+                    if let other = otherWeekDayCell(excludingWeekOf: anchor) {
                         XCTAssertFalse(other.isHittable, "周密度下非选中周日期不应可达")
                     }
                 } else if let settled = settledWeekCenter {

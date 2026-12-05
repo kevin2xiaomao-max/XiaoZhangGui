@@ -49,13 +49,13 @@ struct V38HomeSectionHeader: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            // V3.9 PR-F:与全 App SectionHeader 同款金色签名竖条。
+            // Quiet Atlas：分节竖条改用唯一强调蓝；标题改用 QA 分节字阶（17 semibold）。
             Capsule()
-                .fill(V39Palette.headerTick)
+                .fill(QuietAtlasTokens.accent)
                 .frame(width: 4, height: 16)
                 .accessibilityHidden(true)
             Text(title)
-                .font(V38HomeStyle.sectionTitle)
+                .font(QuietAtlasTokens.sectionHead)
                 .foregroundStyle(.primary)
             Spacer()
             if let trailing {

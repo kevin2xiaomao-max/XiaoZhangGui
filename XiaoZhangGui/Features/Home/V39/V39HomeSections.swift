@@ -34,7 +34,9 @@ struct V39HeroCard: View {
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white.opacity(0.72))
                     Text("¥" + Fmt.groupedAmount(monthRevenue))
-                        .font(.system(size: heroAmountSize, weight: .semibold, design: .rounded).monospacedDigit())
+                        // Quiet Atlas：大数字按 Native 规则（系统字体 500 中等字重 + 等宽数字），
+                        // 不再用 Georgia 衬线粗体。
+                        .font(QuietAtlasTokens.figure(size: heroAmountSize).monospacedDigit())
                         .tracking(-1.2)
                         .foregroundStyle(.white)
                         .lineLimit(1)
@@ -52,12 +54,12 @@ struct V39HeroCard: View {
                                 Text("较昨日 \(String(format: "%.1f", abs(change)))%")
                                     .font(.caption.weight(.semibold).monospacedDigit())
                             }
-                            .foregroundStyle(change >= 0 ? V39Palette.heroGold : V39Style.changeDown)
+                            .foregroundStyle(change >= 0 ? V400Tokens.heroInk : V39Style.changeDown)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
                             .background(
                                 Capsule().fill(
-                                    (change >= 0 ? V39Palette.heroGold : V39Style.changeDown).opacity(0.18)
+                                    (change >= 0 ? V400Tokens.heroInk : V39Style.changeDown).opacity(0.18)
                                 )
                             )
                         }
@@ -82,24 +84,15 @@ struct V39HeroCard: View {
                 }
             }
             .padding(18)
+            // Quiet Atlas：Hero 改为 Atlas 藏青护照卡（深浅两模同渐变，圆角取护照卡 18）。
             .background(
-                ZStack {
-                    V39Style.heroGradient
-                    // 金色微光：Hero 右上角一抹柔光（静态,无动画,RM 无关）。
-                    LinearGradient(
-                        colors: [V39Palette.heroGold.opacity(0.22), .clear],
-                        startPoint: .topTrailing, endPoint: .center
-                    )
-                    .blendMode(.plusLighter)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                LinearGradient(
+                    colors: [QuietAtlasTokens.passportNavyTop, QuietAtlasTokens.passportNavyBottom],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                ),
+                in: RoundedRectangle(cornerRadius: QuietAtlasTokens.Radius.passport, style: .continuous)
             )
-            .overlay(
-                // 金色描边：高端卡片的"包边"质感。
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(V39Palette.heroGold.opacity(0.35), lineWidth: 1)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: QuietAtlasTokens.Radius.passport, style: .continuous))
         }
         .buttonStyle(V39PressFeedbackStyle())
         .accessibilityIdentifier("v38.home.hero")
@@ -138,11 +131,11 @@ struct V39GoalRing: View {
                 .stroke(.white.opacity(0.16), lineWidth: 6)
             Circle()
                 .trim(from: 0, to: fraction)
-                .stroke(V39Palette.heroGold, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                .stroke(V400Tokens.heroInk, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 0) {
                 Text("\(Int((fraction * 100).rounded()))")
-                    .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
+                    .font(V400Tokens.serifAmount(size: 20, relativeTo: .title3).weight(.bold))
                     .foregroundStyle(.white)
                     .minimumScaleFactor(0.6)
                 Text("%")
@@ -175,7 +168,7 @@ struct V39StatChip: View {
                     .foregroundStyle(tint)
                     .frame(height: 18)
                 Text("\(count)")
-                    .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
+                    .font(V400Tokens.serifAmount(size: 20, relativeTo: .title3).weight(.bold))
                     .foregroundStyle(.primary)
                     .contentTransition(.numericText())
                 Text(title)
@@ -237,8 +230,9 @@ struct V39TrendCard: View {
                             .foregroundStyle(.primary)
                         Spacer(minLength: 8)
                         Text("¥" + Fmt.groupedAmount(total))
-                            .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
-                            .foregroundStyle(V39Style.gold)
+                            .font(V400Tokens.serifAmount(size: 20, relativeTo: .title3).weight(.bold))
+                            // Quiet Atlas：金额一律 ink，不染绿（Native 语义规则）。
+                            .foregroundStyle(QuietAtlasTokens.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .contentTransition(.numericText())
@@ -248,7 +242,8 @@ struct V39TrendCard: View {
                             ForEach(points) { point in
                                 let isToday = point.id == (points.last?.id ?? -1)
                                 RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                    .fill(isToday ? V39Style.gold : Color.primary.opacity(0.22))
+                                    // Quiet Atlas：已行进段用唯一强调蓝（Native 图表规则）。
+                                    .fill(isToday ? QuietAtlasTokens.accent : Color.primary.opacity(0.22))
                                     .frame(height: barHeight(for: point))
                                     .frame(maxHeight: 44, alignment: .bottom)
                                     .accessibilityHidden(true)
@@ -323,7 +318,7 @@ struct V39SourceBar: View {
                             .foregroundStyle(.primary)
                         Spacer(minLength: 8)
                         Text("¥" + Fmt.groupedAmount(total))
-                            .font(.system(.headline, design: .rounded).monospacedDigit())
+                            .font(V400Tokens.serifAmount(size: 17, relativeTo: .headline))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
                             .contentTransition(.numericText())
@@ -372,8 +367,8 @@ struct V39SourceBar: View {
 
     private func color(for source: IncomeSource) -> Color {
         switch source {
-        case .store: return V39Style.sourceStore
-        case .meituan: return V39Style.sourceMeituan
+        case .store: return V400Tokens.greenInk
+        case .meituan: return V400Tokens.brandGreen
         case .other: return V39Style.sourceOther
         }
     }

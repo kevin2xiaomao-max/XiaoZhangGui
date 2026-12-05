@@ -29,7 +29,7 @@ struct ExpiryView: View {
                                     .foregroundStyle(.white)
                                     .padding(.horizontal, 20)
                                     .padding(.vertical, 12)
-                                    .background(Capsule().fill(V371.Colors.heroTop))
+                                    .background(Capsule().fill(V400Tokens.primaryButton))
                             }
                             .padding(.horizontal, 24)
                         }
@@ -65,7 +65,7 @@ struct ExpiryView: View {
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenExpiry)
-        .v371Canvas()
+        .qaCanvas()
         .navigationTitle("临期提醒")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -108,7 +108,7 @@ struct ExpiryView: View {
         HStack(spacing: 8) {
             statCell(count: stats.urgentCount, label: "0–3天", color: V371.Colors.red)
             statDivider
-            statCell(count: stats.warningCount, label: "4–7天", color: V371.Colors.orange)
+            statCell(count: stats.warningCount, label: "4–7天", color: V400Tokens.warningInk)
             statDivider
             statCell(count: stats.safeCount, label: "8–30天", color: V371.Colors.blue)
         }
@@ -122,7 +122,7 @@ struct ExpiryView: View {
     private func statCell(count: Int, label: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(count)")
-                .v32Text(.metric)
+                .font(V400Tokens.serifAmount(size: 28, relativeTo: .title))
                 .foregroundStyle(color)
                 .monospacedDigit()
             Text(label)
@@ -163,20 +163,20 @@ private struct ExpiryWorkRow: View {
     /// 分组 accent：warning 色只用在需要处（§9：expired/urgent 才用红/橙）。
     private var iconColor: Color {
         switch group {
-        case .expired, .urgent3: return V371.Colors.red
-        case .urgent7: return V371.Colors.orange
-        case .safe30: return V371.Colors.blue
-        case .later, .returned: return V371.Colors.gray
+        case .expired, .urgent3: return V400Tokens.dangerText
+        case .urgent7: return V400Tokens.warningInk
+        case .safe30: return V400Tokens.infoInk
+        case .later, .returned: return V400Tokens.tertiaryInk
         }
     }
 
     /// 剩余天数徽标色：已退货/安全态不用 warning 色。
     private var badgeColor: Color {
-        if item.status == .returned { return V371.Colors.gray }
+        if item.status == .returned { return V400Tokens.tertiaryInk }
         let days = item.daysLeft()
-        if days <= 3 { return V371.Colors.red }
-        if days <= 7 { return V371.Colors.orange }
-        return V371.Colors.blue
+        if days <= 3 { return V400Tokens.dangerText }
+        if days <= 7 { return V400Tokens.warningInk }
+        return V400Tokens.infoInk
     }
 
     var body: some View {
@@ -194,7 +194,7 @@ private struct ExpiryWorkRow: View {
                         Label(item.status == .returned ? "恢复" : "退货",
                               systemImage: item.status == .returned ? "arrow.counterclockwise" : "arrow.uturn.left")
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(V371.Colors.orange)
+                            .foregroundStyle(V400Tokens.warningInk)
                             .padding(.horizontal, 8)
                             .frame(minWidth: 44, minHeight: 44)
                             .labelStyle(.titleAndIcon)

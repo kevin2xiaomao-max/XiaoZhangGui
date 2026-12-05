@@ -19,16 +19,16 @@ enum V371 {
         /// S0 页面底色：暖白 / 近黑
         static var canvas: Color { Color(UIColor.v371Canvas) }
         /// S1 分组面：白 / 深灰黑
-        static var group: Color { Color(UIColor.v371Group) }
+        static var group: Color { V400Tokens.surface }
         /// S1 次级（嵌套小块）：浅灰 / 更深灰
-        static var groupSecondary: Color { Color(UIColor.v371GroupSecondary) }
+        static var groupSecondary: Color { V400Tokens.fill }
         /// 行内图标底（彩色微状态用）
         static func tinted(_ color: Color) -> Color { color.opacity(0.13) }
 
         static var textPrimary: Color { .primary }
-        static var textSecondary: Color { .secondary }
+        static var textSecondary: Color { V400Tokens.secondaryInk }
         /// 辅助文字仍保持次级层级，但不用 tertiaryLabel，避免 Dark 与高亮背景下对比度过低。
-        static var textTertiary: Color { Color(.secondaryLabel) }
+        static var textTertiary: Color { V400Tokens.tertiaryInk }
         static var divider: Color { Color(.separator) }
 
         // MARK: S2 Hero 蓝（能量焦点，暗色降亮度）
@@ -254,7 +254,7 @@ private extension UIColor {
 /// 主题系统兼容（红线:不删除 V3.7.1 稳定能力）：
 /// - 用户开启壁纸 → 壁纸原样生效（分支不变）
 /// - 用户选择非默认背景主题 → 该主题原样生效
-/// - 仅「默认暖米」背景升级为 V39Palette 渐变（Light 冰蓝 / Dark 夜蓝）
+/// - 仅默认背景升级为 Fusion 双主题纯色
 struct V371CanvasModifier: ViewModifier {
     @Environment(ThemeStore.self) private var themeStore
     @Environment(\.colorScheme) private var colorScheme
@@ -265,17 +265,8 @@ struct V371CanvasModifier: ViewModifier {
                 V32WallpaperBackground()
             }
         } else if themeStore.backgroundTheme == BackgroundTheme.default {
-            // V3.9：默认底色 = 渐变画布（高级质感,明暗各自一档）。
-            content.background(
-                Group {
-                    if colorScheme == .dark {
-                        V39Palette.canvasGradientDark
-                    } else {
-                        V39Palette.canvasGradientLight
-                    }
-                }
-                .ignoresSafeArea()
-            )
+            // Fusion 默认画布；自选主题与壁纸继续走原分支。
+            content.background(V400Tokens.pageBackground.ignoresSafeArea())
         } else {
             content.background(themeStore.backgroundPalette.pageBG.ignoresSafeArea())
         }

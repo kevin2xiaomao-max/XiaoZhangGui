@@ -13,27 +13,64 @@ struct ActionCardView: View {
     let onCancel: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isCollapsed = false
+
+    /// 预览确认、失败和幂等跳过都不是一次真实记录成功。
+    var showsRecordedStamp: Bool {
+        proposal.status == .executed && !proposal.isPreviewOnly && !proposal.previewAcknowledged
+    }
 
     var body: some View {
-        GroupSurface {
-            VStack(alignment: .leading, spacing: 12) {
-                header
-                fields
-                if proposal.isPreviewOnly {
-                    previewBanner
+        // V4.0 收据式确认卡：纸面容器（GroupSurface 的 group 底改走 paperAdaptive，
+        // 圆角与内边距与原 GroupSurface 一致；不改 GroupSurface 本身，避免波及其他页）。
+        VStack(alignment: .leading, spacing: 12) {
+            header
+            if !isCollapsed { fields }
+            if proposal.isPreviewOnly {
+                previewBanner
+            }
+            if let result = proposal.resultText, !result.isEmpty {
+                resultRow(result)
+            }
+            // V4.0 收据式确认卡：字段与操作之间用发丝虚线分隔（A 基因）。
+            if showsRecordedStamp {
+                Button {
+                    withAnimation(reduceMotion ? nil : V32Motion.standard) {
+                        isCollapsed.toggle()
+                    }
+                } label: {
+                    Label(isCollapsed ? "展开记录详情" : "收起记录详情",
+                          systemImage: isCollapsed ? "chevron.down" : "chevron.up")
+                        .font(.subheadline)
+                        .frame(minHeight: 44)
                 }
-                if let result = proposal.resultText, !result.isEmpty {
-                    resultRow(result)
-                }
+                .foregroundStyle(V400Tokens.greenInk)
+                .accessibilityIdentifier("ai.action-card.details")
+            }
+            if !isCollapsed {
+                dashedSeparator
                 actions
             }
-            .padding(V371.Space.rowPadding)
         }
+        .padding(V371.Space.rowPadding)
+        .background(
+            RoundedRectangle(cornerRadius: V371.Radius.group, style: .continuous)
+                .fill(V400Tokens.paperAdaptive)
+        )
         .transition(.opacity.combined(with: reduceMotion ? .identity : .move(edge: .bottom)))
-        .animation(V371.Motion.animation(V371.Motion.resolve(.spring, reduceMotion: reduceMotion)),
+        .animation(reduceMotion ? nil : V32Motion.standard,
                    value: proposal.status)
-        .animation(V371.Motion.animation(V371.Motion.resolve(.fade, reduceMotion: reduceMotion)),
+        .animation(reduceMotion ? nil : V32Motion.quick,
                    value: proposal.previewAcknowledged)
+        .task(id: showsRecordedStamp) {
+            guard showsRecordedStamp else { isCollapsed = false; return }
+            if !reduceMotion {
+                do { try await Task.sleep(for: .milliseconds(400)) }
+                catch { return }
+            }
+            withAnimation(reduceMotion ? nil : V32Motion.standard) { isCollapsed = true }
+        }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ai.action-card")
     }
 
@@ -54,7 +91,23 @@ struct ActionCardView: View {
                     .foregroundStyle(V371.Colors.textTertiary)
             }
             Spacer(minLength: 0)
-            StatusBadge(statusBadgeText, color: statusBadgeColor)
+            if showsRecordedStamp {
+                Text("已记")
+                    .font(.caption.weight(.bold))
+                    .tracking(1)
+                    .foregroundStyle(V400Tokens.greenInk)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6)
+                            .strokeBorder(V400Tokens.brandGreen, lineWidth: 1.5)
+                    )
+                    .rotationEffect(.degrees(-8))
+                    .accessibilityLabel("已记录，保存成功")
+                    .accessibilityIdentifier("ai.action-card.recorded-stamp")
+            } else {
+                StatusBadge(statusBadgeText, color: statusBadgeColor)
+            }
         }
     }
 
@@ -99,7 +152,8 @@ struct ActionCardView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .layoutPriority(1)
                     Text(row.value)
-                        .font(.body)
+                        // V4.0:仅「金额」行用衬线 tabular-nums（Georgia），其他字段行保持正文字体。
+                        .font(row.label == "金额" ? V400Tokens.serifAmount(size: 17, relativeTo: .body) : .body)
                         .foregroundStyle(V371.Colors.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .layoutPriority(0)
@@ -119,6 +173,19 @@ struct ActionCardView: View {
         }
         .foregroundStyle(V371.Colors.orange)
         .padding(.vertical, 4)
+    }
+
+    private var dashedSeparator: some View {
+        GeometryReader { geo in
+            Path { path in
+                path.move(to: .zero)
+                path.addLine(to: CGPoint(x: geo.size.width, y: 0))
+            }
+            .stroke(style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+            .foregroundStyle(V371.Colors.divider)
+        }
+        .frame(height: 1)
+        .accessibilityHidden(true)
     }
 
     private func resultRow(_ text: String) -> some View {
@@ -146,7 +213,8 @@ struct ActionCardView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .background(
                         Capsule(style: .continuous)
-                            .fill(resolved ? V371.Colors.gray.opacity(0.4) : V371.Colors.blue)
+                            // V4.0 04 §6.2:确认主按钮 #146B52（白字）；已决态仍为灰。
+                            .fill(resolved ? V371.Colors.gray.opacity(0.4) : V400Tokens.primaryButton)
                     )
             }
             .buttonStyle(.plain)
