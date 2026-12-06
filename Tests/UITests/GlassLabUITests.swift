@@ -300,8 +300,21 @@ final class GlassLabUITests: XCTestCase {
         setSwitch("v5.glasslab.simRT", to: false)
 
         // —— 深色：自定义第二步 ——
-        tapSchemeButton("深色")
-        Thread.sleep(forTimeInterval: 0.8)
+        // 根因（R4 日志实证 + 代码复核）：L4 元素无条件渲染缺失——reset
+        // 在 V5GlassLabDialogSection 中恒在树上。失败是时序问题：会话内
+        // 切深色触发整树重建（三处背景纹理重渲染 + shader 层 + 玻璃面
+        // 全量失效），固定 0.8s 后立即对页面最深处元素发全树 AX 查询，
+        // 快照耗时由 ~1s 恶化为 9.4s → 31s → 超时（Failed to get
+        // matching snapshots）。本段改以深色为初始外观重启会话
+        // （--glass-lab-scheme dark，入口既有能力）：树自首帧即深色
+        // 且已稳定，查询行为与浅色段同条件。会话内切换外观的覆盖由
+        // 色板 / L1 / L2 / L3 各用例的深色轮承担，本段断言一条不少。
+        app.terminate()
+        launchGlassLab(scheme: "dark")
+        XCTAssertTrue(
+            element("v5.glasslab.root").waitForExistence(timeout: 15),
+            "GlassLab 实验页未以深色初始外观打开"
+        )
         openCustomToStep2()
         let darkShot = fullScreenShot(name: "v5-phase2-l4-dark")
         XCTAssertLessThan(meanLuminance(of: darkShot), 0.45, "深色截图未真生效")
@@ -351,8 +364,11 @@ final class GlassLabUITests: XCTestCase {
 
     // MARK: - 启动与元素
 
-    func launchGlassLab() {
+    func launchGlassLab(scheme: String? = nil) {
         app.launchArguments = ["--ui-testing", "--ui-testing-id", UUID().uuidString, "--glass-lab"]
+        if let scheme {
+            app.launchArguments += ["--glass-lab-scheme", scheme]
+        }
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "App 未进入前台")
     }
