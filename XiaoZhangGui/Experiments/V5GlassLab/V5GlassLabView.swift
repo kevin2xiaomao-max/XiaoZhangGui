@@ -75,6 +75,8 @@ struct V5GlassLabView: View {
                 V5GlassLabPaletteSection()
                 Divider()
                 V5GlassLabFontSection()
+                Divider()
+                V5GlassLabTabsSection()
                 Text("实验页截图与结论只陈述实测；PoC 效果不等于已实现于产品。生产页面与生产 Token 未在本实验中改动。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)

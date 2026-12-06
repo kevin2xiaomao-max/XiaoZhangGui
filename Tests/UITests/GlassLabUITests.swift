@@ -50,6 +50,55 @@ final class GlassLabUITests: XCTestCase {
         captureZone("v5.phase2.font", name: "v5-phase2-font-dark")
     }
 
+    // MARK: - L1：系统 TabView 与 iOS 18 降级对照
+
+    func testPhase2L1Tabs() {
+        launchGlassLab()
+        XCTAssertTrue(
+            element("v5.glasslab.root").waitForExistence(timeout: 15),
+            "GlassLab 实验页未打开（--glass-lab 入口未生效）"
+        )
+
+        // —— 浅色轮 ——
+        // 系统路径 + App 画布背景（舞台默认态）。
+        var shot = captureZone("v5.phase2.l1.degrade", name: "v5-phase2-l1-light")
+        XCTAssertGreaterThan(meanLuminance(of: shot), 0.55, "浅色截图亮度异常：\(meanLuminance(of: shot))")
+
+        // Tab 切换真实性：点系统 Tab 栏「日历」，内容标题应随之切换。
+        let calendarTab = app.tabBars.buttons["日历"]
+        XCTAssertTrue(calendarTab.waitForExistence(timeout: 10), "系统 Tab 栏「日历」未找到")
+        calendarTab.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertTrue(
+            app.staticTexts["12 月 · 今日 6 日"].waitForExistence(timeout: 5),
+            "切换到日历 Tab 后内容未切换"
+        )
+        app.tabBars.buttons["总览"].tap()
+        Thread.sleep(forTimeInterval: 0.5)
+
+        // 壁纸样张背景（玻璃底栏与主题/壁纸兼容对照）。
+        tapSegmented("v5.phase2.l1.bgPicker", label: "壁纸样张")
+        captureZone("v5.phase2.l1.degrade", name: "v5-phase2-l1-wallpaper-light")
+        tapSegmented("v5.phase2.l1.bgPicker", label: "App 画布")
+
+        // 强制降级（iOS 18–25 代码路径复刻）。
+        setSwitch("v5.phase2.l1.degrade", to: true)
+        captureZone("v5.phase2.l1.degrade", name: "v5-phase2-l1deg-light")
+        setSwitch("v5.phase2.l1.degrade", to: false)
+
+        // —— 深色轮 ——
+        scrollToTop()
+        tapSchemeButton("深色")
+        Thread.sleep(forTimeInterval: 0.8)
+        shot = captureZone("v5.phase2.l1.degrade", name: "v5-phase2-l1-dark")
+        XCTAssertLessThan(meanLuminance(of: shot), 0.45, "深色截图未真生效：\(meanLuminance(of: shot))")
+        tapSegmented("v5.phase2.l1.bgPicker", label: "壁纸样张")
+        captureZone("v5.phase2.l1.degrade", name: "v5-phase2-l1-wallpaper-dark")
+        tapSegmented("v5.phase2.l1.bgPicker", label: "App 画布")
+        setSwitch("v5.phase2.l1.degrade", to: true)
+        captureZone("v5.phase2.l1.degrade", name: "v5-phase2-l1deg-dark")
+    }
+
     // MARK: - 启动与元素
 
     func launchGlassLab() {
@@ -128,6 +177,16 @@ final class GlassLabUITests: XCTestCase {
         let button = app.buttons[label]
         XCTAssertTrue(button.waitForExistence(timeout: 5), "外观选项未找到：\(label)")
         button.tap()
+    }
+
+    /// 按 identifier 定位分段控件并点其中指定文案的段。
+    func tapSegmented(_ identifier: String, label: String) {
+        let picker = element(identifier)
+        XCTAssertTrue(picker.waitForExistence(timeout: 10), "分段控件未找到：\(identifier)")
+        let segment = picker.buttons[label]
+        XCTAssertTrue(segment.waitForExistence(timeout: 5), "分段「\(label)」未找到（\(identifier)）")
+        segment.tap()
+        Thread.sleep(forTimeInterval: 0.5)
     }
 
     /// 实验页开关（switch）：按 identifier 定位后点按其可点区域。
