@@ -114,6 +114,11 @@ struct XiaoZhangGuiApp: App {
             NavigationStack { V38MotionLabView() }
                 .preferredColorScheme(V38QALaunchOptions.colorScheme)
                 .modifier(V38QAAccessibilityOverrides())
+        } else if V5GlassLabLaunchOptions.isGlassLabSession {
+            // V5 Phase 2：DEBUG + UI 测试模式下的隔离 GlassLab 光学实验入口
+            // （Experiments/V5GlassLab，仅 --glass-lab 启动参数可达）。
+            // Release 下 isGlassLabSession 恒为 false；生产页、RootView 本体、数据容器路径均不动。
+            NavigationStack { V5GlassLabView() }
         } else if let container {
             RootView()
                 .id(demo.sessionID)
