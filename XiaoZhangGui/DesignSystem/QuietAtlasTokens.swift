@@ -9,8 +9,10 @@ import UIKit
 /// - 内容页骨架参考：Olive Hashmark（纸面直写 + 分节）；备忘 / AI 阅读感参考 Ivory Tide（衬线句、无气泡）。
 ///
 /// 与来源的裁决差异（按用户视觉原则收窄，逐项注明）：
-/// 1. Native 的唯一强调色原为琥珀 #B4791F，与「黑白灰 + 深海军蓝 + 少量蓝/青绿」冲突，
-///    改为 Atlas Visa 的系统蓝 #0A84FF（深色提亮 #409CFF，与 V400Tokens.infoInk 一致）。
+/// 1. Native 的唯一强调色原为琥珀 #B4791F。V4.0 阶段 4 曾改用系统蓝 #0A84FF；
+///    V5 Phase 2 用户修正 1 定案：品牌强调恢复品牌绿，accent 改用 V400Tokens.greenInk
+///    现值（Light #146B52 / Dark #2FBF71）；系统蓝只保留系统语义与原生控件着色，
+///    不再作产品品牌强调色（信息语义蓝仍走 V400Tokens.infoInk，不经本 Token）。
 /// 2. Atlas 的卫星地图天幕不落地；护照卡的天幕语义改为首页 / 报告顶部的藏青数据区。
 /// 3. Olive Hashmark 的橄榄黄绿 #B3C249 不采用（近荧光绿）；Editorial 强调改用 Atlas 青 #0E6B6B 系。
 /// 4. 日历金不在此重定义：沿用 V400Tokens.goldToday / goldRing / goldInk（既有定案，日历专属）。
@@ -54,14 +56,14 @@ enum QuietAtlasTokens {
     static var ink2: Color { adaptive(light: hex(0x6E6E73), dark: hex(0x98989F)) }
     static var ink3: Color { adaptive(light: hex(0xB4B4B9), dark: hex(0x4A4A50)) }
 
-    // MARK: - 唯一强调色（裁决 1：系统蓝替代琥珀）
+    // MARK: - 唯一强调色（V5 修正 1：品牌绿，色值与 V400Tokens.greenInk 同源）
     /// 每屏预算 2–4 处（Native 的琥珀预算规则平移）：选中态、当前行、图表已行进段、当前点。
     /// 禁正文、禁大数字、禁面板填充。
-    static var accent: Color { adaptive(light: hex(0x0A84FF), dark: hex(0x409CFF)) }
+    static var accent: Color { adaptive(light: hex(0x146B52), dark: hex(0x2FBF71)) }
     /// 强调色浅洗（次级操作底）。
     static var accentWash: Color {
-        adaptive(light: hex(0x0A84FF).withAlphaComponent(0.10),
-                 dark: hex(0x409CFF).withAlphaComponent(0.16))
+        adaptive(light: hex(0x146B52).withAlphaComponent(0.10),
+                 dark: hex(0x2FBF71).withAlphaComponent(0.16))
     }
 
     // MARK: - 护照卡渐变（Atlas Visa，深浅两模不变色）

@@ -50,9 +50,9 @@ final class V39UnifyContractTests: XCTestCase {
 
     func testHomeSectionHeaderMatchesGlobalTick() throws {
         let homeStyle = try source("XiaoZhangGui/Features/Home/V38/V38HomeStyle.swift")
-        // Quiet Atlas（2026-12-03 用户批准改版）：首页分节竖条改用 QA 唯一强调蓝，
+        // Quiet Atlas（2026-12-03 用户批准改版）：首页分节竖条改用 QA 唯一品牌绿，
         // 不再与共享组件的品牌绿竖条同源（共享 SectionHeader 本体不在本轮改动范围）。
-        XCTAssertTrue(homeStyle.contains(".fill(QuietAtlasTokens.accent)"), "首页 SectionHeader 竖条使用 Quiet Atlas 强调蓝")
+        XCTAssertTrue(homeStyle.contains(".fill(QuietAtlasTokens.accent)"), "首页 SectionHeader 竖条使用 Quiet Atlas 品牌绿")
     }
 
     // MARK: - 经营页 Hero 同语言

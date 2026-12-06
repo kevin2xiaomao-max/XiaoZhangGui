@@ -8,7 +8,7 @@ import SwiftUI
 /// - Page 16pt，Section 24pt，Group radius 20pt，行高 ≥60pt，触点 ≥44pt
 /// - 统计数字 SF Rounded 等宽；不引入第三方字体
 enum V38TodoStyle {
-    /// Quiet Atlas：待办强调统一为唯一系统蓝（进度 / 筛选 / 完成标记同一来源）。
+    /// Quiet Atlas：待办强调统一为唯一品牌绿（进度 / 筛选 / 完成标记同一来源）。
     /// 名称保留 businessGreen 以兼容既有调用点，色值已切换，勿按名误读。
     static var businessGreen: Color { QuietAtlasTokens.accent }
     /// Hero 深墨绿（与 Home 同一来源，Todo 仅用于进度强调，不铺满屏）。

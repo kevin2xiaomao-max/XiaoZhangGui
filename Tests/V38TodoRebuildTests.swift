@@ -155,7 +155,7 @@ final class V38TodoRebuildTests: XCTestCase {
             // businessGreen 的单源改为 QuietAtlasTokens.accent（名称保留兼容调用点）。
             XCTAssertEqual(UIColor(V38TodoStyle.businessGreen).resolvedColor(with: traits),
                            UIColor(QuietAtlasTokens.accent).resolvedColor(with: traits),
-                           "进度文字使用 Quiet Atlas 唯一强调蓝（双主题）；比较解析色而非动态 provider 身份")
+                           "进度文字使用 Quiet Atlas 唯一品牌绿（双主题）；比较解析色而非动态 provider 身份")
         }
     }
 
