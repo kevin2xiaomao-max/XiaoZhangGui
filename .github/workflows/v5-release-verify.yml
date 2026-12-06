@@ -125,23 +125,21 @@ jobs:
             FAILURES=$((FAILURES+1))
           fi
 
-          # ③ Release 产物符号：主可执行/dylib 与 default.metallib 三个图案须零命中。
-          count_symbols() {
-            local app="$1" total=0 f hits
-            for f in "$app/XiaoZhangGui" "$app"/*.dylib "$app"/*.debug.dylib "$app/default.metallib"; do
-              [ -f "$f" ] || continue
-              hits=$(strings "$f" | grep -c -E "V5GlassLab|v5GlassRefract|v5GlassDropletLight" || true)
-              record "  symbols in $(basename "$f"): $hits"
-              total=$((total+hits))
-            done
-            echo "$total"
-          }
+          # ③ Release 产物符号：整个 .app 全包 grep 三个图案须零命中文件
+          # （主可执行/dylib/metallib/资源无一例外）。首轮（run 47714647890）
+          # 的逐文件 strings 口径结论与此一致，且已由 IPA 全包 grep 独立
+          # 复核；本口径更严，保留为主判据，主可执行 strings 数作附带证据。
+          # 注：首轮脚本死于 $DBG_SYMS 后紧跟中文标点被 bash 按当前 locale
+          # 并入变量名（unbound variable）——本轮起凡变量后接中文一律 ${}。
           if [ -n "$REL_APP" ]; then
-            REL_SYMS=$(count_symbols "$REL_APP" | tail -1)
-            if [ "$REL_SYMS" -eq 0 ]; then
-              record "STEP3 PASS — Release 产物实验室符号总命中 0"
+            REL_FILES=$(grep -rl -E "V5GlassLab|v5GlassRefract|v5GlassDropletLight" "$REL_APP" 2>/dev/null | wc -l | tr -d ' ')
+            REL_EXE_HITS=$(strings "$REL_APP/XiaoZhangGui" | grep -c -E "V5GlassLab|v5GlassRefract|v5GlassDropletLight" || true)
+            record "  Release main executable strings hits: ${REL_EXE_HITS}"
+            if [ "$REL_FILES" -eq 0 ]; then
+              record "STEP3 PASS — Release .app 全包 grep 命中文件 0"
             else
-              record "STEP3 FAIL — Release 产物实验室符号总命中 $REL_SYMS"
+              record "STEP3 FAIL — Release .app 全包 grep 命中文件 ${REL_FILES}"
+              grep -rl -E "V5GlassLab|v5GlassRefract|v5GlassDropletLight" "$REL_APP" 2>/dev/null | head -20 >> "$RESULTS" || true
               FAILURES=$((FAILURES+1))
             fi
           else
@@ -149,14 +147,15 @@ jobs:
             FAILURES=$((FAILURES+1))
           fi
 
-          # ④ Debug 反向断言：同轮 Debug 产物实验室符号须有命中（排除未误伤 Debug）。
+          # ④ Debug 反向断言：同轮 Debug 产物全包 grep 须有命中文件，
+          # 且 Debug 编译条目 > 0（排除未误伤 Debug）。
           if [ -n "$DBG_APP" ]; then
-            DBG_SYMS=$(count_symbols "$DBG_APP" | tail -1)
+            DBG_FILES=$(grep -rl -E "V5GlassLab|v5GlassRefract|v5GlassDropletLight" "$DBG_APP" 2>/dev/null | wc -l | tr -d ' ')
             DBG_COMPILE=$(grep -E "(SwiftCompile|CompileMetalFile)" artifacts/debug-build.log | grep -c "V5GlassLab" || true)
-            if [ "$DBG_SYMS" -gt 0 ] && [ "$DBG_COMPILE" -gt 0 ]; then
-              record "STEP4 PASS — Debug 产物符号命中 $DBG_SYMS、编译条目 $DBG_COMPILE（实验室在 Debug 中完整存在）"
+            if [ "$DBG_FILES" -gt 0 ] && [ "$DBG_COMPILE" -gt 0 ]; then
+              record "STEP4 PASS — Debug .app 全包 grep 命中文件 ${DBG_FILES}、编译条目 ${DBG_COMPILE}（实验室在 Debug 中完整存在）"
             else
-              record "STEP4 FAIL — Debug 产物符号命中 $DBG_SYMS、编译条目 $DBG_COMPILE（疑似误伤 Debug）"
+              record "STEP4 FAIL — Debug .app 全包 grep 命中文件 ${DBG_FILES}、编译条目 ${DBG_COMPILE}（疑似误伤 Debug）"
               FAILURES=$((FAILURES+1))
             fi
           else
