@@ -261,7 +261,7 @@ final class GlassLabUITests: XCTestCase {
 
         // —— 原生两段确认走通 ——
         let nativeButton = element("v5.phase2.l4.btnNative")
-        scrollToElement(nativeButton)
+        scrollToElement("v5.phase2.l4.btnNative")
         nativeButton.tap()
         let nativeDelete = app.buttons["删除"]
         XCTAssertTrue(nativeDelete.waitForExistence(timeout: 8), "原生第一段 Dialog 未出现")
@@ -310,7 +310,7 @@ final class GlassLabUITests: XCTestCase {
 
     private func tapReset() {
         let reset = element("v5.phase2.l4.reset")
-        scrollToElement(reset)
+        scrollToElement("v5.phase2.l4.reset")
         reset.tap()
         Thread.sleep(forTimeInterval: 0.4)
     }
@@ -318,7 +318,7 @@ final class GlassLabUITests: XCTestCase {
     private func openCustomToStep2() {
         tapReset()
         let customButton = element("v5.phase2.l4.btnCustom")
-        scrollToElement(customButton)
+        scrollToElement("v5.phase2.l4.btnCustom")
         customButton.tap()
         let next = element("v5.phase2.l4.customNext")
         XCTAssertTrue(next.waitForExistence(timeout: 8), "自定义弹窗未打开")
@@ -392,11 +392,8 @@ final class GlassLabUITests: XCTestCase {
 
     /// 把目标元素滚到基本完整可见（上下各留边），最多上滑 6 次。
     func scrollToElement(_ identifier: String) {
-        scrollToElement(element(identifier))
-    }
-
-    func scrollToElement(_ target: XCUIElement) {
-        XCTAssertTrue(target.waitForExistence(timeout: 10), "元素未找到：\(target)")
+        let target = element(identifier)
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "元素未找到：\(identifier)")
         let scroll = app.scrollViews.firstMatch
         let window = app.windows.firstMatch.frame
         var tries = 0
