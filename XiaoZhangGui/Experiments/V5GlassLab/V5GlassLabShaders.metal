@@ -170,7 +170,7 @@ half4 v5GlassDropletLight(float2 position, SwiftUI::Layer layer,
     exitLight *= half(farLobe);
 
     half3 light = entry + exitLight;
-    float la = clamp(max(light.r, max(light.g, light.b)), 0.0, 1.0);
+    float la = clamp(max(float(light.r), max(float(light.g), float(light.b))), 0.0, 1.0);
 
     // 透镜效应：向边缘轻微压暗（被光照亮处不压暗）。
     float dark = 0.12 * exp(-depth / (14.0 * scale)) * (1.0 - la);
