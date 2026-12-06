@@ -145,6 +145,107 @@ final class GlassLabUITests: XCTestCase {
         captureZone("v5.phase2.l2.btnGlass", name: "v5-phase2-l2-rt-dark")
     }
 
+    // MARK: - L3：折射对照 + 可读性测量
+
+    func testPhase2L3Refract() {
+        launchGlassLab()
+        XCTAssertTrue(
+            element("v5.glasslab.root").waitForExistence(timeout: 15),
+            "GlassLab 实验页未打开（--glass-lab 入口未生效）"
+        )
+
+        var reportLines: [String] = [
+            "L3 文字区对比度近似（方法：三列对照舞台截图中，按舞台布局常数",
+            "定位每列卡片的文字带（卡片纵向 52–118pt 区），取该区像素相对",
+            "亮度的 P90/P10 分位，按 (P90+0.05)/(P10+0.05) 计算近似对比比。",
+            "局限：P90 是「亮背景代理」、P10 是「深文字代理」，背景纹理本身",
+            "的明暗起伏会污染两端分位；该数只用于三列横向比较，不是 WCAG",
+            "对比度，不得单独作为可读性结论。原始截图见同轮附件。）",
+            "",
+        ]
+
+        for round in ["浅色", "深色"] {
+            if round == "深色" {
+                tapSchemeButton("深色")
+                Thread.sleep(forTimeInterval: 0.8)
+            }
+            let suffix = round == "浅色" ? "light" : "dark"
+
+            let compareShot = captureZone("v5.phase2.l3.compare", name: "v5-phase2-l3-\(suffix)")
+            if round == "浅色" {
+                XCTAssertGreaterThan(meanLuminance(of: compareShot), 0.55, "浅色截图亮度异常")
+            } else {
+                XCTAssertLessThan(meanLuminance(of: compareShot), 0.45, "深色截图未真生效")
+            }
+            // 对照舞台须在截图前定位其 frame（截图滚动后 frame 已变，按元素当前 frame 近似——
+            // 截图瞬间舞台正位于可视区，滚动状态一致）。
+            let stage = element("v5.phase2.l3.stage")
+            XCTAssertTrue(stage.waitForExistence(timeout: 10), "L3 对照舞台未找到")
+            if let ratios = columnContrasts(of: compareShot, stageFrame: stage.frame) {
+                reportLines.append(
+                    "\(round)：Metal 折射 \(String(format: "%.2f", ratios[0])) / 系统材质 \(String(format: "%.2f", ratios[1])) / 纯色实底 \(String(format: "%.2f", ratios[2]))"
+                )
+            } else {
+                reportLines.append("\(round)：对比度计算失败（像素不可读），只留截图")
+            }
+
+            captureZone("v5.glasslab.stageRefract", name: "v5-phase2-l3full-\(suffix)")
+            captureZone("v5.glasslab.stageDroplet", name: "v5-phase2-l3drop-\(suffix)")
+        }
+
+        let report = XCTAttachment(string: reportLines.joined(separator: "\n"))
+        report.name = "v5-phase2-l3-contrast"
+        report.lifetime = .keepAlways
+        add(report)
+    }
+
+    /// 三列文字区对比度近似：布局常数须与 V5GlassLabCompareStage 保持一致
+    /// （margin 16 / gap 10 / cardY 64 / 卡高 170；文字带取卡片 52–118pt）。
+    /// 像素缓冲按 CG 位图上下文的行序（首行 = 图像底部）做纵向翻转换算。
+    func columnContrasts(of shot: XCUIScreenshot, stageFrame: CGRect) -> [Double]? {
+        guard let cg = shot.image.cgImage else { return nil }
+        let width = cg.width
+        let height = cg.height
+        guard let px = GlassLabPixelStats.pixels(of: cg, width: width, height: height) else { return nil }
+        let window = app.windows.firstMatch.frame.size
+        guard window.width > 0, window.height > 0 else { return nil }
+        let sx = Double(width) / Double(window.width)
+        let sy = Double(height) / Double(window.height)
+
+        let margin = 16.0, gap = 10.0, cardY = 64.0
+        let colW = (Double(stageFrame.width) - margin * 2 - gap * 2) / 3
+        var results: [Double] = []
+        for i in 0..<3 {
+            let x0 = (Double(stageFrame.minX) + margin + Double(i) * (colW + gap)) * sx
+            let x1 = x0 + colW * sx
+            // 文字带（自图像顶部量）：舞台顶 + cardY + 52 … + 118
+            let topY0 = (Double(stageFrame.minY) + cardY + 52) * sy
+            let topY1 = (Double(stageFrame.minY) + cardY + 118) * sy
+            // 缓冲行序自底向上：行 = height - 顶距
+            let rowTop = max(0, height - Int(topY1))
+            let rowBottom = min(height, height - Int(topY0))
+            let colLeft = max(0, Int(x0))
+            let colRight = min(width, Int(x1))
+            guard rowBottom > rowTop, colRight > colLeft else { return nil }
+            var lums: [Double] = []
+            lums.reserveCapacity((rowBottom - rowTop) * (colRight - colLeft) / 4)
+            for row in rowTop..<rowBottom {
+                var col = colLeft
+                while col < colRight {
+                    let idx = (row * width + col) * 4
+                    lums.append(GlassLabPixelStats.luminance(r: px[idx], g: px[idx + 1], b: px[idx + 2]))
+                    col += 2 // 隔列采样，量级足够且省时
+                }
+            }
+            guard lums.count > 100 else { return nil }
+            lums.sort()
+            let p10 = lums[Int(Double(lums.count) * 0.10)]
+            let p90 = lums[Int(Double(lums.count) * 0.90)]
+            results.append((p90 + 0.05) / (p10 + 0.05))
+        }
+        return results
+    }
+
     // MARK: - 启动与元素
 
     func launchGlassLab() {

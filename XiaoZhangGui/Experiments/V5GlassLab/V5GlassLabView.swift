@@ -52,6 +52,10 @@ struct V5GlassLabView: View {
     /// 模拟 Reduce Motion：仅切换实验室内的动画代码路径（形变/展开→淡入淡出），
     /// 不是系统级设置。
     @State private var simulatedRM = false
+    /// 降级模式：关闭全部 shader（L3 各舞台），只留材质 + 描边。
+    @State private var degraded = false
+    /// 背景纹理版本（0–2 轮换）。
+    @State private var seed = 0
     @Environment(\.accessibilityReduceTransparency) private var systemRT
     @Environment(\.accessibilityReduceMotion) private var systemRM
 
@@ -79,6 +83,8 @@ struct V5GlassLabView: View {
                 V5GlassLabTabsSection()
                 Divider()
                 V5GlassLabButtonSection(rtActive: effectiveRT, rmActive: effectiveRM)
+                Divider()
+                V5GlassLabRefractCompareSection(seed: seed, degraded: degraded)
                 Text("实验页截图与结论只陈述实测；PoC 效果不等于已实现于产品。生产页面与生产 Token 未在本实验中改动。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -120,6 +126,16 @@ struct V5GlassLabView: View {
             Toggle("模拟 Reduce Motion（代码路径）", isOn: $simulatedRM)
                 .font(.subheadline)
                 .accessibilityIdentifier("v5.glasslab.simRM")
+            Toggle("降级模式（关全部 shader，只留材质 + 描边）", isOn: $degraded)
+                .font(.subheadline)
+                .accessibilityIdentifier("v5.glasslab.degradeToggle")
+            Button {
+                seed = (seed + 1) % 3
+            } label: {
+                Label("换一版背景纹理（当前 \(seed + 1)/3）", systemImage: "shuffle")
+                    .font(.subheadline)
+            }
+            .accessibilityIdentifier("v5.glasslab.seedButton")
         }
     }
 }
