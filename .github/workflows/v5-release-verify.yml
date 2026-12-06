@@ -94,7 +94,11 @@ jobs:
       - name: Five-step exclusion verification
         shell: bash
         run: |
-          set -uo pipefail
+          # 本步自管失败计数（FAILURES），必须关掉 runner 默认的 -e：
+          # 前两轮各有一处死于 -e/pipefail 与「预期无匹配」命令的组合
+          # （run 47714647890 死于变量名并入中文标点、run 47715370855
+          # 死于 grep -rl 零命中退出码 1 经 pipefail 触发 -e 退出）。
+          set +e -u
           RESULTS=artifacts/release-verify-results.txt
           : > "$RESULTS"
           FAILURES=0
@@ -132,7 +136,7 @@ jobs:
           # 注：首轮脚本死于 $DBG_SYMS 后紧跟中文标点被 bash 按当前 locale
           # 并入变量名（unbound variable）——本轮起凡变量后接中文一律 ${}。
           if [ -n "$REL_APP" ]; then
-            REL_FILES=$(grep -rl -E "V5GlassLab|v5GlassRefract|v5GlassDropletLight" "$REL_APP" 2>/dev/null | wc -l | tr -d ' ')
+            REL_FILES=$(grep -rl -E "V5GlassLab|v5GlassRefract|v5GlassDropletLight" "$REL_APP" 2>/dev/null | wc -l | tr -d ' ' || true)
             REL_EXE_HITS=$(strings "$REL_APP/XiaoZhangGui" | grep -c -E "V5GlassLab|v5GlassRefract|v5GlassDropletLight" || true)
             record "  Release main executable strings hits: ${REL_EXE_HITS}"
             if [ "$REL_FILES" -eq 0 ]; then
@@ -150,7 +154,7 @@ jobs:
           # ④ Debug 反向断言：同轮 Debug 产物全包 grep 须有命中文件，
           # 且 Debug 编译条目 > 0（排除未误伤 Debug）。
           if [ -n "$DBG_APP" ]; then
-            DBG_FILES=$(grep -rl -E "V5GlassLab|v5GlassRefract|v5GlassDropletLight" "$DBG_APP" 2>/dev/null | wc -l | tr -d ' ')
+            DBG_FILES=$(grep -rl -E "V5GlassLab|v5GlassRefract|v5GlassDropletLight" "$DBG_APP" 2>/dev/null | wc -l | tr -d ' ' || true)
             DBG_COMPILE=$(grep -E "(SwiftCompile|CompileMetalFile)" artifacts/debug-build.log | grep -c "V5GlassLab" || true)
             if [ "$DBG_FILES" -gt 0 ] && [ "$DBG_COMPILE" -gt 0 ]; then
               record "STEP4 PASS — Debug .app 全包 grep 命中文件 ${DBG_FILES}、编译条目 ${DBG_COMPILE}（实验室在 Debug 中完整存在）"
