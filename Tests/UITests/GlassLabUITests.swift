@@ -392,8 +392,11 @@ final class GlassLabUITests: XCTestCase {
 
     /// 把目标元素滚到基本完整可见（上下各留边），最多上滑 6 次。
     func scrollToElement(_ identifier: String) {
-        let target = element(identifier)
-        XCTAssertTrue(target.waitForExistence(timeout: 10), "元素未找到：\(identifier)")
+        scrollToElement(element(identifier))
+    }
+
+    func scrollToElement(_ target: XCUIElement) {
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "元素未找到：\(target)")
         let scroll = app.scrollViews.firstMatch
         let window = app.windows.firstMatch.frame
         var tries = 0
