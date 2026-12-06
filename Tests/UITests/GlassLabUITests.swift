@@ -99,6 +99,52 @@ final class GlassLabUITests: XCTestCase {
         captureZone("v5.phase2.l1.degrade", name: "v5-phase2-l1deg-dark")
     }
 
+    // MARK: - L2：Glass Button 三档材质
+
+    func testPhase2L2Buttons() {
+        launchGlassLab()
+        XCTAssertTrue(
+            element("v5.glasslab.root").waitForExistence(timeout: 15),
+            "GlassLab 实验页未打开（--glass-lab 入口未生效）"
+        )
+
+        // —— 浅色轮 ——
+        var shot = captureZone("v5.phase2.l2.btnGlass", name: "v5-phase2-l2-light")
+        XCTAssertGreaterThan(meanLuminance(of: shot), 0.55, "浅色截图亮度异常：\(meanLuminance(of: shot))")
+
+        // 真实按压 → 真实异步任务：点 B 档，状态须到达「已完成」。
+        let materialButton = element("v5.phase2.l2.btnMaterial")
+        XCTAssertTrue(materialButton.waitForExistence(timeout: 10), "B 材质档按钮未找到")
+        materialButton.tap()
+        let status = element("v5.phase2.l2.status")
+        XCTAssertTrue(
+            waitUntil(timeout: 15) { status.label.contains("已完成") },
+            "L2 异步任务未在 15s 内到达已完成（当前：\(status.label)）"
+        )
+
+        // 模拟 RT（代码路径）：A/B 两档应退实色。
+        scrollToTop()
+        setSwitch("v5.glasslab.simRT", to: true)
+        captureZone("v5.phase2.l2.btnGlass", name: "v5-phase2-l2-rt-light")
+        scrollToTop()
+        setSwitch("v5.glasslab.simRT", to: false)
+
+        // 模拟 RM（代码路径）：形变关闭，仅作路径记录截图。
+        setSwitch("v5.glasslab.simRM", to: true)
+        captureZone("v5.phase2.l2.btnGlass", name: "v5-phase2-l2-rm-light")
+        scrollToTop()
+        setSwitch("v5.glasslab.simRM", to: false)
+
+        // —— 深色轮 ——
+        tapSchemeButton("深色")
+        Thread.sleep(forTimeInterval: 0.8)
+        shot = captureZone("v5.phase2.l2.btnGlass", name: "v5-phase2-l2-dark")
+        XCTAssertLessThan(meanLuminance(of: shot), 0.45, "深色截图未真生效：\(meanLuminance(of: shot))")
+        scrollToTop()
+        setSwitch("v5.glasslab.simRT", to: true)
+        captureZone("v5.phase2.l2.btnGlass", name: "v5-phase2-l2-rt-dark")
+    }
+
     // MARK: - 启动与元素
 
     func launchGlassLab() {
