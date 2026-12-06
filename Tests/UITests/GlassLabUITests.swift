@@ -246,6 +246,109 @@ final class GlassLabUITests: XCTestCase {
         return results
     }
 
+    // MARK: - L4：原生 / 自定义 Dialog 对照
+
+    func testPhase2L4Dialogs() {
+        launchGlassLab()
+        XCTAssertTrue(
+            element("v5.glasslab.root").waitForExistence(timeout: 15),
+            "GlassLab 实验页未打开（--glass-lab 入口未生效）"
+        )
+
+        // —— 浅色：区全景 ——
+        let shot = captureZone("v5.phase2.l4", name: "v5-phase2-l4-light")
+        XCTAssertGreaterThan(meanLuminance(of: shot), 0.55, "浅色截图亮度异常")
+
+        // —— 原生两段确认走通 ——
+        let nativeButton = element("v5.phase2.l4.btnNative")
+        scrollToElement(nativeButton)
+        nativeButton.tap()
+        let nativeDelete = app.buttons["删除"]
+        XCTAssertTrue(nativeDelete.waitForExistence(timeout: 8), "原生第一段 Dialog 未出现")
+        fullScreenShot(name: "v5-phase2-l4-native-light")
+        nativeDelete.tap()
+        let nativeConfirm = app.buttons["确认删除"]
+        XCTAssertTrue(nativeConfirm.waitForExistence(timeout: 8), "原生第二段确认未出现（二次确认链断裂）")
+        nativeConfirm.tap()
+        let nativeStatus = element("v5.phase2.l4.nativeStatus")
+        XCTAssertTrue(
+            waitUntil(timeout: 8) { nativeStatus.label.contains("已删除") },
+            "原生流程未到达已删除（当前：\(nativeStatus.label)）"
+        )
+        tapReset()
+
+        // —— 自定义：走到第二步（危险确认态）再截图 ——
+        openCustomToStep2()
+        fullScreenShot(name: "v5-phase2-l4-custom-light")
+        confirmCustomAndAssertDeleted()
+
+        // —— 模拟 RM（代码路径）：淡入淡出路径下同样走通 ——
+        scrollToTop()
+        setSwitch("v5.glasslab.simRM", to: true)
+        openCustomToStep2()
+        fullScreenShot(name: "v5-phase2-l4-custom-rm-light")
+        confirmCustomAndAssertDeleted()
+        scrollToTop()
+        setSwitch("v5.glasslab.simRM", to: false)
+
+        // —— 模拟 RT（代码路径）：玻璃退实色 ——
+        setSwitch("v5.glasslab.simRT", to: true)
+        openCustomToStep2()
+        fullScreenShot(name: "v5-phase2-l4-rt-light")
+        confirmCustomAndAssertDeleted()
+        scrollToTop()
+        setSwitch("v5.glasslab.simRT", to: false)
+
+        // —— 深色：自定义第二步 ——
+        tapSchemeButton("深色")
+        Thread.sleep(forTimeInterval: 0.8)
+        openCustomToStep2()
+        let darkShot = fullScreenShot(name: "v5-phase2-l4-dark")
+        XCTAssertLessThan(meanLuminance(of: darkShot), 0.45, "深色截图未真生效")
+        confirmCustomAndAssertDeleted()
+    }
+
+    private func tapReset() {
+        let reset = element("v5.phase2.l4.reset")
+        scrollToElement(reset)
+        reset.tap()
+        Thread.sleep(forTimeInterval: 0.4)
+    }
+
+    private func openCustomToStep2() {
+        tapReset()
+        let customButton = element("v5.phase2.l4.btnCustom")
+        scrollToElement(customButton)
+        customButton.tap()
+        let next = element("v5.phase2.l4.customNext")
+        XCTAssertTrue(next.waitForExistence(timeout: 8), "自定义弹窗未打开")
+        Thread.sleep(forTimeInterval: 0.6)
+        next.tap()
+        let confirm = element("v5.phase2.l4.customConfirm")
+        XCTAssertTrue(confirm.waitForExistence(timeout: 8), "自定义弹窗未进入第二步（二次确认缺失）")
+        Thread.sleep(forTimeInterval: 0.6)
+    }
+
+    private func confirmCustomAndAssertDeleted() {
+        element("v5.phase2.l4.customConfirm").tap()
+        let status = element("v5.phase2.l4.customStatus")
+        XCTAssertTrue(
+            waitUntil(timeout: 8) { status.label.contains("已删除") },
+            "自定义流程未到达已删除（当前：\(status.label)）"
+        )
+        tapReset()
+    }
+
+    @discardableResult
+    private func fullScreenShot(name: String) -> XCUIScreenshot {
+        let shot = app.screenshot()
+        let attachment = XCTAttachment(screenshot: shot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        return shot
+    }
+
     // MARK: - 启动与元素
 
     func launchGlassLab() {
