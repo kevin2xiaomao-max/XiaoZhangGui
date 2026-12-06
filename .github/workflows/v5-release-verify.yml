@@ -7,15 +7,6 @@ name: V5 Release verify (GlassLab exclusion)
 
 on:
   workflow_dispatch:
-  # 临时注册触发（一次性）：GitHub 仅注册默认分支或已被事件触发过的
-  # workflow，纯 dispatch 的新 workflow 在功能分支上无法被 dispatch
-  # （API 404 实证）。此 push 触发仅限本分支且仅当本文件自身变更时
-  # 生效，用于完成首次注册与首轮验证；验证后随即移除，恢复仅 dispatch。
-  push:
-    branches:
-      - feature/v5-native-liquid-glass
-    paths:
-      - .github/workflows/v5-release-verify.yml
 
 permissions:
   contents: read
