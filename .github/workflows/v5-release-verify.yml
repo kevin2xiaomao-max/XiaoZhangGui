@@ -1,0 +1,205 @@
+# V5 Phase 2 · Release 验证工具（仅 workflow_dispatch 手动触发）。
+# 目的：实证 GlassLab 实验室代码被 project.yml 的 Release 配置
+# EXCLUDED_SOURCE_FILE_NAMES 真实排除（五步取证），并产出 Release
+# 配置的 unsigned IPA 供用户自签安装测试。本 workflow 不是发布管线：
+# 无 push 触发、只读权限、不建 GitHub Release、不签名。
+name: V5 Release verify (GlassLab exclusion)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v5-release-verify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-verify:
+    runs-on: xcode-27
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Print commit and Xcode environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          git rev-parse HEAD
+          xcodebuild -version
+
+      - name: Generate Xcode project
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+          xcodegen generate
+
+      - name: Select an available simulator
+        id: sim
+        shell: bash
+        run: |
+          set -euo pipefail
+          NAME=""
+          for cand in "iPhone 17" "iPhone 17 Pro" "iPhone 16" "iPhone 16 Pro"; do
+            if xcrun simctl list devices available | grep -F "$cand (" >/dev/null; then NAME="$cand"; break; fi
+          done
+          if [ -z "$NAME" ]; then
+            echo 'No configured iPhone simulator found' >&2
+            exit 3
+          fi
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Dump build settings (Debug vs Release)
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -showBuildSettings -project XiaoZhangGui.xcodeproj -scheme XiaoZhangGui \
+            -configuration Debug > artifacts/settings-debug.txt 2>&1
+          xcodebuild -showBuildSettings -project XiaoZhangGui.xcodeproj -scheme XiaoZhangGui \
+            -configuration Release > artifacts/settings-release.txt 2>&1
+          echo "--- Debug EXCLUDED_SOURCE_FILE_NAMES ---"
+          grep "EXCLUDED_SOURCE_FILE_NAMES" artifacts/settings-debug.txt || echo "(absent)"
+          echo "--- Release EXCLUDED_SOURCE_FILE_NAMES ---"
+          grep "EXCLUDED_SOURCE_FILE_NAMES" artifacts/settings-release.txt || echo "(absent)"
+
+      - name: Build Release (generic iOS, unsigned)
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild build -project XiaoZhangGui.xcodeproj -scheme XiaoZhangGui \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$RUNNER_TEMP/xzg-v5-release" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            >artifacts/release-build.log 2>&1 || { tail -n 120 artifacts/release-build.log; exit 1; }
+          grep -c "BUILD SUCCEEDED" artifacts/release-build.log
+
+      - name: Build Debug (generic iOS, unsigned, for reverse check)
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild build -project XiaoZhangGui.xcodeproj -scheme XiaoZhangGui \
+            -configuration Debug \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$RUNNER_TEMP/xzg-v5-debug" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            >artifacts/debug-build.log 2>&1 || { tail -n 120 artifacts/debug-build.log; exit 1; }
+          grep -c "BUILD SUCCEEDED" artifacts/debug-build.log
+
+      - name: Five-step exclusion verification
+        shell: bash
+        run: |
+          set -uo pipefail
+          RESULTS=artifacts/release-verify-results.txt
+          : > "$RESULTS"
+          FAILURES=0
+          record() { echo "$1" | tee -a "$RESULTS"; }
+          REL_APP=$(find "$RUNNER_TEMP/xzg-v5-release/Build/Products" -name "XiaoZhangGui.app" -maxdepth 2 | head -1)
+          DBG_APP=$(find "$RUNNER_TEMP/xzg-v5-debug/Build/Products" -name "XiaoZhangGui.app" -maxdepth 2 | head -1)
+          record "Release .app: ${REL_APP:-NOT FOUND}"
+          record "Debug   .app: ${DBG_APP:-NOT FOUND}"
+
+          # ① EXCLUDED_SOURCE_FILE_NAMES 展开值：Release 须含 V5GlassLab 图案，Debug 须不含。
+          REL_EXP=$(grep "EXCLUDED_SOURCE_FILE_NAMES" artifacts/settings-release.txt || true)
+          DBG_EXP=$(grep "EXCLUDED_SOURCE_FILE_NAMES" artifacts/settings-debug.txt || true)
+          if echo "$REL_EXP" | grep -q "V5GlassLab" && ! echo "$DBG_EXP" | grep -q "V5GlassLab"; then
+            record "STEP1 PASS — Release 展开值含 V5GlassLab 图案、Debug 不含。Release: $REL_EXP"
+          else
+            record "STEP1 FAIL — Release: $REL_EXP / Debug: $DBG_EXP"
+            FAILURES=$((FAILURES+1))
+          fi
+
+          # ② Release 编译源清单：build.log 中实验室文件的编译条目须为 0。
+          COMPILE_HITS=$(grep -E "(SwiftCompile|CompileMetalFile|CompileC|MetalLink)" artifacts/release-build.log | grep -c "V5GlassLab" || true)
+          ANY_HITS=$(grep -c "V5GlassLab" artifacts/release-build.log || true)
+          if [ "$COMPILE_HITS" -eq 0 ]; then
+            record "STEP2 PASS — Release build.log 实验室编译条目 0（全文 V5GlassLab 出现 $ANY_HITS 次，非编译条目另附日志核查）"
+          else
+            record "STEP2 FAIL — Release build.log 实验室编译条目 $COMPILE_HITS"
+            grep -E "(SwiftCompile|CompileMetalFile|CompileC|MetalLink)" artifacts/release-build.log | grep "V5GlassLab" | head -20 >> "$RESULTS" || true
+            FAILURES=$((FAILURES+1))
+          fi
+
+          # ③ Release 产物符号：主可执行/dylib 与 default.metallib 三个图案须零命中。
+          count_symbols() {
+            local app="$1" total=0 f hits
+            for f in "$app/XiaoZhangGui" "$app"/*.dylib "$app"/*.debug.dylib "$app/default.metallib"; do
+              [ -f "$f" ] || continue
+              hits=$(strings "$f" | grep -c -E "V5GlassLab|v5GlassRefract|v5GlassDropletLight" || true)
+              record "  symbols in $(basename "$f"): $hits"
+              total=$((total+hits))
+            done
+            echo "$total"
+          }
+          if [ -n "$REL_APP" ]; then
+            REL_SYMS=$(count_symbols "$REL_APP" | tail -1)
+            if [ "$REL_SYMS" -eq 0 ]; then
+              record "STEP3 PASS — Release 产物实验室符号总命中 0"
+            else
+              record "STEP3 FAIL — Release 产物实验室符号总命中 $REL_SYMS"
+              FAILURES=$((FAILURES+1))
+            fi
+          else
+            record "STEP3 FAIL — Release .app 缺失，无法取证"
+            FAILURES=$((FAILURES+1))
+          fi
+
+          # ④ Debug 反向断言：同轮 Debug 产物实验室符号须有命中（排除未误伤 Debug）。
+          if [ -n "$DBG_APP" ]; then
+            DBG_SYMS=$(count_symbols "$DBG_APP" | tail -1)
+            DBG_COMPILE=$(grep -E "(SwiftCompile|CompileMetalFile)" artifacts/debug-build.log | grep -c "V5GlassLab" || true)
+            if [ "$DBG_SYMS" -gt 0 ] && [ "$DBG_COMPILE" -gt 0 ]; then
+              record "STEP4 PASS — Debug 产物符号命中 $DBG_SYMS、编译条目 $DBG_COMPILE（实验室在 Debug 中完整存在）"
+            else
+              record "STEP4 FAIL — Debug 产物符号命中 $DBG_SYMS、编译条目 $DBG_COMPILE（疑似误伤 Debug）"
+              FAILURES=$((FAILURES+1))
+            fi
+          else
+            record "STEP4 FAIL — Debug .app 缺失，无法取证"
+            FAILURES=$((FAILURES+1))
+          fi
+
+          # ⑤ UI 测试 target 仍可 build-for-testing（Debug/模拟器，排除规则未误伤测试管线）。
+          if xcodebuild build-for-testing -project XiaoZhangGui.xcodeproj -scheme XiaoZhangGui \
+              -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}" \
+              -derivedDataPath "$RUNNER_TEMP/xzg-v5-bft" \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+              >artifacts/build-for-testing.log 2>&1; then
+            record "STEP5 PASS — build-for-testing 成功（UI 测试 target 完整）"
+          else
+            record "STEP5 FAIL — build-for-testing 失败（见 build-for-testing.log 尾部）"
+            tail -n 60 artifacts/build-for-testing.log >> "$RESULTS" || true
+            FAILURES=$((FAILURES+1))
+          fi
+
+          record "TOTAL FAILURES: $FAILURES"
+          cat "$RESULTS"
+          exit "$FAILURES"
+
+      - name: Package Release unsigned IPA
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_PATH=$(find "$RUNNER_TEMP/xzg-v5-release/Build/Products" -name "XiaoZhangGui.app" -maxdepth 2 | head -1)
+          if [ -z "$APP_PATH" ]; then echo "No Release .app found for IPA packaging" >&2; exit 1; fi
+          rm -rf "$RUNNER_TEMP/ipa-payload" && mkdir -p "$RUNNER_TEMP/ipa-payload/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa-payload/Payload/"
+          (cd "$RUNNER_TEMP/ipa-payload" && zip -qry "$GITHUB_WORKSPACE/artifacts/XiaoZhangGui-V5-Release-unsigned.ipa" Payload)
+          ls -la artifacts/XiaoZhangGui-V5-Release-unsigned.ipa
+          shasum -a 256 artifacts/XiaoZhangGui-V5-Release-unsigned.ipa | tee artifacts/ipa-sha256.txt
+
+      - name: Upload verification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v5-release-verify-${{ github.sha }}
+          path: artifacts/
+          if-no-files-found: warn
+
+# IMPORTANT: Unsigned IPA only (CI artifact for user-side signing). No signed IPA, no GitHub Release.
