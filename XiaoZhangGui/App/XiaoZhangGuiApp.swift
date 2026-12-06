@@ -103,8 +103,27 @@ struct XiaoZhangGuiApp: App {
     /// 生产启动内容。V3.8 B 线隔离 PoC 只在 body 外层做 DEBUG 分流，不改动此路径。
     /// 注：Swift 不允许 #if/#else 把单个 if-else 语句链拆成两段（CI build 曾因此失败），
     /// 故将生产链抽为完整的 @ViewBuilder 属性，两分支各自是完整语句。
+    /// V5 Phase 2 Release 排除：GlassLab 分支按同一办法置于链外——Release
+    /// 配置下实验文件不参与编译（project.yml 的 Release 配置
+    /// EXCLUDED_SOURCE_FILE_NAMES），主链内不得引用任何 V5GlassLab 符号。
     @ViewBuilder
     private var productionContent: some View {
+        #if DEBUG
+        if V5GlassLabLaunchOptions.isGlassLabSession {
+            // V5 Phase 2：DEBUG + UI 测试模式下的隔离 GlassLab 光学实验入口
+            // （Experiments/V5GlassLab，仅 --glass-lab 启动参数可达）。
+            // 生产页、RootView 本体、数据容器路径均不动。
+            NavigationStack { V5GlassLabView() }
+        } else {
+            mainProductionContent
+        }
+        #else
+        mainProductionContent
+        #endif
+    }
+
+    @ViewBuilder
+    private var mainProductionContent: some View {
         if Self.isUnitTesting {
             // 最小测试宿主：无 RootView、无快照、无 Live Activity。
             Color.clear
@@ -114,11 +133,6 @@ struct XiaoZhangGuiApp: App {
             NavigationStack { V38MotionLabView() }
                 .preferredColorScheme(V38QALaunchOptions.colorScheme)
                 .modifier(V38QAAccessibilityOverrides())
-        } else if V5GlassLabLaunchOptions.isGlassLabSession {
-            // V5 Phase 2：DEBUG + UI 测试模式下的隔离 GlassLab 光学实验入口
-            // （Experiments/V5GlassLab，仅 --glass-lab 启动参数可达）。
-            // Release 下 isGlassLabSession 恒为 false；生产页、RootView 本体、数据容器路径均不动。
-            NavigationStack { V5GlassLabView() }
         } else if let container {
             RootView()
                 .id(demo.sessionID)

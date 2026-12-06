@@ -58,6 +58,15 @@ targets:
           - CFBundleURLName: com.xiaozhanggui.ios
             CFBundleURLSchemes:
               - xzg
+      configs:
+        # V5 Phase 2：GlassLab 实验室只进 Debug（含 UI 测试截图管线）；
+        # Release 配置按文件名排除全部实验源文件与 shader。Debug 不受
+        # 影响。CI 在 Release 打包后 grep 归档校验无 V5GlassLab 符号
+        # （验证口径见 ~/workspace/v400-work/V5-GLASSLAB-NOTES.md）。
+        Release:
+          EXCLUDED_SOURCE_FILE_NAMES:
+            - "V5GlassLab*.swift"
+            - "V5GlassLabShaders.metal"
     dependencies:
       - target: XiaoZhangGuiWidget
         embed: true

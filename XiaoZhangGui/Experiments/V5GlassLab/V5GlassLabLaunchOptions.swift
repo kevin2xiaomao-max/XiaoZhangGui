@@ -13,11 +13,14 @@ import SwiftUI
 /// - `--glass-lab-scheme light|dark`：实验页初始外观（不传则跟随系统；
 ///   实验页内另有外观切换控件，深/浅对比不依赖重启）。
 ///
-/// 已知隔离缺口（如实记录，不在本实验内解决）：本机制与 V38MotionLab 先例
-/// 相同——实验符号仍会被编译进 Release 产物，只是运行时不可达；
-/// 方案 §7.1 提出的「release 归档 grep 不到 V5GlassLab 符号」标准需要
-/// project.yml sources excludes 或独立实验 target，属于 Phase 2 出口
-/// 评审事项，本实验按主代理指令沿用既有最小足迹机制，不擅自改构建配置。
+/// Release 排除（Phase 2 独立提交落地）：V3.8 先例只有运行时门控、
+/// 没有编译排除；本实验室改用 project.yml 的 Release 配置
+/// EXCLUDED_SOURCE_FILE_NAMES 按文件名排除全部 V5GlassLab*.swift 与
+/// V5GlassLabShaders.metal（Debug 不受影响，UI 测试管线照常），且
+/// App 入口的 GlassLab 分支已按本文件注明的「完整语句」办法移到
+/// #if DEBUG 的链外包装中，Release 编译不引用任何实验室符号。
+/// 是否真排除以 CI 的 Release 归档 grep 为准（口径见实验室笔记）；
+/// 若 grep 仍命中，退路为独立实验 target（Phase 2 出口评审裁决）。
 enum V5GlassLabLaunchOptions {
     private static var args: [String] { ProcessInfo.processInfo.arguments }
 
