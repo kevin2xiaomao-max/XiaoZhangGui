@@ -171,7 +171,8 @@ final class GlassLabUITests: XCTestCase {
             }
             let suffix = round == "浅色" ? "light" : "dark"
 
-            let compareShot = captureZone("v5.phase2.l3.compare", name: "v5-phase2-l3-\(suffix)")
+            // 截图与测量必须让三列舞台完整入画（根因见 captureStageFullyVisible）。
+            let compareShot = captureStageFullyVisible("v5.phase2.l3.stage", name: "v5-phase2-l3-\(suffix)")
             if round == "浅色" {
                 XCTAssertGreaterThan(meanLuminance(of: compareShot), 0.55, "浅色截图亮度异常")
             } else {
@@ -189,8 +190,8 @@ final class GlassLabUITests: XCTestCase {
                 reportLines.append("\(round)：对比度计算失败（像素不可读），只留截图")
             }
 
-            captureZone("v5.glasslab.stageRefract", name: "v5-phase2-l3full-\(suffix)")
-            captureZone("v5.glasslab.stageDroplet", name: "v5-phase2-l3drop-\(suffix)")
+            captureStageFullyVisible("v5.glasslab.stageRefract", name: "v5-phase2-l3full-\(suffix)")
+            captureStageFullyVisible("v5.glasslab.stageDroplet", name: "v5-phase2-l3drop-\(suffix)")
         }
 
         let report = XCTAttachment(string: reportLines.joined(separator: "\n"))
@@ -379,6 +380,37 @@ final class GlassLabUITests: XCTestCase {
     }
 
     // MARK: - 截图
+
+    /// 把目标舞台滚动到完整入画（上下留边）后整屏截图并以 keepAlways 附件保存。
+    ///
+    /// 与 captureZone/scrollToElement 的差别（R4 根因）：L3 三个舞台位于
+    /// 长页深处且舞台类视图 isHittable 不可靠——captureZone 滚的是舞台
+    /// 下方脚注元素、scrollToElement 又有 6 次滑动上限，R4 截图中三列
+    /// 舞台只有上沿入画、卡片主体与文字带落在画面之外；columnContrasts
+    /// 按 stage.frame 换算的文字带采样行随之越出图像范围，触发守卫
+    /// 返回 nil（「像素不可读」——像素读取本身与 meanLuminance 共用
+    /// 同一函数、已实证可用）。本 helper 只按 frame 几何判据滚动
+    /// （舞台完整入画为止，上限 16 次），截图与随后的 frame 测量在
+    /// 同一滚动状态下完成，采样区与实际渲染对齐。
+    @discardableResult
+    func captureStageFullyVisible(_ identifier: String, name: String) -> XCUIScreenshot {
+        let target = element(identifier)
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "舞台未找到：\(identifier)")
+        let scroll = app.scrollViews.firstMatch
+        let window = app.windows.firstMatch.frame
+        var tries = 0
+        while tries < 16 {
+            let frame = target.frame
+            if frame.minY > window.minY + 40 && frame.maxY < window.maxY - 20 { break }
+            scroll.swipeUp()
+            Thread.sleep(forTimeInterval: 0.35)
+            tries += 1
+        }
+        Thread.sleep(forTimeInterval: 0.5)
+        let shot = app.screenshot()
+        attach(shot, name: name)
+        return shot
+    }
 
     /// 滚动到目标元素、等一帧稳定后整屏截图并以 keepAlways 附件保存。
     @discardableResult
