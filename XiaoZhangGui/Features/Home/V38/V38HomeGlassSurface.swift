@@ -8,11 +8,14 @@ import SwiftUI
 /// - iOS 18–25 → `.ultraThinMaterial` 回退
 ///
 /// 仅用于 AI 入口、快捷操作等瞬态控件，不用于业务内容区与 Revenue Hero。
+///
+/// Phase 3 第 0 批（2026-12-07）：实现已上提为全 App 统一的 `V5GlassSurface`
+/// （`DesignSystem/V5GlassSurface.swift`），本组件转调其 `transient` 档——
+/// 三档分支与全部参数（RT 实色 + 0.16 描边 / 材质 + 0.12 描边）逐值等同，
+/// 本组件的公开接口与全部既有调用点行为不变；新接入点应直接使用 `V5GlassSurface`。
 struct V38HomeGlassSurface<Content: View>: View {
     let radius: CGFloat
     let content: Content
-
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     init(radius: CGFloat = 26, @ViewBuilder content: () -> Content) {
         self.radius = radius
@@ -20,17 +23,8 @@ struct V38HomeGlassSurface<Content: View>: View {
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        if reduceTransparency {
+        V5GlassSurface(radius: radius, tier: .transient) {
             content
-                .background(Color(uiColor: .secondarySystemBackground), in: shape)
-                .overlay(shape.strokeBorder(Color.secondary.opacity(0.16), lineWidth: 1))
-        } else if #available(iOS 26.0, *) {
-            content.glassEffect(.regular, in: shape)
-        } else {
-            content
-                .background(.ultraThinMaterial, in: shape)
-                .overlay(shape.strokeBorder(Color.secondary.opacity(0.12), lineWidth: 1))
         }
     }
 }
