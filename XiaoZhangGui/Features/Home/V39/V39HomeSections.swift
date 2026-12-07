@@ -36,7 +36,7 @@ struct V39HeroCard: View {
                     Text("¥" + Fmt.groupedAmount(monthRevenue))
                         // Quiet Atlas：大数字按 Native 规则（系统字体 500 中等字重 + 等宽数字），
                         // 不再用 Georgia 衬线粗体。
-                        .font(QuietAtlasTokens.figure(size: heroAmountSize).monospacedDigit())
+                        .font(V5Tokens.figure(size: heroAmountSize).monospacedDigit())
                         .tracking(-1.2)
                         .foregroundStyle(.white)
                         .lineLimit(1)
@@ -54,12 +54,12 @@ struct V39HeroCard: View {
                                 Text("较昨日 \(String(format: "%.1f", abs(change)))%")
                                     .font(.caption.weight(.semibold).monospacedDigit())
                             }
-                            .foregroundStyle(change >= 0 ? V400Tokens.heroInk : V39Style.changeDown)
+                            .foregroundStyle(change >= 0 ? V5Tokens.heroInk : V39Style.changeDown)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
                             .background(
                                 Capsule().fill(
-                                    (change >= 0 ? V400Tokens.heroInk : V39Style.changeDown).opacity(0.18)
+                                    (change >= 0 ? V5Tokens.heroInk : V39Style.changeDown).opacity(0.18)
                                 )
                             )
                         }
@@ -87,12 +87,12 @@ struct V39HeroCard: View {
             // Quiet Atlas：Hero 改为 Atlas 藏青护照卡（深浅两模同渐变，圆角取护照卡 18）。
             .background(
                 LinearGradient(
-                    colors: [QuietAtlasTokens.passportNavyTop, QuietAtlasTokens.passportNavyBottom],
+                    colors: [V5Tokens.passportNavyTop, V5Tokens.passportNavyBottom],
                     startPoint: .topLeading, endPoint: .bottomTrailing
                 ),
-                in: RoundedRectangle(cornerRadius: QuietAtlasTokens.Radius.passport, style: .continuous)
+                in: RoundedRectangle(cornerRadius: V5Tokens.Radius.passport, style: .continuous)
             )
-            .contentShape(RoundedRectangle(cornerRadius: QuietAtlasTokens.Radius.passport, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: V5Tokens.Radius.passport, style: .continuous))
         }
         .buttonStyle(V39PressFeedbackStyle())
         .accessibilityIdentifier("v38.home.hero")
@@ -131,11 +131,12 @@ struct V39GoalRing: View {
                 .stroke(.white.opacity(0.16), lineWidth: 6)
             Circle()
                 .trim(from: 0, to: fraction)
-                .stroke(V400Tokens.heroInk, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                .stroke(V5Tokens.heroInk, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 0) {
                 Text("\(Int((fraction * 100).rounded()))")
-                    .font(V400Tokens.serifAmount(size: 20, relativeTo: .title3).weight(.bold))
+                    // V5 第 2 批分诊：目标环百分比是数据数字，走系统数字轨（原 Georgia 衬线）。
+                    .font(V5Tokens.figureAmount(.title3, weight: .bold))
                     .foregroundStyle(.white)
                     .minimumScaleFactor(0.6)
                 Text("%")
@@ -168,7 +169,8 @@ struct V39StatChip: View {
                     .foregroundStyle(tint)
                     .frame(height: 18)
                 Text("\(count)")
-                    .font(V400Tokens.serifAmount(size: 20, relativeTo: .title3).weight(.bold))
+                    // V5 第 2 批分诊：统计计数是数据数字，走系统数字轨（原 Georgia 衬线）。
+                    .font(V5Tokens.figureAmount(.title3, weight: .bold))
                     .foregroundStyle(.primary)
                     .contentTransition(.numericText())
                 Text(title)
@@ -190,6 +192,8 @@ struct V39StatChip: View {
 }
 
 /// 按压反馈（scale 0.96,RM 不缩放）——与 V38 Todo 按钮同一纪律。
+/// V5 第 2 批：动画参数收编 V5Motion 单源（press 弹簧 0.32/0.72，Phase 1 参数表定案；
+/// 原 V38 .press 为 easeOut 0.18——参数差异为已批设计变更，弹簧手感待 Phase 4 真机定版）。
 struct V39PressFeedbackStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -197,7 +201,7 @@ struct V39PressFeedbackStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
             .animation(
-                V38MotionTokens.animation(for: .press, reduceMotion: reduceMotion),
+                V5Motion.animation(for: .press, reduceMotion: reduceMotion),
                 value: configuration.isPressed
             )
     }
@@ -230,9 +234,10 @@ struct V39TrendCard: View {
                             .foregroundStyle(.primary)
                         Spacer(minLength: 8)
                         Text("¥" + Fmt.groupedAmount(total))
-                            .font(V400Tokens.serifAmount(size: 20, relativeTo: .title3).weight(.bold))
+                            // V5 第 2 批分诊：营业额合计是金额，走系统数字轨（原 Georgia 衬线）。
+                            .font(V5Tokens.figureAmount(.title3, weight: .bold))
                             // Quiet Atlas：金额一律 ink，不染绿（Native 语义规则）。
-                            .foregroundStyle(QuietAtlasTokens.ink)
+                            .foregroundStyle(V5Tokens.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .contentTransition(.numericText())
@@ -242,8 +247,8 @@ struct V39TrendCard: View {
                             ForEach(points) { point in
                                 let isToday = point.id == (points.last?.id ?? -1)
                                 RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                    // Quiet Atlas：已行进段用唯一强调蓝（Native 图表规则）。
-                                    .fill(isToday ? QuietAtlasTokens.accent : Color.primary.opacity(0.22))
+                                    // Quiet Atlas：今日柱用品牌强调绿（accent 现值，Native 图表规则）。
+                                    .fill(isToday ? V5Tokens.accent : Color.primary.opacity(0.22))
                                     .frame(height: barHeight(for: point))
                                     .frame(maxHeight: 44, alignment: .bottom)
                                     .accessibilityHidden(true)
@@ -318,7 +323,8 @@ struct V39SourceBar: View {
                             .foregroundStyle(.primary)
                         Spacer(minLength: 8)
                         Text("¥" + Fmt.groupedAmount(total))
-                            .font(V400Tokens.serifAmount(size: 17, relativeTo: .headline))
+                            // V5 第 2 批分诊：收入合计是金额，走系统数字轨（原 Georgia 衬线）。
+                            .font(V5Tokens.figureAmount(.headline))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
                             .contentTransition(.numericText())
@@ -367,8 +373,8 @@ struct V39SourceBar: View {
 
     private func color(for source: IncomeSource) -> Color {
         switch source {
-        case .store: return V400Tokens.greenInk
-        case .meituan: return V400Tokens.brandGreen
+        case .store: return V5Tokens.greenInk
+        case .meituan: return V5Tokens.brandGreen
         case .other: return V39Style.sourceOther
         }
     }

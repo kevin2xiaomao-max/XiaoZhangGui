@@ -345,14 +345,14 @@ struct MorningBriefCard: View {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Image(systemName: "sun.horizon.fill")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(V400Tokens.greenInk)
+                            .foregroundStyle(V5Tokens.greenInk)
                         Text(brief.greeting)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.primary)
                         if !isRead {
                             // 未读金点(直径 7pt,非交互、不进无障碍树——状态由 label 播报)。
                             Circle()
-                                .fill(V400Tokens.brandGreen)
+                                .fill(V5Tokens.brandGreen)
                                 .frame(width: 7, height: 7)
                                 .accessibilityHidden(true)
                         }
@@ -362,8 +362,10 @@ struct MorningBriefCard: View {
                             .foregroundStyle(.tertiary)
                     }
                     Text(brief.headlineText)
-                        .font(V400Tokens.serifAmount(size: 17, relativeTo: .headline))
-                        .foregroundStyle(V400Tokens.greenInk)
+                        // V5 第 2 批分诊：headlineText 以「昨日营业额 ¥X」金额领衔，
+                        // 属数据标题而非阅读文本，走系统数字轨（原 Georgia 衬线）。
+                        .font(V5Tokens.figureAmount(.headline))
+                        .foregroundStyle(V5Tokens.greenInk)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     // 概览行:待办/逾期/临期/配送,口径与首页 chips 一字不差。
@@ -440,7 +442,10 @@ struct MorningBriefSheet: View {
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
-            .background(V371.Colors.canvas)
+            // V5 第 2 批：晨报 Sheet 画布收敛 QA 中性（V5Tokens.canvas 现值
+            // Light #F6F6F4 / Dark #0B0B0D；原 V371 canvas 为 Light #F3F3F7 / Dark #08080B，
+            // 微差为已批画布单源收敛，非值回归）。
+            .background(V5Tokens.canvas)
             .navigationTitle("掌柜晨报")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -457,8 +462,9 @@ struct MorningBriefSheet: View {
                 .font(.headline)
                 .foregroundStyle(V39Style.navy)
             Text(brief.headlineText)
-                .font(V400Tokens.serifAmount(size: 20, relativeTo: .title3).weight(.bold))
-                .foregroundStyle(V400Tokens.greenInk)
+                // V5 第 2 批分诊：同晨报卡，金额领衔的数据标题走系统数字轨。
+                .font(V5Tokens.figureAmount(.title3, weight: .bold))
+                .foregroundStyle(V5Tokens.greenInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text("数据由账本当场计算,口径与首页一致")
@@ -475,7 +481,7 @@ struct MorningBriefSheet: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "circle.fill")
                         .font(.system(size: 5))
-                        .foregroundStyle(V400Tokens.greenInk)
+                        .foregroundStyle(V5Tokens.greenInk)
                         .padding(.top, 5)
                         .accessibilityHidden(true)
                     Text(item)
@@ -565,7 +571,7 @@ struct MorningBriefSheet: View {
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.primary.opacity(0.08))
                         Capsule()
-                            .fill(V400Tokens.brandGreen)
+                            .fill(V5Tokens.brandGreen)
                             .frame(width: max(proxy.size.width * brief.monthProgress, brief.monthGoal > 0 ? 4 : 0))
                     }
                 }
@@ -581,7 +587,7 @@ struct MorningBriefSheet: View {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "sparkles")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(V400Tokens.greenInk)
+                    .foregroundStyle(V5Tokens.greenInk)
                     .padding(.top, 2)
                     .accessibilityHidden(true)
                 Text(brief.advice)

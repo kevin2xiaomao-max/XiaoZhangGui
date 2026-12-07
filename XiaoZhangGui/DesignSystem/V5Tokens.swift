@@ -30,8 +30,10 @@ import SwiftUI
 /// - 圆角/间距：`Radius` / `Space` → `QuietAtlasTokens` 同名嵌套类型（typealias 转发）。
 /// - 阴影/顶光边：`panelShadow*` / `rimGradient` → `QuietAtlasTokens` 同名属性。
 /// - 字体：`figure` / `figureUnit` / `serifReading` 及静态字阶 → `QuietAtlasTokens`；
-///   `serifAmount` → `V400Tokens.serifAmount`（金额衬线轨，逐点分诊在第 4 批处理，
-///   本层只转发、不改变任何调用点行为）。
+///   `serifAmount` → `V400Tokens.serifAmount`（金额衬线轨，本层只转发、不改变值）；
+///   `figureAmount` 为系统数字轨（本层新定义，见其注释）：金额/数据主数字一律走此轨，
+///   衬线只留标题与阅读场景。首页调用点已于 Phase 3 第 2 批完成分诊迁移，
+///   其余页面随各自批次逐点分诊。
 ///
 /// 纪律：
 /// - 新增页面与已迁移页面只许引用本层语义名，禁止再直引 `QuietAtlasTokens` / `V400Tokens` 色值。
@@ -113,7 +115,7 @@ enum V5Tokens {
     static var panelShadowY: CGFloat { QuietAtlasTokens.panelShadowY }
     static var rimGradient: LinearGradient { QuietAtlasTokens.rimGradient }
 
-    // MARK: - 字体（QuietAtlasTokens；金额衬线轨转发 V400Tokens，待第 4 批分诊）
+    // MARK: - 字体（QuietAtlasTokens；金额衬线轨转发 V400Tokens，系统数字轨见 figureAmount）
     static func figure(size: CGFloat) -> Font { QuietAtlasTokens.figure(size: size) }
     static func figureUnit(size: CGFloat) -> Font { QuietAtlasTokens.figureUnit(size: size) }
     static var largeTitle: Font { QuietAtlasTokens.largeTitle }
@@ -132,5 +134,13 @@ enum V5Tokens {
     }
     static func serifAmount(size: CGFloat, relativeTo: Font.TextStyle = .largeTitle) -> Font {
         V400Tokens.serifAmount(size: size, relativeTo: relativeTo)
+    }
+
+    /// 金额与数据主数字的系统数字轨（Phase 3 第 2 批分诊落位，用户裁决「金额走系统数字字体」）：
+    /// 文本样式驱动字号——默认字号与被替代的 `serifAmount(size:relativeTo:)` 调用点逐点对齐
+    /// （.title3 = 20pt、.headline = 17pt），且同为样式相对缩放，Dynamic Type 行为一致；
+    /// 系统字体 + 等宽数字。衬线轨（`serifAmount` / `serifReading`）只留标题与阅读场景。
+    static func figureAmount(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
+        Font.system(style, weight: weight).monospacedDigit()
     }
 }

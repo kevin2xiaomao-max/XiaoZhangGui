@@ -12,10 +12,12 @@ final class Phase52AccessibilityMotionTests: XCTestCase {
         let todo = try source("XiaoZhangGui/Features/Todo/TodoView.swift")
         let schedule = try source("XiaoZhangGui/Features/Schedule/ScheduleView.swift")
         let customer = try source("XiaoZhangGui/Features/Customer/CustomerView.swift")
-        // V3.8 重建：Home 使用生产级 V38MotionTokens（Reduce Motion 时返回 nil，即静态呈现）。
+        // V3.8 重建：Home 使用生产级动效令牌（Reduce Motion 时返回 nil，即静态呈现）。
+        // 已批规约变更（V5 Phase 3 第 2 批，2026-12-07）：动效单源由 V38MotionTokens
+        // 收编至 V5Motion，断言随之重钉到新单源；RM 显式处理的要求与强度不变。
         XCTAssertTrue(
-            home.contains("V38MotionTokens.animation(for:") && home.contains("reduceMotion: reduceMotion"),
-            "Home 必须显式处理 Reduce Motion（V38MotionTokens）"
+            home.contains("V5Motion.animation(for:") && home.contains("reduceMotion: reduceMotion"),
+            "Home 必须显式处理 Reduce Motion（V5Motion）"
         )
         XCTAssertTrue(drawer.contains("reduceMotion ? .easeOut(duration: 0.16)"))
         // V3.8 重建 R2：Todo 使用生产级 V38MotionTokens（Reduce Motion 时返回 nil，即静态呈现）。

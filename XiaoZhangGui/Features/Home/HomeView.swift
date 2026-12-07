@@ -327,7 +327,7 @@ struct HomeView: View {
                 icon: "box.truck.fill",
                 title: "配送",
                 count: agg.deliveryCount,
-                tint: V400Tokens.infoInk,
+                tint: V5Tokens.infoInk,
                 identifier: V371AccessibilityID.homeCustomer,
                 onTap: { route = .customer }
             )
@@ -383,7 +383,9 @@ struct HomeView: View {
             // 的中间步骤;不另起 AI 引擎,Sheet/键盘/TabBar 行为不变。
             V38HomeAICapsule(
                 onOpenAI: {
-                    withAnimation(V38MotionTokens.animation(for: .contentChange, reduceMotion: reduceMotion)) {
+                    // V5 第 2 批：动效收编 V5Motion 单源（contentChange 归 toggle 意图，
+                    // 弹簧 0.38/0.82；Reduce Motion 两代均为 nil 静态呈现，语义不变）。
+                    withAnimation(V5Motion.animation(for: .toggle, reduceMotion: reduceMotion)) {
                         showAI = true
                     }
                 }
