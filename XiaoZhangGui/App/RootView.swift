@@ -60,7 +60,12 @@ struct RootView: View {
             }
             .accessibilityIdentifier(V371AccessibilityID.tabBusiness)
         }
-        .tint(themeStore.accentPalette.accent)
+        .tint(tabBarTint)
+        .onChange(of: tab) { _, _ in
+            // V5 Phase 3 第 1 批：Tab 切换触感统一走 Haptic 单源——点击、
+            // 深链与程序化切换同路径（Haptic 唯一定义点在 FloatingDock.swift）。
+            Haptic.selection()
+        }
         .onOpenURL(perform: handleDeepLink)
         .sheet(isPresented: $showQuickRecord) {
             QuickRecordSheet()
@@ -80,6 +85,16 @@ struct RootView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
+    }
+
+    /// V5 Phase 3 第 1 批（用户裁决 A 案）：底栏 tint 默认走品牌绿单源
+    /// （`V5Tokens.accent`，现值 greenInk Light #146B52 / Dark #2FBF71）；
+    /// 用户自选 AccentTheme（≠ 出厂默认）时沿用其主题调色板 accent，
+    /// 自选覆盖权完整保留。ThemeStore 的存储键与主题档位零改动。
+    private var tabBarTint: Color {
+        themeStore.accentTheme == .default
+            ? V5Tokens.accent
+            : themeStore.accentPalette.accent
     }
 
     private func handleDeepLink(_ url: URL) {
