@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// V5 设计 Token 单源转发层（Phase 3 第 0 批地基，2026-12-07 用户批准）。
 ///
@@ -142,5 +143,41 @@ enum V5Tokens {
     /// 系统字体 + 等宽数字。衬线轨（`serifAmount` / `serifReading`）只留标题与阅读场景。
     static func figureAmount(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
         Font.system(style, weight: weight).monospacedDigit()
+    }
+
+    /// 金额系统数字轨（显式字号版，Phase 3 第 4 批）：与 `serifAmount(size:relativeTo:)`
+    /// 逐点对齐——同字号、同 relativeTo 动态缩放语义（经 UIFontMetrics 缩放系统字体实现，
+    /// 与 Georgia 轨的 Font.custom(size:relativeTo:) 在缩放行为上等价），仅字体轨不同。
+    /// 供原以 size+relativeTo 构造的金额点分诊迁移（日报 38 / 月报 44 / 记账编辑 22·34 等）；
+    /// 字号恰为某文本样式默认值的点用 `figureAmount(_:weight:)` 样式版。
+    static func figureAmount(size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle, weight: Font.Weight = .regular) -> Font {
+        let uiStyle: UIFont.TextStyle = switch style {
+        case .largeTitle: .largeTitle
+        case .title: .title1
+        case .title2: .title2
+        case .title3: .title3
+        case .headline: .headline
+        case .subheadline: .subheadline
+        case .body: .body
+        case .callout: .callout
+        case .footnote: .footnote
+        case .caption: .caption1
+        case .caption2: .caption2
+        default: .body
+        }
+        let uiWeight: UIFont.Weight = switch weight {
+        case .ultraLight: .ultraLight
+        case .thin: .thin
+        case .light: .light
+        case .regular: .regular
+        case .medium: .medium
+        case .semibold: .semibold
+        case .bold: .bold
+        case .heavy: .heavy
+        case .black: .black
+        default: .regular
+        }
+        let base = UIFont.systemFont(ofSize: size, weight: uiWeight)
+        return Font(UIFontMetrics(forTextStyle: uiStyle).scaledFont(for: base)).monospacedDigit()
     }
 }

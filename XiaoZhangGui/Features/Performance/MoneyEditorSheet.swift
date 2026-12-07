@@ -98,10 +98,10 @@ struct MoneyEditorSheet: View {
                 Section {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("¥")
-                            .font(V400Tokens.serifAmount(size: 22, relativeTo: .title3))
+                            .font(V5Tokens.figureAmount(size: 22, relativeTo: .title3))
                             .foregroundStyle(.secondary)
                         TextField("0.00", text: $amountText)
-                            .font(V400Tokens.serifAmount(size: 34).weight(.bold))
+                            .font(V5Tokens.figureAmount(size: 34, weight: .bold))
                             .keyboardType(.decimalPad)
                             .minimumScaleFactor(0.6)
                             .focused($amountFocused)

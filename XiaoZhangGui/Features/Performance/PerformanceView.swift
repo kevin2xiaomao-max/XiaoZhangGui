@@ -186,7 +186,7 @@ struct PerformanceView: View {
                 .font(.footnote.weight(.semibold))
             Text("仅供演示，不会写入真实账本")
                 .font(.footnote)
-                .foregroundStyle(V400Tokens.tertiaryInk)
+                .foregroundStyle(V5Tokens.tertiaryInk)
             Spacer()
             Button("退出演示") { demo.isEnabled = false }
                 .font(.footnote.weight(.semibold))
@@ -205,15 +205,15 @@ struct PerformanceView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("本月营业额")
                 .font(V38PerformanceStyle.heroLabel)
-                .foregroundStyle(QuietAtlasTokens.passportInk2)
+                .foregroundStyle(V5Tokens.passportInk2)
             Text(Fmt.money(header.month))
                 .font(V38PerformanceStyle.heroAmount)
-                .foregroundStyle(QuietAtlasTokens.passportInk)
+                .foregroundStyle(V5Tokens.passportInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.58)
                 .contentTransition(.numericText())
                 .animation(
-                    reduceMotion ? nil : V38MotionTokens.animation(for: .contentChange, reduceMotion: false),
+                    reduceMotion ? nil : V5Motion.animation(for: .settle, reduceMotion: false),
                     value: header.month
                 )
             heroInfo(header)
@@ -223,10 +223,10 @@ struct PerformanceView: View {
         // Quiet Atlas：经营头卡改为 Atlas 藏青护照卡（与首页 Hero 同族，深浅两模同渐变）。
         .background(
             LinearGradient(
-                colors: [QuietAtlasTokens.passportNavyTop, QuietAtlasTokens.passportNavyBottom],
+                colors: [V5Tokens.passportNavyTop, V5Tokens.passportNavyBottom],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             ),
-            in: RoundedRectangle(cornerRadius: QuietAtlasTokens.Radius.passport, style: .continuous)
+            in: RoundedRectangle(cornerRadius: V5Tokens.Radius.passport, style: .continuous)
         )
         .accessibilityIdentifier("v38.performance.hero")
     }
@@ -235,15 +235,15 @@ struct PerformanceView: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("今日")
                 .font(V371.Typography.rowSubtitle)
-                .foregroundStyle(QuietAtlasTokens.passportInk2)
+                .foregroundStyle(V5Tokens.passportInk2)
             Text(Fmt.money(header.today))
                 .font(V38PerformanceStyle.secondaryAmount)
-                .foregroundStyle(QuietAtlasTokens.passportInk)
+                .foregroundStyle(V5Tokens.passportInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .contentTransition(.numericText())
                 .animation(
-                    reduceMotion ? nil : V38MotionTokens.animation(for: .contentChange, reduceMotion: false),
+                    reduceMotion ? nil : V5Motion.animation(for: .settle, reduceMotion: false),
                     value: header.today
                 )
             changeBadge(header)
@@ -272,12 +272,12 @@ struct PerformanceView: View {
                 Text("\(String(format: "%.1f", abs(change)))% 较昨日")
                     .font(V371.Typography.badge)
             }
-            .foregroundStyle(change >= 0 ? V400Tokens.greenInk : V400Tokens.dangerText)
+            .foregroundStyle(change >= 0 ? V5Tokens.greenInk : V5Tokens.dangerText)
             .padding(.horizontal, 9)
             .padding(.vertical, 5)
             .background(
                 Capsule().fill(
-                    (change >= 0 ? V400Tokens.greenInk : V400Tokens.dangerText).opacity(0.04)
+                    (change >= 0 ? V5Tokens.greenInk : V5Tokens.dangerText).opacity(0.04)
                 )
             )
         } else {
@@ -314,7 +314,7 @@ struct PerformanceView: View {
                             .lineLimit(1)
                             .contentTransition(.numericText())
                             .animation(
-                                reduceMotion ? nil : V38MotionTokens.animation(for: .contentChange, reduceMotion: false),
+                                reduceMotion ? nil : V5Motion.animation(for: .settle, reduceMotion: false),
                                 value: chartTotal
                             )
                     }
@@ -366,7 +366,7 @@ struct PerformanceView: View {
                             .minimumScaleFactor(0.7)
                             .contentTransition(.numericText())
                             .animation(
-                                reduceMotion ? nil : V38MotionTokens.animation(for: .contentChange, reduceMotion: false),
+                                reduceMotion ? nil : V5Motion.animation(for: .settle, reduceMotion: false),
                                 value: summary.amount
                             )
                             .accessibilityIdentifier("v38.performance.sourceAmount")
@@ -388,7 +388,7 @@ struct PerformanceView: View {
                             subtitle: ratioText
                         ) {
                             Text(Fmt.money(item.amount))
-                                .font(V400Tokens.serifAmount(size: 17, relativeTo: .body))
+                                .font(V5Tokens.figureAmount(.body))
                                 .foregroundStyle(V371.Colors.textPrimary)
                                 .monospacedDigit()
                                 .lineLimit(1)
@@ -410,8 +410,8 @@ struct PerformanceView: View {
 
     private func sourceColor(_ source: IncomeSource) -> Color {
         switch source {
-        case .store: return V400Tokens.greenInk
-        case .meituan: return V400Tokens.brandGreen
+        case .store: return V5Tokens.greenInk
+        case .meituan: return V5Tokens.brandGreen
         case .other: return V371.Colors.gray
         }
     }
@@ -436,7 +436,7 @@ struct PerformanceView: View {
                         Spacer(minLength: 8)
                         Text("\(Int((goalProgress * 100).rounded()))%")
                             .font(V371.Typography.badge)
-                            .foregroundStyle(V400Tokens.greenInk)
+                            .foregroundStyle(V5Tokens.greenInk)
                             .monospacedDigit()
                     }
                     GeometryReader { proxy in
@@ -565,7 +565,7 @@ private struct PerformanceRecordRow: View {
             .buttonStyle(.plain)
 
             Text(record.kind == .income ? "+\(Fmt.money(record.amount))" : "-\(Fmt.money(record.amount))")
-                .font(V400Tokens.serifAmount(size: 17, relativeTo: .body))
+                .font(V5Tokens.figureAmount(.body))
                 .foregroundStyle(record.kind == .income ? V371.Colors.blue : V371.Colors.red)
                 .monospacedDigit()
                 .lineLimit(1)

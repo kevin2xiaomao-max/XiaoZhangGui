@@ -198,7 +198,7 @@ struct V38TrendBarChart: View {
         .frame(height: 120)
         // 数据变化时柱高插值过渡；Reduce Motion 下 animation 为 nil（直接终态）。
         .animation(
-            V38MotionTokens.animation(for: .contentChange, reduceMotion: reduceMotion),
+            V5Motion.animation(for: .settle, reduceMotion: reduceMotion),
             value: points.map(\.value)
         )
         // 周期切换后旧选中日期多半已不在新数据内，清空避免读数悬空。

@@ -121,9 +121,9 @@ struct MonthlyReportCard: View {
     /// Fusion 来源图例：深绿、品牌绿、灰；同时保留来源文字与百分比。
     static func sourceColor(for source: IncomeSource) -> Color {
         switch source {
-        case .store: return V400Tokens.greenInk
-        case .meituan: return V400Tokens.brandGreen
-        case .other: return V400Tokens.tertiaryInk
+        case .store: return V5Tokens.greenInk
+        case .meituan: return V5Tokens.brandGreen
+        case .other: return V5Tokens.tertiaryInk
         }
     }
 
@@ -139,7 +139,7 @@ struct MonthlyReportCard: View {
 
     private var revenueValue: some View {
         Text("¥" + Fmt.groupedAmount(report.revenue))
-            .font(V400Tokens.serifAmount(size: 44).weight(.bold))
+            .font(V5Tokens.figureAmount(size: 44, weight: .bold))
             .foregroundStyle(.primary)
             .lineLimit(1)
             .minimumScaleFactor(0.4)
@@ -148,7 +148,7 @@ struct MonthlyReportCard: View {
     private var expenseValue: some View {
         Text("支出 ¥" + Fmt.groupedAmount(report.expense))
             .font(.footnote.monospacedDigit())
-            .foregroundStyle(V400Tokens.tertiaryInk)
+            .foregroundStyle(V5Tokens.tertiaryInk)
     }
 
     var body: some View {
@@ -157,20 +157,20 @@ struct MonthlyReportCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("掌柜的月报")
                         .font(.system(.title3, design: .rounded).weight(.bold))
-                        .foregroundStyle(V400Tokens.greenInk)
+                        .foregroundStyle(V5Tokens.greenInk)
                     Text(report.monthLabel)
                         .font(.subheadline)
-                        .foregroundStyle(V400Tokens.tertiaryInk)
+                        .foregroundStyle(V5Tokens.tertiaryInk)
                 }
                 if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                 if let change = report.revenueChangePercent {
                     Text("\(change >= 0 ? "↑" : "↓")\(String(format: "%.1f", abs(change)))% \(report.comparisonLabel)")
                         .font(.caption.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(change >= 0 ? V400Tokens.greenInk : V400Tokens.dangerText)
+                        .foregroundStyle(change >= 0 ? V5Tokens.greenInk : V5Tokens.dangerText)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(
-                            (change >= 0 ? V400Tokens.greenInk : V400Tokens.dangerText).opacity(0.04)
+                            (change >= 0 ? V5Tokens.greenInk : V5Tokens.dangerText).opacity(0.04)
                         ))
                         .accessibilityLabel("\(report.comparisonLabel)\(change >= 0 ? "上涨" : "下降")\(String(format: "%.1f", abs(change)))%,对比区间\(report.previousPeriodLabel)")
                 }
@@ -179,7 +179,7 @@ struct MonthlyReportCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("本月营业额")
                     .font(.caption)
-                    .foregroundStyle(V400Tokens.tertiaryInk)
+                    .foregroundStyle(V5Tokens.tertiaryInk)
                 if dynamicTypeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 8) {
                         revenueValue
@@ -197,7 +197,7 @@ struct MonthlyReportCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("近7日趋势\(report.trendPoints.first.map { "（\($0.label)" } ?? "")\(report.trendPoints.last.map { "–\($0.label)）" } ?? "")")
                     .font(.caption)
-                    .foregroundStyle(V400Tokens.tertiaryInk)
+                    .foregroundStyle(V5Tokens.tertiaryInk)
                 if dynamicTypeSize.isAccessibilitySize {
                     ForEach(report.trendPoints) { point in
                         VStack(alignment: .leading, spacing: 2) {
@@ -212,7 +212,7 @@ struct MonthlyReportCard: View {
                         ForEach(report.trendPoints) { point in
                             let isLast = point.id == (report.trendPoints.last?.id ?? -1)
                             RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                .fill(isLast ? V400Tokens.greenInk : V400Tokens.greenTint)
+                                .fill(isLast ? V5Tokens.greenInk : V5Tokens.greenTint)
                                 .frame(width: 22, height: max(CGFloat(point.value / maxValue) * 52, 4))
                                 .frame(maxWidth: .infinity, alignment: .bottom)
                         }
@@ -222,7 +222,7 @@ struct MonthlyReportCard: View {
                         ForEach(report.trendPoints) { point in
                             Text(point.label)
                                 .font(.caption2.monospacedDigit())
-                                .foregroundStyle(V400Tokens.tertiaryInk)
+                                .foregroundStyle(V5Tokens.tertiaryInk)
                                 .lineLimit(1)
                                 .frame(maxWidth: .infinity)
                         }
@@ -237,7 +237,7 @@ struct MonthlyReportCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("收入来源")
                         .font(.caption)
-                        .foregroundStyle(V400Tokens.tertiaryInk)
+                        .foregroundStyle(V5Tokens.tertiaryInk)
                     ForEach(Array(report.sourceSplit.enumerated()), id: \.element.id) { index, item in
                         if dynamicTypeSize.isAccessibilitySize {
                             VStack(alignment: .leading, spacing: 2) {
@@ -245,7 +245,7 @@ struct MonthlyReportCard: View {
                                 Text("¥" + Fmt.groupedAmount(item.amount)).font(.body.monospacedDigit())
                                 Text("占 \(IncomeSourceSummary.displayPercents(for: report.sourceSplit)[index])%")
                                     .font(.caption)
-                                    .foregroundStyle(V400Tokens.tertiaryInk)
+                                    .foregroundStyle(V5Tokens.tertiaryInk)
                             }
                             .accessibilityElement(children: .combine)
                         } else {
@@ -258,7 +258,7 @@ struct MonthlyReportCard: View {
                                     .foregroundStyle(.primary)
                                 Text("¥" + Fmt.groupedAmount(item.amount) + " · \(IncomeSourceSummary.displayPercents(for: report.sourceSplit)[index])%")
                                     .font(.footnote.monospacedDigit())
-                                    .foregroundStyle(V400Tokens.tertiaryInk)
+                                    .foregroundStyle(V5Tokens.tertiaryInk)
                             }
                         }
                     }
@@ -275,15 +275,15 @@ struct MonthlyReportCard: View {
                 }
                 Text("你的小掌柜")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(V400Tokens.greenInk)
+                    .foregroundStyle(V5Tokens.greenInk)
             }
             .font(.footnote)
-            .foregroundStyle(V400Tokens.tertiaryInk)
+            .foregroundStyle(V5Tokens.tertiaryInk)
             .padding(.top, 2)
         }
         .padding(24)
         .frame(width: width, alignment: .leading)
-        .background(V400Tokens.paperAdaptive)
+        .background(V5Tokens.paperAdaptive)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
@@ -315,7 +315,7 @@ struct MonthlyReportSheet: View {
                             .frame(maxWidth: .infinity, minHeight: 50)
                             .background(
                                 RoundedRectangle(cornerRadius: V371.Radius.control, style: .continuous)
-                                    .fill(V400Tokens.primaryButton)
+                                    .fill(V5Tokens.primaryButton)
                             )
                             .accessibilityIdentifier("v39.report.share")
                     }
@@ -326,7 +326,7 @@ struct MonthlyReportSheet: View {
                 }
                 .padding(16)
             }
-            .background(V400Tokens.pageBackground.ignoresSafeArea())
+            .background(V5Tokens.canvas.ignoresSafeArea())
             .navigationTitle("月度报表")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

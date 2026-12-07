@@ -42,10 +42,13 @@ struct HeroMetric<Info: View>: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(title)
                     .font(V371.Typography.heroTitle)
-                    .foregroundStyle(V400Tokens.heroInk)
+                    .foregroundStyle(V5Tokens.heroInk)
                 Text(value)
-                    .font(V400Tokens.serifAmount(size: 44))
-                    .foregroundStyle(V400Tokens.heroInk)
+                    // V5 Phase 3 第 4 批：仅收编引用至 V5Tokens 转发（同值、渲染不变）。
+                    // 本图元唯一生产调用方是天气页（温度读数，非金额），其字体轨
+                    // 不在本批分诊范围，此处不迁系统数字轨。
+                    .font(V5Tokens.serifAmount(size: 44))
+                    .foregroundStyle(V5Tokens.heroInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 info
@@ -61,7 +64,7 @@ struct HeroMetric<Info: View>: View {
 
     private var heroBackground: some View {
         RoundedRectangle(cornerRadius: V371.Radius.hero, style: .continuous)
-            .fill(V400Tokens.heroBackground)
+            .fill(V5Tokens.heroBackground)
     }
 
 }
