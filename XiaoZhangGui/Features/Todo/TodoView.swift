@@ -159,7 +159,7 @@ struct TodoView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 progressCell(value: progress.pendingToday, label: "今日待办", tint: V371.Colors.textPrimary)
-                progressCell(value: progress.completed, label: "已完成", tint: V38TodoStyle.businessGreen)
+                progressCell(value: progress.completed, label: "已完成", tint: V5Tokens.accent)
                 progressCell(
                     value: progress.overdue,
                     label: "逾期",
@@ -171,7 +171,7 @@ struct TodoView: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(V371.Colors.divider.opacity(0.6))
                     Capsule()
-                        .fill(V400Tokens.brandGreen)
+                        .fill(V5Tokens.brandGreen)
                         .frame(width: max(0, geo.size.width * progress.fraction))
                 }
             }
@@ -196,7 +196,7 @@ struct TodoView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 2)
-        .animation(reduceMotion ? nil : V38MotionTokens.animation(for: .contentChange, reduceMotion: false), value: value)
+        .animation(reduceMotion ? nil : V5Motion.animation(for: .settle, reduceMotion: false), value: value)
     }
 
     // MARK: 内容
@@ -302,7 +302,7 @@ struct TodoView: View {
                 lingeringIDs.insert(pid)
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 700_000_000)
-                    withAnimation(reduceMotion ? nil : V38MotionTokens.animation(for: .contentChange, reduceMotion: false)) {
+                    withAnimation(reduceMotion ? nil : V5Motion.animation(for: .settle, reduceMotion: false)) {
                         lingeringIDs.remove(pid)
                     }
                     togglingIDs.remove(pid)
@@ -352,7 +352,7 @@ struct TodoSegmentedPicker: View {
                         .foregroundStyle(index == selectionIndex ? V371.Colors.textPrimary : V371.Colors.textTertiary)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(
-                            Capsule().fill(index == selectionIndex ? V38TodoStyle.businessGreen.opacity(0.15) : Color.clear)
+                            Capsule().fill(index == selectionIndex ? V5Tokens.accent.opacity(0.15) : Color.clear)
                         )
                 }
                 .buttonStyle(.plain)
@@ -449,7 +449,7 @@ private struct TodoListRow: View {
             travel: reduceMotion ? 0 : 6,
             animatableData: CGFloat(shakeTrigger)
         ))
-        .animation(reduceMotion ? nil : V38MotionTokens.animation(for: .contentChange, reduceMotion: false), value: shakeTrigger)
+        .animation(reduceMotion ? nil : V5Motion.animation(for: .micro, reduceMotion: false), value: shakeTrigger)
         .transition(.opacity.combined(with: reduceMotion ? .identity : .scale(scale: 0.98)))
     }
 
@@ -463,7 +463,7 @@ private struct TodoListRow: View {
             Spacer()
             Button("重试", action: onRetry)
                 .fontWeight(.bold)
-                .foregroundStyle(V38TodoStyle.businessGreen)
+                .foregroundStyle(V5Tokens.accent)
                 .accessibilityIdentifier(V38TodoAccessibilityID.inlineRetry)
             Button("放弃", action: onDismissFailure)
                 .foregroundStyle(V371.Colors.textTertiary)
@@ -596,7 +596,7 @@ private struct V38TodoToggleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.92 : 1)
-            .animation(V38MotionTokens.animation(for: .press, reduceMotion: reduceMotion), value: configuration.isPressed)
+            .animation(V5Motion.animation(for: .press, reduceMotion: reduceMotion), value: configuration.isPressed)
     }
 }
 

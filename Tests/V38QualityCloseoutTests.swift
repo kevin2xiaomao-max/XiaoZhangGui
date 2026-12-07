@@ -153,9 +153,12 @@ final class V38QualityCloseoutTests: XCTestCase {
             source.contains(".easeInOut(duration: 0.32)"),
             "不得绕过 Motion Token 写裸时长（V371 注释明令的纪律）"
         )
+        // 已批规约变更（V5 Phase 3 第 3 批，2026-12-07）：动效单源收编至 V5Motion，
+        // 抖动属微反馈、micro 档 response 0.28 与原 contentChange 时长同值，改钉 micro；
+        // 「必须走 Motion 单源、含 Reduce Motion 降级」的断言意图与强度不变。
         XCTAssertTrue(
-            source.contains("reduceMotion ? nil : V38MotionTokens.animation(for: .contentChange, reduceMotion: false), value: shakeTrigger"),
-            "抖动触发动画必须走 contentChange token（含 Reduce Motion 降级）"
+            source.contains("reduceMotion ? nil : V5Motion.animation(for: .micro, reduceMotion: false), value: shakeTrigger"),
+            "抖动触发动画必须走 V5Motion micro token（含 Reduce Motion 降级）"
         )
     }
 

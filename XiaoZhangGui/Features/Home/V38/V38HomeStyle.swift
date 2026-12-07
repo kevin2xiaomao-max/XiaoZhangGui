@@ -16,10 +16,14 @@ enum V38HomeStyle {
     static var heroSecondary: Color {
         .white.opacity(0.82)
     }
-    /// 低饱和经营绿（Accent）。
-    static var businessGreen: Color {
-        Color(red: 0.22, green: 0.55, blue: 0.42)
-    }
+    /// 经营绿（Accent）。
+    /// V5 Phase 3 第 3 批合一（2026-12-07 已批）：原固定色 #388C6B
+    /// （red 0.22 / green 0.55 / blue 0.42，不随深浅变化）退场，与待办侧统一
+    /// 转发品牌绿单源 `V5Tokens.accent`（Light #146B52 / Dark #2FBF71，自适应）。
+    /// 影响面实查：本定义在本批前的唯一消费方是 `V38ScheduleStyle.accent`，
+    /// 而其在 ScheduleView 内已被 V392 契约明令禁用（零渲染消费）；首页视图
+    /// 无任何直接调用点。故合一不改变现行任何渲染，第 3 批截图对照为证。
+    static var businessGreen: Color { V5Tokens.accent }
 
     /// Section 标题（"今天的经营" / "问小掌柜" / "今日事项"）。
     /// V3.8 PR-D C3：20pt == .title3 默认字号，语义样式获得动态字体缩放。

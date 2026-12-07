@@ -18,8 +18,11 @@ final class V39ScheduleAXTests: XCTestCase {
             schedule.contains("@ScaledMetric(relativeTo: .largeTitle) private var mastheadDateSize"),
             "masthead 日期必须随动态字体缩放（F1 层级倒挂回归钉）"
         )
+        // 已批规约变更（V5 Phase 3 第 3 批，2026-12-07）：masthead 字体轨由 Georgia
+        // 衬线分诊为系统数字轨，字号构造由 fixedSize: 改为 size:；F1 的本质——
+        // 字号必须由 @ScaledMetric 缩放值构造（上一断言）——与本断言强度均不变。
         XCTAssertTrue(
-            schedule.contains("fixedSize: mastheadDateSize)"),
+            schedule.contains("size: mastheadDateSize, weight: .bold"),
             "masthead 日期必须使用缩放后的字号构造"
         )
     }
