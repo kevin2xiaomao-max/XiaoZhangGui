@@ -126,7 +126,7 @@ struct ScheduleView: View {
             .padding(.horizontal, V371.Space.page)
             .padding(.top, 8)
             .padding(.bottom, V371.Space.section)
-            .animation(reduceMotion ? nil : V371.Motion.animation(V371.Motion.resolve(.fade, reduceMotion: false)), value: selectedDate)
+            .animation(reduceMotion ? nil : V5Motion.fade, value: selectedDate)
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenCalendar)
@@ -386,7 +386,7 @@ struct ScheduleView: View {
                 title: "\(DisplayText.visible(item.name, fallback: "临期商品")) × \(item.quantity)",
                 subtitle: expiryHint(days),
                 action: {
-                    withAnimation(reduceMotion ? nil : V371.Motion.animation(V371.Motion.resolve(.spring, reduceMotion: false))) {
+                    withAnimation(reduceMotion ? nil : V5Motion.animation(for: .present, reduceMotion: false)) {
                         if isExpanded { expandedExpiry.remove(item.notificationID) } else { expandedExpiry.insert(item.notificationID) }
                     }
                 }
@@ -795,7 +795,7 @@ struct ScheduleView: View {
             ForEach(accessibleListDates, id: \.self) { date in
                 let flags = eventFlags(for: date)
                 Button {
-                    withAnimation(reduceMotion ? nil : V371.Motion.animation(V371.Motion.resolve(.fade, reduceMotion: false))) {
+                    withAnimation(reduceMotion ? nil : V5Motion.fade) {
                         selectedDate = date
                     }
                     Haptic.light()

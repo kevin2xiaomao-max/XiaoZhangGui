@@ -414,7 +414,7 @@ struct AIChatView: View {
     }
 
     private func scrollToBottom(_ proxy: ScrollViewProxy) {
-        withAnimation(reduceMotion ? nil : V371.Motion.fast) {
+        withAnimation(reduceMotion ? nil : V5Motion.fade) {
             proxy.scrollTo("bottom-anchor", anchor: .bottom)
         }
     }

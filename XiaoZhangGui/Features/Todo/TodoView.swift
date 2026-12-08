@@ -341,7 +341,7 @@ struct TodoSegmentedPicker: View {
         HStack(spacing: 4) {
             ForEach(tabs.indices, id: \.self) { index in
                 Button {
-                    withAnimation(V371.Motion.animation(V371.Motion.resolve(.fade, reduceMotion: reduceMotion))) {
+                    withAnimation(V5Motion.fade) {
                         selectionIndex = index
                     }
                     Haptic.light()

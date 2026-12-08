@@ -41,7 +41,7 @@ struct CustomerView: View {
                 }
                 .pickerStyle(.segmented)
                 .onChange(of: filter) { _, _ in
-                    withAnimation(reduceMotion ? nil : V371.Motion.animation(V371.Motion.resolve(.fade, reduceMotion: false))) {}
+                    withAnimation(reduceMotion ? nil : V5Motion.fade) {}
                 }
                 if shown.isEmpty {
                     VStack(spacing: 12) {
@@ -166,9 +166,9 @@ struct CustomerView: View {
             failedAdvanceRequest = nil
             if willComplete {
                 Haptic.success()
-                withAnimation(reduceMotion ? nil : V371.Motion.spring) { showDoneToast = true }
+                withAnimation(reduceMotion ? nil : V5Motion.animation(for: .present, reduceMotion: false)) { showDoneToast = true }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    withAnimation(reduceMotion ? nil : V371.Motion.spring) { showDoneToast = false }
+                    withAnimation(reduceMotion ? nil : V5Motion.animation(for: .present, reduceMotion: false)) { showDoneToast = false }
                 }
             } else {
                 Haptic.light()

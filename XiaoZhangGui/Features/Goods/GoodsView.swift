@@ -146,7 +146,7 @@ struct GoodsView: View {
     }
 
     private func setCategory(_ newValue: String) {
-        withAnimation(V371.Motion.animation(V371.Motion.resolve(.fade, reduceMotion: reduceMotion))) {
+        withAnimation(V5Motion.fade) {
             category = newValue
         }
     }

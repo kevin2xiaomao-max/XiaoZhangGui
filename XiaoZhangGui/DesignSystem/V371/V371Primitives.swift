@@ -416,7 +416,7 @@ struct FloatingTabDock: View {
                 let isSelected = tab == selection
                 Button {
                     Haptic.selection()
-                    withAnimation(V371.Motion.fast) { selection = tab }
+                    withAnimation(V5Motion.fade) { selection = tab }
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: tab.icon)

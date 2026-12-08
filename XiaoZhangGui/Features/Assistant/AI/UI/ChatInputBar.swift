@@ -71,7 +71,7 @@ struct ChatInputBar: View {
                             Button("完成") { focused = false }
                         }
                     }
-                    .animation(V371.Motion.animation(V371.Motion.resolve(.fade, reduceMotion: reduceMotion)), value: focused)
+                    .animation(V5Motion.fade, value: focused)
                     .accessibilityIdentifier("ai.input")
 
                 Button(action: sendAndDismiss) {

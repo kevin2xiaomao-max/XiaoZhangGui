@@ -449,7 +449,7 @@ struct PerformanceView: View {
                             }
                     }
                     .frame(height: 6)
-                    .animation(V371.Motion.progressWidth(reduceMotion: reduceMotion), value: goalProgress)
+                    .animation(V5Motion.animation(for: .settle, reduceMotion: reduceMotion), value: goalProgress)
                     .accessibilityElement()
                     .accessibilityLabel("月目标完成 \(Int((goalProgress * 100).rounded()))%")
                     V371Divider(leading: 0)

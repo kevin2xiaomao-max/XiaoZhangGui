@@ -22,7 +22,9 @@ enum V38ScheduleStyle {
 
     /// 选中环动画：expand 意图无过冲变体（Spec §3：damping 1.0）。
     /// Reduce Motion 时为 nil（直接呈现终态）。
+    /// V5 Phase 4 收编：实现转发 `V5Motion.selection` 档（0.35 / 1.0，
+    /// RM=nil 与原实现逐值一致），本函数仅保留为兼容既有引用的转发层。
     static func selectionAnimation(reduceMotion: Bool) -> Animation? {
-        reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 1.0)
+        V5Motion.animation(for: .selection, reduceMotion: reduceMotion)
     }
 }

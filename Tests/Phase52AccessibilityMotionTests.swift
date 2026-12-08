@@ -27,8 +27,12 @@ final class Phase52AccessibilityMotionTests: XCTestCase {
             todo.contains("V5Motion.animation(for:") && todo.contains("reduceMotion ? nil : V5Motion.animation"),
             "Todo 必须显式处理 Reduce Motion（V5Motion）"
         )
-        XCTAssertTrue(schedule.contains("reduceMotion ? nil : V371.Motion.animation(V371.Motion.resolve(.spring, reduceMotion: false))"))
-        XCTAssertTrue(customer.contains("reduceMotion ? nil : V371.Motion.spring"))
+        // 已批规约变更（V5 Phase 4，2026-12-08）：历史动效层收编至 V5Motion 单源，
+        // 两处断言随之重钉——Schedule 临期行展开与 Customer 完成 toast 均取 present 档
+        // （damping 0.86 与原 softSpring 一致，response 依已批参数表 0.35 → 0.42）；
+        // RM 显式 nil 的要求与断言强度不变。
+        XCTAssertTrue(schedule.contains("reduceMotion ? nil : V5Motion.animation(for: .present, reduceMotion: false)"))
+        XCTAssertTrue(customer.contains("reduceMotion ? nil : V5Motion.animation(for: .present, reduceMotion: false)"))
     }
 
     func testCoreRowsKeepAccessibleHitTargetsAndStateLabels() throws {

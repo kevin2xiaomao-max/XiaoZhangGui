@@ -14,7 +14,7 @@ import UIKit
 //
 // 约束（延续 V3.8 红线）：
 // - 动态字体：文本用语义样式，展示型大数字由调用点 @ScaledMetric 随动
-// - Reduce Motion / Reduce Transparency：玻璃走既有三档门控，动效只走 V38MotionTokens
+// - Reduce Motion / Reduce Transparency：玻璃走既有三档门控，动效只走 V5Motion（V5 单源；原 V38MotionTokens 已由 Phase 3/4 收编退场）
 // - 无障碍标识符契约不变（v38.home.* / home.* 全保留）
 
 enum V39Style {
