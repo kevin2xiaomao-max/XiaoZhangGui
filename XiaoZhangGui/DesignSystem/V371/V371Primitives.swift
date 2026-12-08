@@ -44,10 +44,13 @@ struct HeroMetric<Info: View>: View {
                     .font(V371.Typography.heroTitle)
                     .foregroundStyle(V5Tokens.heroInk)
                 Text(value)
-                    // V5 Phase 3 第 4 批：仅收编引用至 V5Tokens 转发（同值、渲染不变）。
-                    // 本图元唯一生产调用方是天气页（温度读数，非金额），其字体轨
-                    // 不在本批分诊范围，此处不迁系统数字轨。
-                    .font(V5Tokens.serifAmount(size: 44))
+                    // V5 Phase 4 裁决：本图元唯一生产调用方是天气页温度读数
+                    // （"26°"，数字领衔的数据展示位），按金额/数据优先原则迁
+                    // 系统数字轨 figureAmount(size: 44)——与原 serifAmount 同字号、
+                    // 同 relativeTo(.largeTitle) 动态缩放，仅换字体轨。
+                    // 天气数据依赖网络、CI 无确定性截图路径，本点截图项 NOT RUN，
+                    // 以代码级核查 + 编译/全量测试通过为据（Phase 4 记录）。
+                    .font(V5Tokens.figureAmount(size: 44))
                     .foregroundStyle(V5Tokens.heroInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
