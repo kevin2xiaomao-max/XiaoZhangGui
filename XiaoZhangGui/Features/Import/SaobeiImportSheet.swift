@@ -76,7 +76,9 @@ struct SaobeiImportSheet: View {
                 .padding(.bottom, 28)
             }
             .scrollIndicators(.hidden)
-            .v371Canvas()
+            // V5 Phase 3 第 6 批：Sheet 画布收敛 QA 中性（用户画布裁决，
+            // 与第 2/4/5 批各 Sheet 同类变更）。
+            .qaCanvas()
             .navigationTitle("扫呗导入")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -231,7 +233,9 @@ struct SaobeiImportSheet: View {
                 V371Divider(leading: 0)
                 overviewRow("新增", value: "\(displayNewCount) 笔")
                 V371Divider(leading: 0)
-                overviewRow("新增金额", value: Fmt.money(displayAmount), highlight: true)
+                // V5 第 6 批字体分诊：新增金额走系统数字轨（与记账编辑器口径一致）。
+                overviewRow("新增金额", value: Fmt.money(displayAmount), highlight: true,
+                            valueFont: V5Tokens.figureAmount(.callout, weight: .medium))
                 if !result.errors.isEmpty {
                     V371Divider(leading: 0)
                     Text("\(result.errors.count) 行无法解析")
@@ -245,14 +249,15 @@ struct SaobeiImportSheet: View {
         }
     }
 
-    private func overviewRow(_ label: String, value: String, highlight: Bool = false) -> some View {
+    private func overviewRow(_ label: String, value: String, highlight: Bool = false,
+                             valueFont: Font = V371.Typography.rowTitle) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(label)
                 .font(V371.Typography.rowSubtitle)
                 .foregroundStyle(V371.Colors.textTertiary)
             Spacer(minLength: 12)
             Text(value)
-                .font(V371.Typography.rowTitle)
+                .font(valueFont)
                 .foregroundStyle(highlight ? V371.Colors.blue : V371.Colors.textPrimary)
                 .multilineTextAlignment(.trailing)
         }
@@ -294,7 +299,8 @@ struct SaobeiImportSheet: View {
                         if index > 0 { V371Divider(leading: 0) }
                         VStack(alignment: .leading, spacing: 3) {
                             Text(Fmt.money(row.amount))
-                                .font(V371.Typography.rowTitle)
+                                // V5 第 6 批字体分诊：写入金额走系统数字轨。
+                                .font(V5Tokens.figureAmount(.callout, weight: .medium))
                                 .foregroundStyle(V371.Colors.textPrimary)
                             Text([Fmt.dateTime(row.date), row.paymentMethod, row.orderNo]
                                 .filter { !$0.isEmpty }
@@ -350,7 +356,7 @@ struct SaobeiImportSheet: View {
                 .background(V371.Colors.blue, in: Capsule(style: .continuous))
                 .contentShape(Capsule(style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(V5ImportConfirmButtonStyle())
         .disabled(!isDone && displayNewCount == 0)
         .opacity(!isDone && displayNewCount == 0 ? 0.5 : 1)
         .accessibilityLabel(isDone ? "完成" : "确认导入")
@@ -438,5 +444,22 @@ struct SaobeiImportSheet: View {
             errorText = error.localizedDescription
             Haptic.error()
         }
+    }
+}
+
+/// 确认导入按钮按压规格（V5 Phase 3 第 6 批：L2 实色档落点）。
+/// 与首页 `V39PressFeedbackStyle` 同一纪律：按下 scale 0.96，动画参数收编
+/// `V5Motion.press` 单源；Reduce Motion 时不缩放。只承载按压反馈，
+/// 按钮填充值与提交动作（commit → Repository 写入链）零改动。
+private struct V5ImportConfirmButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
+            .animation(
+                V5Motion.animation(for: .press, reduceMotion: reduceMotion),
+                value: configuration.isPressed
+            )
     }
 }
