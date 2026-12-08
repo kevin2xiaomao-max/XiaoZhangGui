@@ -115,7 +115,7 @@ struct GoodsEditorSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(V371.Colors.canvas)
+            .background(V5Tokens.canvas)
             .tint(V371.Colors.blue)
             .navigationTitle(goods == nil ? "新增商品" : "编辑商品")
             .navigationBarTitleDisplayMode(.inline)
