@@ -109,7 +109,9 @@ struct QuickRecordSheet: View {
         .presentationDetents([.medium, .large])
         .accessibilityIdentifier(V371AccessibilityID.sheetQuickRecord)
         .presentationDragIndicator(.visible)
-        .v371Canvas()
+        // V5 Phase 3 第 6 批：Sheet 画布收敛 QA 中性（用户画布裁决，
+        // 与第 2 批晨报 Sheet、第 4 批月报 Sheet、第 5 批编辑 Sheet 同类变更）。
+        .qaCanvas()
         // Permission sheets can terminate/relaunch the AUT while XCUITest is
         // establishing its automation session. UI tests exercise this sheet's
         // navigation contract, so keep voice capture opt-in in that mode.
@@ -258,7 +260,10 @@ struct QuickRecordSheet: View {
                 resultRow("内容", value: draft.note)
                 if let amount = draft.amount {
                     V371Divider()
-                    resultRow("金额", value: Fmt.money(amount))
+                    // V5 第 6 批字体分诊：金额值走系统数字轨（与第 4 批记账
+                    // 编辑器口径一致）；字号样式与既有 rowTitle 逐点等值。
+                    resultRow("金额", value: Fmt.money(amount),
+                              valueFont: V5Tokens.figureAmount(.callout, weight: .medium))
                 }
                 if let date = draft.date {
                     V371Divider()
@@ -305,14 +310,15 @@ struct QuickRecordSheet: View {
         .padding(.vertical, 10)
     }
 
-    private func resultRow(_ label: String, value: String) -> some View {
+    private func resultRow(_ label: String, value: String,
+                           valueFont: Font = V371.Typography.rowTitle) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(label)
                 .font(V371.Typography.rowSubtitle)
                 .foregroundStyle(V371.Colors.textTertiary)
             Spacer(minLength: 12)
             Text(value)
-                .font(V371.Typography.rowTitle)
+                .font(valueFont)
                 .foregroundStyle(V371.Colors.textPrimary)
                 .multilineTextAlignment(.trailing)
         }
