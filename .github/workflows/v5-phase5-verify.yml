@@ -1,0 +1,121 @@
+# V5 Phase 5 · 兼容性验证工具（仅 workflow_dispatch 手动触发）。
+# 目的：① 盘点 runner 可用 Simulator runtime / device type；
+# ② 在一个与主验证不同的小屏尺寸上做 build-for-testing（多尺寸编译验证）；
+# ③ 若 runner 存在 iOS 18 runtime，在其上跑 V391 截图用例（关键页深/浅），
+#    不存在则落盘 IOS18_RUNTIME_ABSENT 标记、如实 NOT RUN（不改主 workflow
+#    的 destination 硬闯）。本 workflow 不是发布管线：无 push 触发、只读权限。
+name: V5 Phase 5 verify (iOS 18 + multi-size)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v5-phase5-verify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  phase5-verify:
+    runs-on: xcode-27
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Print commit and Xcode environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          git rev-parse HEAD
+          xcodebuild -version
+
+      - name: Simulator inventory (runtimes / device types / devices)
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcrun simctl list runtimes > artifacts/simctl-runtimes.txt 2>&1 || true
+          xcrun simctl list devicetypes > artifacts/simctl-devicetypes.txt 2>&1 || true
+          xcrun simctl list devices available > artifacts/simctl-devices.txt 2>&1 || true
+          cat artifacts/simctl-runtimes.txt
+
+      - name: Generate Xcode project
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+          xcodegen generate
+
+      - name: Resolve Swift packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -resolvePackageDependencies -project XiaoZhangGui.xcodeproj -scheme XiaoZhangGui
+
+      - name: Multi-size build-for-testing (small-screen iPhone)
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUNTIME=$(xcrun simctl list runtimes | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]+' | tail -1)
+          DT=""
+          for cand in "iPhone SE (3rd generation)" "iPhone 16e" "iPhone 13 mini" "iPhone 12 mini"; do
+            ID=$(xcrun simctl list devicetypes | grep -F "$cand (" | grep -oE 'com\.apple\.CoreSimulator\.SimDeviceType\.[A-Za-z0-9-]+' | head -1 || true)
+            if [ -n "$ID" ]; then DT="$ID"; echo "small device type: $cand ($DT)"; break; fi
+          done
+          if [ -z "$DT" ]; then echo 'No small-screen device type found' >&2; exit 3; fi
+          UDID=$(xcrun simctl create "XZG-Phase5-Small" "$DT" "$RUNTIME")
+          echo "created $UDID on $RUNTIME"
+          xcrun simctl boot "$UDID" || true
+          xcodebuild build-for-testing -project XiaoZhangGui.xcodeproj -scheme XiaoZhangGui \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/xzg-phase5-small" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            >artifacts/build-small.log 2>&1 || { tail -n 120 artifacts/build-small.log; exit 1; }
+          echo "MULTI_SIZE_BUILD_OK $DT" > artifacts/multi-size-result.txt
+
+      - name: iOS 18 key pages (only if an iOS 18 runtime exists)
+        shell: bash
+        run: |
+          set -uo pipefail
+          RUNTIME18=$(xcrun simctl list runtimes | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime\.iOS-18-[0-9]+' | tail -1 || true)
+          if [ -z "${RUNTIME18:-}" ]; then
+            echo "IOS18_RUNTIME_ABSENT" > artifacts/ios18-result.txt
+            echo "No iOS 18 runtime on this runner; iOS 18 screenshots NOT RUN."
+            exit 0
+          fi
+          DT=""
+          for cand in "iPhone 16" "iPhone 16 Pro" "iPhone 15" "iPhone SE (3rd generation)"; do
+            ID=$(xcrun simctl list devicetypes | grep -F "$cand (" | grep -oE 'com\.apple\.CoreSimulator\.SimDeviceType\.[A-Za-z0-9-]+' | head -1 || true)
+            if [ -n "$ID" ]; then DT="$ID"; echo "iOS18 device type: $cand ($DT)"; break; fi
+          done
+          if [ -z "$DT" ]; then echo "IOS18_NO_DEVICETYPE" > artifacts/ios18-result.txt; exit 0; fi
+          UDID=$(xcrun simctl create "XZG-Phase5-iOS18" "$DT" "$RUNTIME18")
+          xcrun simctl boot "$UDID" || true
+          xcodebuild test -project XiaoZhangGui.xcodeproj -scheme XiaoZhangGui \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/xzg-phase5-ios18" \
+            -resultBundlePath "$RUNNER_TEMP/xzg-phase5-ios18.xcresult" \
+            -only-testing:XiaoZhangGuiUITests/V391ScreenshotUITests/testScreenshotsLight \
+            -only-testing:XiaoZhangGuiUITests/V391ScreenshotUITests/testScreenshotsDark \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            >artifacts/ios18-test.log 2>&1
+          RC=$?
+          echo "IOS18_TEST_EXIT $RC" > artifacts/ios18-result.txt
+          if [ -d "$RUNNER_TEMP/xzg-phase5-ios18.xcresult" ]; then
+            mkdir -p artifacts/ios18-shots
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/xzg-phase5-ios18.xcresult" \
+              --output-path artifacts/ios18-shots >>artifacts/ios18-test.log 2>&1 || true
+            (cd "$RUNNER_TEMP" && zip -qry "$GITHUB_WORKSPACE/artifacts/V5-Phase5-iOS18.xcresult.zip" xzg-phase5-ios18.xcresult) || true
+          fi
+          exit 0
+
+      - name: Upload phase5 verify artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xzg-v5-phase5-verify-${{ github.sha }}
+          path: artifacts/
+          if-no-files-found: warn
