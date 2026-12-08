@@ -76,7 +76,9 @@ struct AppearanceSettingsView: View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 14) {
             ForEach(AccentTheme.allCases, id: \.rawValue) { theme in
                 ThemePreviewCard(theme: theme, isSelected: themeStore.accentTheme == theme) {
-                    withAnimation(V371.Motion.safe(V371.Motion.fast, reduceMotion: reduceMotion)) {
+                    // V5 第 8 批：主题选中动效收编 V5Motion.toggle 单源
+                    // （原 V371.Motion.safe(fast) 的 RM=nil 语义与参数表 toggle 档一致）。
+                    withAnimation(V5Motion.animation(for: .toggle, reduceMotion: reduceMotion)) {
                         themeStore.setAccent(theme)
                     }
                     Haptic.light()
