@@ -124,17 +124,23 @@ struct WorkRow<Trailing: View>: View {
     let iconColor: Color
     let title: String
     let subtitle: String?
+    /// 副标题字体覆盖（默认 nil = 既有 `V371.Typography.rowSubtitle`，全部既有
+    /// 调用点行为不变）。V5 Phase 3 第 5 批为备忘正文（阅读文本）接入衬线
+    /// 阅读轨而设，仅备忘行传值。
+    let subtitleFont: Font?
     let action: (() -> Void)?
     let trailing: Trailing
 
     init(icon: String, iconColor: Color = V371.Colors.blue,
          title: String, subtitle: String? = nil,
+         subtitleFont: Font? = nil,
          action: (() -> Void)? = nil,
          @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
         self.icon = icon
         self.iconColor = iconColor
         self.title = title
         self.subtitle = subtitle
+        self.subtitleFont = subtitleFont
         self.action = action
         self.trailing = trailing()
     }
@@ -160,7 +166,7 @@ struct WorkRow<Trailing: View>: View {
                         .lineLimit(2)
                     if let subtitle, !subtitle.isEmpty {
                         Text(subtitle)
-                            .font(V371.Typography.rowSubtitle)
+                            .font(subtitleFont ?? V371.Typography.rowSubtitle)
                             .foregroundStyle(V371.Colors.textTertiary)
                             .lineLimit(2)
                     }

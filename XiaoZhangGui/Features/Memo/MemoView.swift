@@ -155,6 +155,8 @@ struct MemoView: View {
             iconColor: memoAccent(memo),
             title: memo.title.isEmpty ? "无标题" : memo.title,
             subtitle: memo.content.isEmpty ? nil : memo.content,
+            // V5 第 5 批裁决：备忘正文属阅读文本，走衬线阅读轨（详见进度文件）。
+            subtitleFont: V5Tokens.serifReading(.footnote),
             action: { editingMemo = memo }
         ) {
             HStack(spacing: 2) {
@@ -202,7 +204,8 @@ struct MemoView: View {
                         icon: "note.text",
                         iconColor: tones[index % tones.count],
                         title: item.0,
-                        subtitle: item.1
+                        subtitle: item.1,
+                        subtitleFont: V5Tokens.serifReading(.footnote)
                     ) {
                         Text(item.2)
                             .font(V371.Typography.time)
@@ -256,7 +259,9 @@ struct MemoCard: View {
                 }
                 if !memo.content.isEmpty {
                     Text(memo.content)
-                        .font(V371.Typography.rowSubtitle)
+                        // V5 第 5 批裁决：备忘正文（阅读文本）走衬线阅读轨，
+                        // 与列表行正文预览同一单源（V5Tokens.serifReading）。
+                        .font(V5Tokens.serifReading(.footnote))
                         .foregroundStyle(V371.Colors.textSecondary)
                         .lineLimit(3)
                 }

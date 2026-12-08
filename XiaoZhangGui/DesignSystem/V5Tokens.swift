@@ -133,6 +133,15 @@ enum V5Tokens {
     static func serifReading(size: CGFloat, weight: Font.Weight = .regular) -> Font {
         QuietAtlasTokens.serifReading(size: size, weight: weight)
     }
+    /// 衬线阅读轨（文本样式版，Phase 3 第 5 批备忘正文裁决落位）：与 QA
+    /// `serifReading(size:)` 同一字体族（系统衬线设计 New York，中文字形回退
+    /// 宋体类衬线，与 Georgia 的无中文字形回退问题不同），改由文本样式驱动
+    /// 字号以保留 Dynamic Type 缩放（`figureAmount(_:)` 样式版同例）。
+    /// 仅用于阅读正文（备忘正文，裁决见 V5-FINAL-PROGRESS 第 5 批记录）；
+    /// 金额/数据一律走 `figureAmount` 系统数字轨。
+    static func serifReading(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
+        Font.system(style, weight: weight, design: .serif)
+    }
     static func serifAmount(size: CGFloat, relativeTo: Font.TextStyle = .largeTitle) -> Font {
         V400Tokens.serifAmount(size: size, relativeTo: relativeTo)
     }
