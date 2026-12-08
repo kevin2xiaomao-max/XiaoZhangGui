@@ -130,7 +130,8 @@ struct AIChatView: View {
                 .accessibilityIdentifier("ai.menu")
             }
         }
-        .animation(reduceMotion ? nil : V32Motion.standard,
+        // V5 第 7 批：语音面板呈现动效收编 V5Motion.present 单源（RM 时为 nil，与原语义一致）。
+        .animation(V5Motion.animation(for: .present, reduceMotion: reduceMotion),
                    value: model.showVoicePanel)
         .onChange(of: voiceDeepLink?.wrappedValue ?? false) { _, triggered in
             if triggered {
@@ -342,7 +343,8 @@ struct AIChatView: View {
                 .background(
                     RoundedRectangle(cornerRadius: V371.Radius.tile, style: .continuous)
                         // V4.0 04 §6.2:用户气泡 #0A6ED1（原系统蓝白字对比仅 4.0，不达标）。
-                        .fill(V400Tokens.userBubble)
+                        // V5 第 7 批：经 V5Tokens 转发引用，值零改动。
+                        .fill(V5Tokens.userBubble)
                 )
                 .frame(maxWidth: 300, alignment: .trailing)
         } else {

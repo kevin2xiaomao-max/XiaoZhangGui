@@ -35,7 +35,8 @@ struct ActionCardView: View {
             // V4.0 收据式确认卡：字段与操作之间用发丝虚线分隔（A 基因）。
             if showsRecordedStamp {
                 Button {
-                    withAnimation(reduceMotion ? nil : V32Motion.standard) {
+                    // V5 第 7 批：折叠动效收编 V5Motion.settle 单源（RM 语义由参数表内收敛）。
+                    withAnimation(V5Motion.animation(for: .settle, reduceMotion: reduceMotion)) {
                         isCollapsed.toggle()
                     }
                 } label: {
@@ -44,7 +45,7 @@ struct ActionCardView: View {
                         .font(.subheadline)
                         .frame(minHeight: 44)
                 }
-                .foregroundStyle(V400Tokens.greenInk)
+                .foregroundStyle(V5Tokens.greenInk)
                 .accessibilityIdentifier("ai.action-card.details")
             }
             if !isCollapsed {
@@ -55,12 +56,15 @@ struct ActionCardView: View {
         .padding(V371.Space.rowPadding)
         .background(
             RoundedRectangle(cornerRadius: V371.Radius.group, style: .continuous)
-                .fill(V400Tokens.paperAdaptive)
+                // V5 第 7 批：纸面定案值经 V5Tokens 转发引用（值 = V400Tokens.paperAdaptive
+                // #FCFBF7 / #131815，零改动），本卡维持实色纸面、不接玻璃档。
+                .fill(V5Tokens.paperAdaptive)
         )
         .transition(.opacity.combined(with: reduceMotion ? .identity : .move(edge: .bottom)))
-        .animation(reduceMotion ? nil : V32Motion.standard,
+        // V5 第 7 批：状态/印章动效收编 V5Motion.micro、折叠收编 settle（见下 .task）。
+        .animation(V5Motion.animation(for: .micro, reduceMotion: reduceMotion),
                    value: proposal.status)
-        .animation(reduceMotion ? nil : V32Motion.quick,
+        .animation(V5Motion.animation(for: .micro, reduceMotion: reduceMotion),
                    value: proposal.previewAcknowledged)
         .task(id: showsRecordedStamp) {
             guard showsRecordedStamp else { isCollapsed = false; return }
@@ -68,7 +72,7 @@ struct ActionCardView: View {
                 do { try await Task.sleep(for: .milliseconds(400)) }
                 catch { return }
             }
-            withAnimation(reduceMotion ? nil : V32Motion.standard) { isCollapsed = true }
+            withAnimation(V5Motion.animation(for: .settle, reduceMotion: reduceMotion)) { isCollapsed = true }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ai.action-card")
@@ -95,12 +99,12 @@ struct ActionCardView: View {
                 Text("已记")
                     .font(.caption.weight(.bold))
                     .tracking(1)
-                    .foregroundStyle(V400Tokens.greenInk)
+                    .foregroundStyle(V5Tokens.greenInk)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .overlay(
                         RoundedRectangle(cornerRadius: 6)
-                            .strokeBorder(V400Tokens.brandGreen, lineWidth: 1.5)
+                            .strokeBorder(V5Tokens.brandGreen, lineWidth: 1.5)
                     )
                     .rotationEffect(.degrees(-8))
                     .accessibilityLabel("已记录，保存成功")
@@ -152,8 +156,10 @@ struct ActionCardView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .layoutPriority(1)
                     Text(row.value)
-                        // V4.0:仅「金额」行用衬线 tabular-nums（Georgia），其他字段行保持正文字体。
-                        .font(row.label == "金额" ? V400Tokens.serifAmount(size: 17, relativeTo: .body) : .body)
+                        // V5 第 7 批字体分诊：「金额」行按用户裁决迁系统数字轨
+                        // （figureAmount 17/.body 与原 serifAmount 逐点等值，仅换字体轨）；
+                        // 其余字段行本即系统正文字体，卡内无衬线阅读轨残留。
+                        .font(row.label == "金额" ? V5Tokens.figureAmount(size: 17, relativeTo: .body) : .body)
                         .foregroundStyle(V371.Colors.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .layoutPriority(0)
@@ -214,7 +220,8 @@ struct ActionCardView: View {
                     .background(
                         Capsule(style: .continuous)
                             // V4.0 04 §6.2:确认主按钮 #146B52（白字）；已决态仍为灰。
-                            .fill(resolved ? V371.Colors.gray.opacity(0.4) : V400Tokens.primaryButton)
+                            // V5 第 7 批：经 V5Tokens 转发引用，值零改动。
+                            .fill(resolved ? V371.Colors.gray.opacity(0.4) : V5Tokens.primaryButton)
                     )
             }
             .buttonStyle(.plain)
