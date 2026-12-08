@@ -140,7 +140,7 @@ enum V5Tokens {
     /// 仅用于阅读正文（备忘正文，裁决见 V5-FINAL-PROGRESS 第 5 批记录）；
     /// 金额/数据一律走 `figureAmount` 系统数字轨。
     static func serifReading(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
-        Font.system(style, weight: weight, design: .serif)
+        Font.system(style, design: .serif, weight: weight)
     }
     static func serifAmount(size: CGFloat, relativeTo: Font.TextStyle = .largeTitle) -> Font {
         V400Tokens.serifAmount(size: size, relativeTo: relativeTo)
