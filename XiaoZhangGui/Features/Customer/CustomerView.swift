@@ -53,7 +53,7 @@ struct CustomerView: View {
                                         .foregroundStyle(.white)
                                         .padding(.horizontal, 20)
                                         .padding(.vertical, 12)
-                                        .background(Capsule().fill(V400Tokens.primaryButton))
+                                        .background(Capsule().fill(V5Tokens.primaryButton))
                                 }
                                 .padding(.horizontal, 24)
                             } else {
@@ -120,7 +120,7 @@ struct CustomerView: View {
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
-                    .background(Capsule().fill(V400Tokens.primaryButton))
+                    .background(Capsule().fill(V5Tokens.primaryButton))
                     .padding(.bottom, 12)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
@@ -194,11 +194,11 @@ struct CustomerView: View {
     private func swipeActions(for request: CustomerRequest) -> [CustomerSwipeAction] {
         switch request.statusEnum {
         case .pending:
-            return [CustomerSwipeAction(title: "开始配送", systemName: "bicycle", tint: QuietAtlasTokens.passportTealTop) {
+            return [CustomerSwipeAction(title: "开始配送", systemName: "bicycle", tint: V5Tokens.passportTealTop) {
                 advance(request)
             }]
         case .delivering:
-            return [CustomerSwipeAction(title: "完成", systemName: "checkmark", tint: QuietAtlasTokens.passportTealTop) {
+            return [CustomerSwipeAction(title: "完成", systemName: "checkmark", tint: V5Tokens.passportTealTop) {
                 advance(request)
             }]
         case .done:
@@ -230,9 +230,9 @@ private struct CustomerWorkRow: View {
     /// Quiet Atlas：配送中状态改用 Atlas Teal（#0E6B6B，配送场景专属色），其余语义不变。
     private var statusColor: Color {
         switch status {
-        case .pending: return V400Tokens.warningInk
-        case .delivering: return QuietAtlasTokens.passportTealTop
-        case .done: return V400Tokens.greenInk
+        case .pending: return V5Tokens.warningInk
+        case .delivering: return V5Tokens.passportTealTop
+        case .done: return V5Tokens.greenInk
         }
     }
 
@@ -263,12 +263,12 @@ private struct CustomerWorkRow: View {
                     Button(action: onAdvance) {
                         Image(systemName: status == .pending ? "bicycle" : "checkmark")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(QuietAtlasTokens.passportTealTop)
+                            .foregroundStyle(V5Tokens.passportTealTop)
                             .frame(width: 44, height: 44)
-                            .background(QuietAtlasTokens.passportTealTop.opacity(0.12), in: Circle())
+                            .background(V5Tokens.passportTealTop.opacity(0.12), in: Circle())
                             .contentShape(Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(V5DeliveryAdvanceButtonStyle())
                     .accessibilityLabel(status == .pending ? "开始配送" : "完成配送")
                     .accessibilityIdentifier(V371AccessibilityID.customerAdvance)
                 }
@@ -335,5 +335,22 @@ private struct CustomerSwipeAction: Identifiable {
     let systemName: String
     let tint: Color
     let perform: () -> Void
+}
+
+/// 配送推进按钮按压规格（V5 Phase 3 第 5 批：L2 实色变体落点）。
+/// 与首页 `V39PressFeedbackStyle` 同一纪律：按下 scale 0.96，动画参数收编
+/// `V5Motion.press` 单源；Reduce Motion 时不缩放（V5Motion 内部收敛为淡变）。
+/// 只承载按压反馈，不改变推进动作本身（仍走 onAdvance → Repository 唯一状态链）。
+private struct V5DeliveryAdvanceButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
+            .animation(
+                V5Motion.animation(for: .press, reduceMotion: reduceMotion),
+                value: configuration.isPressed
+            )
+    }
 }
 
