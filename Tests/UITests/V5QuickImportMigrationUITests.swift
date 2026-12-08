@@ -49,7 +49,8 @@ final class V5QuickImportMigrationUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.5)
         shot("v5-batch6-quickrecord-empty-\(appearance)")
         // 输入一句带金额的话，识别结果区出现金额行（系统数字轨核查帧）。
-        let input = app.descendants(matching: .any).matching(label: "例如：今天美团680").firstMatch
+        let input = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", "例如：今天美团680")).firstMatch
         XCTAssertTrue(input.waitForExistence(timeout: 10), "输入框未出现")
         input.tap()
         input.typeText("今天美团680")
