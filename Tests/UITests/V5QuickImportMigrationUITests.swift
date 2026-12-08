@@ -49,9 +49,14 @@ final class V5QuickImportMigrationUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.5)
         shot("v5-batch6-quickrecord-empty-\(appearance)")
         // 输入一句带金额的话，识别结果区出现金额行（系统数字轨核查帧）。
-        let input = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label == %@", "例如：今天美团680")).firstMatch
-        XCTAssertTrue(input.waitForExistence(timeout: 10), "输入框未出现")
+        // 定位口径与第 5 批已实证的备忘编辑器用例一致：SwiftUI 输入框经
+        // 下标（identifier）按占位文本匹配；label 谓词在本 Sheet 不命中
+        // （run 47981243111 实证）。
+        let byTextView = app.textViews["例如：今天美团680"]
+        let input = byTextView.waitForExistence(timeout: 10)
+            ? byTextView
+            : app.textFields["例如：今天美团680"]
+        XCTAssertTrue(input.waitForExistence(timeout: 20), "输入框未出现")
         input.tap()
         input.typeText("今天美团680")
         XCTAssertTrue(app.staticTexts["金额"].waitForExistence(timeout: 10), "识别结果金额行未出现")
