@@ -8,6 +8,11 @@ name: V5 Phase 5 verify (iOS 18 + multi-size)
 
 on:
   workflow_dispatch:
+  # 临时注册触发器（Phase 2 release-verify 同先例）：新 workflow 需先在
+  # 分支上被 push 触发一次才能注册 dispatch；注册后立即删除本段。
+  push:
+    branches: [feature/v5-phase3-batch0]
+    paths: [.github/workflows/v5-phase5-verify.yml]
 
 permissions:
   contents: read
