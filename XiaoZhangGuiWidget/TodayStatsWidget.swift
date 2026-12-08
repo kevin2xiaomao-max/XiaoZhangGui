@@ -77,12 +77,15 @@ private extension Date {
     }
 }
 
-// MARK: - 品牌色（Widget target 内联定义，与主 App V3.9 夜蓝 + 香槟金对齐）
+// MARK: - 品牌色（Widget target 定义；V5 Phase 4 起 accent 经 V5 单源转发）
 
 private enum WidgetBrand {
-    // V3.9.1 P1-13:旧海洋绿与 V3.9 视觉语言脱节,锁屏点改用固定香槟金;
+    // V3.9.1 P1-13:旧海洋绿与 V3.9 视觉语言脱节,锁屏点改用固定色;
     // 不强迫用户自选主题色失效(Widget 底仍为系统材质,主题色只用于点缀)。
-    static let accent = Color(red: 0x1F / 255, green: 0xA9 / 255, blue: 0x71 / 255)
+    // V5 Phase 4：accent 值 #1FA971 与 V400Tokens.brandGreen（图形专用绿）
+    // 逐值一致，改走 V5Tokens 单源转发（值零变化）；warning/danger 为
+    // iOS 系统语义橙/红等值色，无品牌单源对应，保留字面量（Phase 4 盘点登记）。
+    static let accent = V5Tokens.brandGreen
     static let warning = Color(red: 0xFF / 255, green: 0x9F / 255, blue: 0x0A / 255)
     static let danger = Color(red: 0xFF / 255, green: 0x6B / 255, blue: 0x6B / 255)
 }
