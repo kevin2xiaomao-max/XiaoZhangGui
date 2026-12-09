@@ -50,7 +50,6 @@ struct BusinessAssistantInput {
     let memos: [MemoEntry]
     let customers: [CustomerEntry]
     let expiryItems: [ExpiryEntry]
-    let weather: WeatherSnapshot?
 
     init(
         now: Date = Date(),
@@ -60,8 +59,7 @@ struct BusinessAssistantInput {
         todos: [Todo],
         memos: [Memo],
         customers: [CustomerRequest],
-        expiryItems: [ExpiryItem],
-        weather: WeatherSnapshot?
+        expiryItems: [ExpiryItem]
     ) {
         self.now = now
         self.monthGoal = monthGoal
@@ -107,7 +105,6 @@ struct BusinessAssistantInput {
                 status: $0.status
             )
         }
-        self.weather = weather
     }
 }
 
@@ -405,7 +402,6 @@ struct LocalBusinessInsightEngine: BusinessInsightGenerating {
 
         appendRevenueInsight(input: input, calendar: calendar, to: &insights)
         appendMemoInsight(input: input, calendar: calendar, to: &insights)
-        appendWeatherInsight(input: input, to: &insights)
 
         var seenIDs = Set<String>()
         var seenMessages = Set<String>()
@@ -467,27 +463,6 @@ struct LocalBusinessInsightEngine: BusinessInsightGenerating {
             symbolName: "note.text",
             relevantDate: memo.createdAt
         ))
-    }
-
-    private func appendWeatherInsight(input: BusinessAssistantInput, to insights: inout [BusinessInsight]) {
-        guard let weather = input.weather, !weather.isStale else { return }
-        if weather.isRaining || (weather.precipitationProbability ?? 0) >= 0.6 {
-            insights.append(BusinessInsight(
-                id: "weather-rain-\(weather.observedAt.startOfDay.timeIntervalSince1970)",
-                message: "当前有降雨，安排配送时可以多留意路况。",
-                priority: .low,
-                symbolName: "cloud.rain.fill",
-                relevantDate: weather.observedAt
-            ))
-        } else if weather.temperature >= 34 {
-            insights.append(BusinessInsight(
-                id: "weather-heat-\(weather.observedAt.startOfDay.timeIntervalSince1970)",
-                message: "今天气温较高，可以关注饮料和冰品销售。",
-                priority: .low,
-                symbolName: "thermometer.sun.fill",
-                relevantDate: weather.observedAt
-            ))
-        }
     }
 
     private func isToday(_ date: Date, _ now: Date, _ calendar: Calendar) -> Bool {

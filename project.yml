@@ -42,18 +42,10 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: 你的小掌柜
         INFOPLIST_KEY_NSMicrophoneUsageDescription: 语音记一笔时需要使用麦克风进行识别
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: 用于将你的语音转换为经营记录
-        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: 用于显示本地天气，仅在前台使用，不会上传位置
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIUserInterfaceStyle: Automatic
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
-        # P0-1：天气 API Key 注入链
-        # GitHub Secret XZG_WEATHER_API_KEY → CI xcodebuild 命令行覆盖同名 build setting →
-        # INFOPLIST_KEY 引用展开进生成的 Info.plist → WeatherConfiguration.current()；
-        # CI 打包前另有「为空才注入产物 plist」的兜底与非空强校验（见 build.yml）。
-        # 仓库内默认空串（本地未配置即未配置）；绝不把 Key 写进仓库。
-        XZG_WEATHER_API_KEY: ""
-        INFOPLIST_KEY_XZGWeatherAPIKey: "$(XZG_WEATHER_API_KEY)"
         INFOPLIST_KEY_CFBundleURLTypes:
           - CFBundleURLName: com.xiaozhanggui.ios
             CFBundleURLSchemes:

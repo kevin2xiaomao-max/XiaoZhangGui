@@ -69,7 +69,7 @@ struct LocalBusinessParser {
             case .createDelivery: return parseDelivery(text, now: now)
             case .searchRecords: return nil
             }
-        case .businessQuery, .worldChat, .localZeroToken, .weatherQuery, .goodsQuery, .businessInsight, .globalSearch:
+        case .businessQuery, .worldChat, .localZeroToken, .goodsQuery, .businessInsight, .globalSearch:
             return nil
         }
     }

@@ -60,7 +60,8 @@ enum VoiceParser {
     /// 明显是查询而非记录指令的句子，不应默认生成待办。
     static func isUnsupportedQuery(_ text: String) -> Bool {
         let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let asksWeather = value.contains("天气")
+        let queryCues = ["怎么样", "多少", "什么", "吗", "查", "怎么"]
+        let looksLikeQuery = queryCues.contains(where: { value.contains($0) })
         let hasRecordIntent = value.contains("提醒")
             || value.contains("待办")
             || value.contains("记一下")
@@ -73,7 +74,7 @@ enum VoiceParser {
             || value.contains("配送")
             || value.contains("客户")
             || value.contains("送")
-        return asksWeather && !hasRecordIntent
+        return looksLikeQuery && !hasRecordIntent
     }
 
     static func parse(_ rawText: String) -> VoiceDraft {
