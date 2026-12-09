@@ -54,9 +54,22 @@ final class V6TokensContractTests: XCTestCase {
                            resolved(V6Tokens.accent, style),
                            "V6 greenInk 与 accent 同值同源")
         }
-        XCTAssertEqual(resolved(V6Tokens.primaryButton, .light), uiColor(0x146B52),
-                       "主按钮实心底 = #146B52（双主题同值）")
-        XCTAssertEqual(resolved(V6Tokens.primaryButton, .dark), uiColor(0x146B52))
+        // primaryButton 经 Color(hex:) 构造（extended sRGB），与字面 UIColor 的
+        // 对象相等比较存在已知的色彩空间身份陷阱（CI 实测：分量打印完全相同仍判不等，
+        // run 48374954166）。故改以「与 V400Tokens.primaryButton 同构造路径逐值相等」
+        // +「分量逐值锁定 #146B52」双重断言，值锁定强度不变。
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            XCTAssertEqual(resolved(V6Tokens.primaryButton, style),
+                           resolved(V400Tokens.primaryButton, style),
+                           "主按钮实心底与 V400Tokens.primaryButton 逐值一致（双主题同值）")
+            let c = resolved(V6Tokens.primaryButton, style)
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            XCTAssertTrue(c.getRed(&r, green: &g, blue: &b, alpha: &a))
+            XCTAssertEqual(r, 0x14 / 255, accuracy: 0.001, "primaryButton R = 0x14")
+            XCTAssertEqual(g, 0x6B / 255, accuracy: 0.001, "primaryButton G = 0x6B")
+            XCTAssertEqual(b, 0x52 / 255, accuracy: 0.001, "primaryButton B = 0x52")
+            XCTAssertEqual(a, 1, accuracy: 0.001)
+        }
     }
 
     // MARK: - 层级面（Light 暖白浅灰 / Dark 深墨绿）
