@@ -96,6 +96,9 @@ targets:
       - path: XiaoZhangGui/DesignSystem/V400Tokens.swift
       - path: XiaoZhangGui/DesignSystem/QuietAtlasTokens.swift
       - path: XiaoZhangGui/DesignSystem/V5Tokens.swift
+      # V6 Phase 1 批 1：V6 令牌单源地基，同「同一源文件双 target」复用模式
+      # （仅 SwiftUI/UIKit 自包含，依赖的 Color(hex:) 已在上方 V21Color.swift 内）。
+      - path: XiaoZhangGui/DesignSystem/V6Tokens.swift
       - path: XiaoZhangGui/Data/ModelContainer.swift
       - path: XiaoZhangGui/Utilities/DateExt.swift
       - path: XiaoZhangGui/Utilities/AppSettings.swift
