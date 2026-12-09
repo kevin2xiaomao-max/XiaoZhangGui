@@ -14,8 +14,10 @@ concurrency:
 
 jobs:
   hosted-verify:
-    name: Hosted build / test / unsigned IPA (macos-15)
-    runs-on: macos-15
+    name: Hosted build / test / unsigned IPA (macos-26 / Xcode 26)
+    # 项目使用 iOS 26 SwiftUI API（glassEffect），必须用 Xcode 26+；
+    # 第一次 macos-15（Xcode 16.4）实跑已证明不兼容，此处仅更换镜像，不降级项目配置。
+    runs-on: macos-26
     timeout-minutes: 300
     steps:
       - name: Checkout PR #8 exact SHA 43fb5af
