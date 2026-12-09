@@ -21,32 +21,3 @@ enum V391ScreenshotOptions {
         #endif
     }
 }
-
-// MARK: - V5 Phase 4/5 · 无障碍代码路径模拟（截图验收专用）
-//
-// 与上方外观覆盖同一机制（DEBUG + UI 测试模式启动参数，生产启动恒为 nil）：
-// - `v5-sim-reduce-transparency`：把 SwiftUI 环境 `accessibilityReduceTransparency`
-//   在根视图注入为 true，使 V5GlassSurface / V38HomeGlassSurface 走 RT 实色档。
-// - `v5-sim-reduce-motion`：同理注入 `accessibilityReduceMotion` = true，
-//   使各页 V5Motion 的 RM 分支与 `reduceMotion ? nil :` 包装走静态终态。
-// 口径（规划 §3.3）：此为「代码路径模拟，非系统级开启」；系统级开启的真实
-// 观感属真机验收清单（§4.3），不在模拟器口径内宣称。
-enum V5AXSimulationOptions {
-    static var reduceTransparency: Bool? {
-        #if DEBUG
-        guard UITestMode.isEnabled else { return nil }
-        return ProcessInfo.processInfo.arguments.contains("v5-sim-reduce-transparency") ? true : nil
-        #else
-        return nil
-        #endif
-    }
-
-    static var reduceMotion: Bool? {
-        #if DEBUG
-        guard UITestMode.isEnabled else { return nil }
-        return ProcessInfo.processInfo.arguments.contains("v5-sim-reduce-motion") ? true : nil
-        #else
-        return nil
-        #endif
-    }
-}

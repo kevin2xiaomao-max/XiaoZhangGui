@@ -25,10 +25,6 @@ struct XiaoZhangGuiApp: App {
     @State private var demo = DemoMode.shared
     @State private var themeStore = ThemeStore.shared
     @Environment(\.scenePhase) private var scenePhase
-    // V5 Phase 4/5 截图验收：无障碍代码路径模拟的回落值（系统实际设置）。
-    // 无模拟参数时把系统值原样注入，对生产呈现零影响（见 V5AXSimulationOptions）。
-    @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
-    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
 
     init() {
         #if DEBUG
@@ -146,8 +142,6 @@ struct XiaoZhangGuiApp: App {
                 .modelContainer(UITestMode.isEnabled ? container : (demo.isEnabled ? DemoCatalog.container : container))
                 .environment(settings)
                 .environment(themeStore)
-                .environment(\.accessibilityReduceTransparency, V5AXSimulationOptions.reduceTransparency ?? systemReduceTransparency)
-                .environment(\.accessibilityReduceMotion, V5AXSimulationOptions.reduceMotion ?? systemReduceMotion)
                 .tint(V32.brand)
                 .preferredColorScheme(V391ScreenshotOptions.colorScheme ?? settings.colorScheme)
                 .task {
