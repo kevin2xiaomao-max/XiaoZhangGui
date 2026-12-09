@@ -14,12 +14,10 @@ concurrency:
 
 jobs:
   hosted-verify:
-    name: Hosted build / test / unsigned IPA (hosted macOS, Xcode 26)
-    # 项目使用 iOS 26 SwiftUI API（glassEffect），需要 Xcode 26+。
-    # 已实测：macos-15 默认 Xcode 16.4 不兼容（run 48341037408 failure）；
-    # macos-26 标签在本仓库当前无可用 runner（run 48342431158 queued, runner_id=null）。
-    # 策略：使用可用的 macOS hosted 镜像，并在镜像内优先选择已安装的 Xcode 26；不降级项目配置。
-    runs-on: macos-15
+    name: Self-hosted build / test / unsigned IPA (xcode-27)
+    # 用户批准方案②：使用已在线的 xcode-27 自托管 Runner。
+    # 不改项目配置、不改 PR 源码/原 workflow；仅通过独立 helper workflow 做验证。
+    runs-on: [self-hosted, xcode-27]
     timeout-minutes: 300
     steps:
       - name: Checkout PR #8 exact SHA 43fb5af
@@ -38,16 +36,21 @@ jobs:
           echo "run_sha=${{ github.sha }}" | tee -a logs/sha-check.txt
           test "$ACTUAL" = "43fb5afcb9b1f944089409dce23a505b21978141"
 
-      - name: Select newest available Xcode (prefer Xcode 26)
+      - name: Check iOS 26 API availability (.glassEffect)
         run: |
           set -euo pipefail
           mkdir -p logs
-          ls -d /Applications/Xcode*.app 2>/dev/null | tee logs/xcode-images.txt || true
-          XCODE_APP=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort | tail -1)
-          test -n "$XCODE_APP"
-          echo "selected_xcode_app=$XCODE_APP" | tee -a logs/xcode-images.txt
-          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
-          { xcodebuild -version; xcode-select -p; } | tee -a logs/xcode-images.txt
+          SDK_VER=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          echo "iphonesimulator_sdk=$SDK_VER" | tee logs/ios26-api-check.txt
+          echo "xcode=$(xcodebuild -version | head -1)" | tee -a logs/ios26-api-check.txt
+          echo "macos=$(sw_vers -productVersion)" | tee -a logs/ios26-api-check.txt
+          grep -R "glassEffect" -n XiaoZhangGui | head -20 | tee -a logs/ios26-api-check.txt
+          MAJOR=${SDK_VER%%.*}
+          if [ "${MAJOR:-0}" -lt 26 ]; then
+            echo "ERROR: iOS SDK $SDK_VER < 26，项目使用 iOS 26 .glassEffect API，此 Runner 不兼容" | tee -a logs/ios26-api-check.txt
+            exit 1
+          fi
+          echo "iOS 26 API availability check: PASS (SDK $SDK_VER)" | tee -a logs/ios26-api-check.txt
 
       - name: Toolchain info
         run: |
