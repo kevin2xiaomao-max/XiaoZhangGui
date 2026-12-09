@@ -1,0 +1,211 @@
+name: Hosted verify (PR #8 @ 43fb5af)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosted-verify-43fb5af
+  cancel-in-progress: false
+
+jobs:
+  hosted-verify:
+    name: Hosted build / test / unsigned IPA (macos-15)
+    runs-on: macos-15
+    timeout-minutes: 300
+    steps:
+      - name: Checkout PR #8 exact SHA 43fb5af
+        uses: actions/checkout@v4
+        with:
+          ref: 43fb5afcb9b1f944089409dce23a505b21978141
+          fetch-depth: 1
+
+      - name: Toolchain info
+        run: |
+          set -euo pipefail
+          mkdir -p logs
+          {
+            echo "== sw_vers =="; sw_vers
+            echo "== xcodebuild =="; xcodebuild -version
+            echo "== xcode-select =="; xcode-select -p
+            echo "== simulator runtime =="; xcrun simctl list runtimes | head -20
+            echo "== checked out sha =="; git rev-parse HEAD
+          } | tee logs/toolchain.txt
+
+      - name: Generate Xcode project (XcodeGen)
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -list -project XiaoZhangGui.xcodeproj | tee logs/xcodebuild-list.log
+
+      - name: Pick simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          NAME=$(xcrun simctl list devices available | grep -oE 'iPhone 1[5-9][^(]*' | head -1 | sed -E 's/ +$//')
+          if [ -z "$NAME" ]; then
+            echo "NO_AVAILABLE_IPHONE_SIMULATOR" | tee logs/simulator-selection.txt
+            exit 1
+          fi
+          echo "DEVICE_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "selected simulator: $NAME" | tee logs/simulator-selection.txt
+
+      - name: Debug build (simulator)
+        continue-on-error: true
+        run: |
+          set +e
+          set -o pipefail
+          xcodebuild build \
+            -project XiaoZhangGui.xcodeproj \
+            -scheme XiaoZhangGui \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,name=$DEVICE_NAME" \
+            -derivedDataPath build/Debug \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee logs/debug-build.log
+          echo "DEBUG_EXIT=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+
+      - name: Unit tests (XCTest)
+        continue-on-error: true
+        run: |
+          set +e
+          set -o pipefail
+          mkdir -p build
+          xcodebuild test \
+            -project XiaoZhangGui.xcodeproj \
+            -scheme XiaoZhangGui \
+            -destination "platform=iOS Simulator,name=$DEVICE_NAME" \
+            -only-testing:XiaoZhangGuiTests \
+            -resultBundlePath build/UnitTests.xcresult \
+            -derivedDataPath build/TestsUnit \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee logs/unit-tests.log
+          CODE=${PIPESTATUS[0]}
+          echo "UNIT_EXIT=$CODE" >> "$GITHUB_ENV"
+          SUMMARY=$(grep -E "Executed [0-9]+ tests?, with [0-9]+ failures?" logs/unit-tests.log | tail -1 || true)
+          echo "UNIT_SUMMARY=${SUMMARY:-no summary line}" >> "$GITHUB_ENV"
+          echo "unit tests exit=$CODE summary=$SUMMARY"
+
+      - name: UI tests (XCUITest)
+        continue-on-error: true
+        run: |
+          set +e
+          set -o pipefail
+          mkdir -p build
+          xcodebuild test \
+            -project XiaoZhangGui.xcodeproj \
+            -scheme XiaoZhangGui \
+            -destination "platform=iOS Simulator,name=$DEVICE_NAME" \
+            -only-testing:XiaoZhangGuiUITests \
+            -resultBundlePath build/UITests.xcresult \
+            -derivedDataPath build/TestsUI \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee logs/ui-tests.log
+          CODE=${PIPESTATUS[0]}
+          echo "UI_EXIT=$CODE" >> "$GITHUB_ENV"
+          SUMMARY=$(grep -E "Executed [0-9]+ tests?, with [0-9]+ failures?" logs/ui-tests.log | tail -1 || true)
+          echo "UI_SUMMARY=${SUMMARY:-no summary line}" >> "$GITHUB_ENV"
+          echo "ui tests exit=$CODE summary=$SUMMARY"
+
+      - name: Release build (generic iOS, unsigned)
+        continue-on-error: true
+        run: |
+          set +e
+          set -o pipefail
+          xcodebuild build \
+            -project XiaoZhangGui.xcodeproj \
+            -scheme XiaoZhangGui \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build/Device \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            2>&1 | tee logs/release-build.log
+          echo "RELEASE_EXIT=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+
+      - name: Package and validate unsigned IPA
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p logs
+          if [ "${RELEASE_EXIT:-1}" != "0" ]; then
+            echo "IPA_EXIT=1" >> "$GITHUB_ENV"
+            echo "release build failed (exit=${RELEASE_EXIT:-unknown}); IPA not produced" | tee logs/ipa-validation.txt
+            exit 0
+          fi
+          APP=$(find build/Device/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d | head -1)
+          if [ -z "$APP" ]; then
+            echo "IPA_EXIT=1" >> "$GITHUB_ENV"
+            echo "no .app found in Release-iphoneos" | tee logs/ipa-validation.txt
+            exit 0
+          fi
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          VER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          IPA="XiaoZhangGui-${VER}-b${BUILD}-43fb5af-unsigned.ipa"
+          (cd ipa && zip -qry "../$IPA" Payload)
+          unzip -t "$IPA" | tee logs/ipa-test.txt
+          unzip -l "$IPA" | tee logs/ipa-contents.txt
+          WEATHER_KEY="ABSENT"
+          if /usr/libexec/PlistBuddy -c 'Print :XZGWeatherAPIKey' "$APP/Info.plist" >/dev/null 2>&1; then
+            WEATHER_KEY="PRESENT_UNEXPECTED"
+          fi
+          {
+            echo "IPA=$IPA"
+            echo "SIZE=$(ls -l "$IPA" | awk '{print $5}')"
+            echo "CFBundleIdentifier=$BUNDLE_ID (expect com.xiaozhanggui.ios)"
+            echo "CFBundleShortVersionString=$VER (expect 5.0.0)"
+            echo "CFBundleVersion=$BUILD (expect 44)"
+            echo "XZGWeatherAPIKey=$WEATHER_KEY (expect ABSENT)"
+            echo "SHA256=$(shasum -a 256 "$IPA" | awk '{print $1}')"
+          } | tee logs/ipa-validation.txt
+          if [ "$BUNDLE_ID" != "com.xiaozhanggui.ios" ] || [ "$VER" != "5.0.0" ] || [ "$BUILD" != "44" ] || [ "$WEATHER_KEY" != "ABSENT" ]; then
+            echo "IPA_EXIT=1" >> "$GITHUB_ENV"
+            echo "IPA validation FAILED" | tee -a logs/ipa-validation.txt
+          else
+            echo "IPA_EXIT=0" >> "$GITHUB_ENV"
+            echo "IPA validation PASSED" | tee -a logs/ipa-validation.txt
+          fi
+
+      - name: Upload logs, xcresult and unsigned IPA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hosted-verify-43fb5af-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            logs/
+            build/UnitTests.xcresult
+            build/UITests.xcresult
+            XiaoZhangGui-*-unsigned.ipa
+
+      - name: Summarize and gate
+        if: always()
+        run: |
+          set +e
+          {
+            echo "## Hosted verify — PR #8 @ 43fb5af"
+            echo ""
+            echo "| item | exit | detail |"
+            echo "|---|---|---|"
+            echo "| Debug build | ${DEBUG_EXIT:-missing} | logs/debug-build.log |"
+            echo "| Unit tests | ${UNIT_EXIT:-missing} | ${UNIT_SUMMARY:-n/a} |"
+            echo "| UI tests | ${UI_EXIT:-missing} | ${UI_SUMMARY:-n/a} |"
+            echo "| Release build | ${RELEASE_EXIT:-missing} | logs/release-build.log |"
+            echo "| IPA package/validate | ${IPA_EXIT:-missing} | logs/ipa-validation.txt |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          FAIL=0
+          for v in "${DEBUG_EXIT:-1}" "${UNIT_EXIT:-1}" "${UI_EXIT:-1}" "${RELEASE_EXIT:-1}" "${IPA_EXIT:-1}"; do
+            [ "$v" = "0" ] || FAIL=1
+          done
+          if [ "$FAIL" = "0" ]; then
+            echo "ALL GREEN" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "SOME ITEMS NOT GREEN — see table above and artifact logs" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
