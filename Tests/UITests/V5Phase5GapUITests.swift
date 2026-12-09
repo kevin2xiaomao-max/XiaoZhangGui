@@ -45,13 +45,17 @@ final class V5Phase5GapUITests: XCTestCase {
 
     private func openTransactions() {
         goTab("经营", screen: "screen.business")
-        let all = app.buttons.matching(NSPredicate(format: "label == '查看全部'")).firstMatch
-        for _ in 0..<4 {
-            if all.exists { break }
+        // 经营页为长页（Hero/趋势/来源/明细），「查看全部」在记录列表末尾，
+        // 约需 5–6 次上滑；以任意后代元素 label 匹配（NavigationLink 元素类型不限 buttons）。
+        let all = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS '查看全部'")).firstMatch
+        for _ in 0..<8 {
+            if all.exists && all.isHittable { break }
             app.swipeUp()
             Thread.sleep(forTimeInterval: 0.4)
         }
         XCTAssertTrue(all.waitForExistence(timeout: 10), "交易记录「查看全部」入口未出现")
+        if !all.isHittable { app.swipeUp(); Thread.sleep(forTimeInterval: 0.4) }
         all.tap()
         waitFor("screen.transactions")
         Thread.sleep(forTimeInterval: 0.5)
