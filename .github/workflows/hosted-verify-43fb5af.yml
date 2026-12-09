@@ -14,10 +14,12 @@ concurrency:
 
 jobs:
   hosted-verify:
-    name: Hosted build / test / unsigned IPA (macos-26 / Xcode 26)
-    # 项目使用 iOS 26 SwiftUI API（glassEffect），必须用 Xcode 26+；
-    # 第一次 macos-15（Xcode 16.4）实跑已证明不兼容，此处仅更换镜像，不降级项目配置。
-    runs-on: macos-26
+    name: Hosted build / test / unsigned IPA (hosted macOS, Xcode 26)
+    # 项目使用 iOS 26 SwiftUI API（glassEffect），需要 Xcode 26+。
+    # 已实测：macos-15 默认 Xcode 16.4 不兼容（run 48341037408 failure）；
+    # macos-26 标签在本仓库当前无可用 runner（run 48342431158 queued, runner_id=null）。
+    # 策略：使用可用的 macOS hosted 镜像，并在镜像内优先选择已安装的 Xcode 26；不降级项目配置。
+    runs-on: macos-15
     timeout-minutes: 300
     steps:
       - name: Checkout PR #8 exact SHA 43fb5af
@@ -35,6 +37,17 @@ jobs:
           echo "actual=$ACTUAL" | tee -a logs/sha-check.txt
           echo "run_sha=${{ github.sha }}" | tee -a logs/sha-check.txt
           test "$ACTUAL" = "43fb5afcb9b1f944089409dce23a505b21978141"
+
+      - name: Select newest available Xcode (prefer Xcode 26)
+        run: |
+          set -euo pipefail
+          mkdir -p logs
+          ls -d /Applications/Xcode*.app 2>/dev/null | tee logs/xcode-images.txt || true
+          XCODE_APP=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort | tail -1)
+          test -n "$XCODE_APP"
+          echo "selected_xcode_app=$XCODE_APP" | tee -a logs/xcode-images.txt
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          { xcodebuild -version; xcode-select -p; } | tee -a logs/xcode-images.txt
 
       - name: Toolchain info
         run: |
