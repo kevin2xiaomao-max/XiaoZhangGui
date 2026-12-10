@@ -73,13 +73,7 @@ final class V391ScreenshotUITests: XCTestCase {
         goTab("待办", screen: "screen.todo")
         shot("v391-todo-light")
         goTab("日历", screen: "screen.calendar")
-        shot("v391-calendar-month-light")
-        if element("v38.schedule.density.week").exists {
-            element("v38.schedule.density.week").tap()
-            Thread.sleep(forTimeInterval: 0.5)
-            shot("v391-calendar-week-light")
-            element("v38.schedule.density.month").tap()
-        }
+        shot("v391-calendar-light")
         goTab("经营", screen: "screen.business")
         shot("v391-business-light")
         // 月报:经营页「更多」菜单 → 月度报表。

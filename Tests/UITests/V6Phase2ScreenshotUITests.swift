@@ -2,9 +2,9 @@ import XCTest
 
 /// V6 Phase 2 第 1 批截图验收：待办页 / 日历页迁移 V6Tokens 后的真实模拟器渲染，
 /// 截图以 XCTAttachment 留在 xcresult（沿 V391ScreenshotUITests 既有机制）。
-/// 覆盖：待办（浅/深）、日历月视图（浅/深）。深色走生产主题路径
+/// 覆盖：待办（浅/深）、日历周条（浅/深；V6 批 3 月视图已删）。深色走生产主题路径
 /// （`v391-force-dark` 启动参数，不写 UserDefaults）。
-/// 用例同时断言两页关键元素仍在（页面根标识、待办进度区、日历密度切换）。
+/// 用例同时断言两页关键元素仍在（页面根标识、待办进度区、日历周条导航）。
 final class V6Phase2ScreenshotUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -63,9 +63,9 @@ final class V6Phase2ScreenshotUITests: XCTestCase {
         waitFor("v38.todo.progress")
         shot("v6-todo-light")
         goTab("日历", screen: "screen.calendar")
-        // 日历页关键元素：月/周密度切换仍在。
-        waitFor("v38.schedule.density.month")
-        shot("v6-calendar-month-light")
+        // 日历页关键元素：周条导航仍在（V6 批 3 月视图删除后承接日期选择）。
+        waitFor("v6.schedule.nextWeek")
+        shot("v6-schedule-light")
     }
 
     // MARK: - 批 2：备忘 / 经营（浅色）
@@ -114,7 +114,7 @@ final class V6Phase2ScreenshotUITests: XCTestCase {
         waitFor("v38.todo.progress")
         shot("v6-todo-dark")
         goTab("日历", screen: "screen.calendar")
-        waitFor("v38.schedule.density.month")
-        shot("v6-calendar-month-dark")
+        waitFor("v6.schedule.nextWeek")
+        shot("v6-schedule-dark")
     }
 }

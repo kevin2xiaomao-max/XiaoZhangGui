@@ -15,7 +15,7 @@ enum V38ScheduleStyle {
     /// 保留定义仅为兼容既有引用面，页面不得新增消费。
     static var accent: Color { V6Tokens.accent }
 
-    /// 日期格统一行高（月/周密度共用；锚点不变量的几何基础）。
+    /// 日期格统一行高（原月/周密度共用；V6 批 3 月视图删除后保留定义兼容引用面）。
     static let cellHeight: CGFloat = 48
     /// 日期数字字号（Editorial 大日期数字，替代 V3.7.1 的 rowSubtitle 小字）。
     static let dayNumberFont: Font = .system(size: 17, weight: .medium, design: .default)

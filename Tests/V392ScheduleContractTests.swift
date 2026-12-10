@@ -14,7 +14,10 @@ import XCTest
 ///    V6TokensContractTests / V6Phase2TokenMigrationTests 锁定），断言字面量
 ///    随之重钉，金值与断言强度不变；
 /// 2. 旧蓝绿 accent 退场:ScheduleView 内不得再出现 V38ScheduleStyle.accent;
-/// 3. 业务链零改动:锚点布局/ghost 沉降/两段式勾选/标识符全部保持。
+/// 3. 业务链零改动:两段式勾选/标识符全部保持;
+///    已批规约变更（V6 Phase 2 第 3 批，2026-12-10 用户裁决）:月历月视图
+///    删除——锚点布局/ghost 沉降随月网格一并移除，日期选择改由周条承接，
+///    本文件对应断言随功能删除同步调整（非弱化：新增月视图已删的反向断言）。
 final class V392ScheduleContractTests: XCTestCase {
 
     private func repositoryRoot() -> URL {
@@ -36,7 +39,7 @@ final class V392ScheduleContractTests: XCTestCase {
         XCTAssertTrue(schedule.contains("V6Tokens.goldToday"), "今日圆必须用 V4 定案金 #D4A017(深浅系统同色；经 V6Tokens 单源)")
         XCTAssertTrue(schedule.contains("V6Tokens.goldInk"), "金底必须配深墨字 goldInk #1A1D21(白字对比不足)")
         XCTAssertTrue(schedule.contains("V6Tokens.goldRing.opacity(0.14)"), "选中淡底为金")
-        XCTAssertTrue(schedule.contains("fill(V6Tokens.goldToday)"), "密度 chip 激活底为金")
+        XCTAssertTrue(schedule.contains("fill(V6Tokens.goldToday)"), "今日圆底为金")
         // 操作色:今天按钮 + 新增待办 = 金(至少两处 gold 前景)。
         let foregroundGolds = schedule.components(separatedBy: ".foregroundStyle(V6Tokens.calendarActionInk)").count - 1
         XCTAssertGreaterThanOrEqual(foregroundGolds, 2, "「今天」与「+」操作色须为金")
@@ -52,16 +55,18 @@ final class V392ScheduleContractTests: XCTestCase {
 
     func testBusinessChainUntouched() throws {
         let schedule = try source("XiaoZhangGui/Features/Schedule/ScheduleView.swift")
-        // V3.8 R3 锚点布局与 ghost 沉降(P1-B1)必须原样保留。
-        XCTAssertTrue(schedule.contains("V38ScheduleLayout.rows"))
-        XCTAssertTrue(schedule.contains("settledPresentation"))
-        XCTAssertTrue(schedule.contains("settleWeekGhosts"))
-        XCTAssertTrue(schedule.contains("weekGhostSettled"))
+        // V6 批 3（用户裁决）:月历月视图已删——月网格/密度切换/ghost 沉降
+        // 不得残留;日期选择由周条承接（周导航标识在位）。
+        XCTAssertFalse(schedule.contains("monthGrid"), "月网格必须已删除")
+        XCTAssertFalse(schedule.contains("densityChips"), "密度切换必须已删除")
+        XCTAssertFalse(schedule.contains("V38ScheduleLayout"), "月网格布局层必须已删除")
+        XCTAssertTrue(schedule.contains("v6.schedule.prevWeek"), "周条上一周入口必须在位")
+        XCTAssertTrue(schedule.contains("v6.schedule.nextWeek"), "周条下一周入口必须在位")
         // 两段式勾选持久化(G5:持久化前不宣告成功)必须原样保留。
         XCTAssertTrue(schedule.contains("V38TodoToggleFlow.begin"))
         XCTAssertTrue(schedule.contains("V38TodoToggleFlow.resolve"))
-        // 既有无障碍/UI 测试标识符不得丢失。
-        XCTAssertTrue(schedule.contains("v38.schedule.day."))
+        // 无障碍/UI 测试标识符:周条日期格标识 + 既有入口标识不得丢失。
+        XCTAssertTrue(schedule.contains("v6.schedule.day."))
         XCTAssertTrue(schedule.contains("V371AccessibilityID.todoAdd"))
         XCTAssertTrue(schedule.contains("V371AccessibilityID.scrollEndCalendar"))
         // 状态色语义:收入绿点/待办蓝点仍在(金只接管「今日/选中/操作」,不碰状态色)。

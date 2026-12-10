@@ -5,79 +5,11 @@ import SwiftUI
 /// V3.8 PR-B：核心交互与图表口径真实业务测试。
 ///
 /// 覆盖：
-/// - B1 周密度 ghost 行「二次沉降」纯函数（锚点过渡期不变、沉降后收起）；
 /// - B2 周口径真实化（近4周逐周汇总、周边界归属、空数据）；
 /// - B2 图表点按取消选中策略（绘图区内外、重复点按、切换）；
 /// - B1 日历页两段式勾选复用的源码回归钉（真实状态机已由
 ///   V38TodoRebuildTests / V38MotionCoreTests 覆盖，此处只钉复用事实）。
 final class V38CoreInteractionB1B2Tests: XCTestCase {
-
-    // MARK: - B1 · ghost 行沉降（V38ScheduleLayout.settledPresentation）
-
-    private func makeWeekRows(selectedRow: Int, now: Date = Date()) -> [V38ScheduleLayout.WeekRow] {
-        var cal = Calendar.current
-        cal.firstWeekday = 1
-        // 构造一个选中行落在第 5 周的月份（2026-08：31 天、8/1 起始周六 → 6 行网格，
-        // 选中 8/31 位于最后一行），覆盖「月末第 5 周」的真实空白场景。
-        let aug2026 = cal.date(from: DateComponents(year: 2026, month: 8, day: 31))!
-        return V38ScheduleLayout.rows(
-            month: aug2026.startOfMonth,
-            calendar: cal,
-            selectedDate: aug2026,
-            density: .week
-        )
-    }
-
-    func testGhostRowsKeepHeightBeforeSettle() {
-        let rows = makeWeekRows(selectedRow: 5)
-        XCTAssertTrue(rows.contains { $0.presentation == .ghost }, "构造前提：选中行上方必须存在 ghost 行")
-        // 沉降前（锚点过渡期间）：ghost 保持 ghost —— 选中格像素位置不变量不受影响。
-        for row in rows where row.presentation == .ghost {
-            XCTAssertEqual(
-                V38ScheduleLayout.settledPresentation(for: row, density: .week, weekSettled: false),
-                .ghost
-            )
-        }
-    }
-
-    func testGhostRowsCollapseAfterSettle() {
-        let rows = makeWeekRows(selectedRow: 5)
-        // 沉降后：ghost → collapsed，稳态空白消失。
-        for row in rows where row.presentation == .ghost {
-            XCTAssertEqual(
-                V38ScheduleLayout.settledPresentation(for: row, density: .week, weekSettled: true),
-                .collapsed
-            )
-        }
-    }
-
-    func testSelectedAndBelowRowsUnaffectedBySettle() {
-        let rows = makeWeekRows(selectedRow: 5)
-        for row in rows where row.presentation != .ghost {
-            XCTAssertEqual(
-                V38ScheduleLayout.settledPresentation(for: row, density: .week, weekSettled: true),
-                row.presentation,
-                "选中行（full）与下方（collapsed）不受沉降影响"
-            )
-        }
-    }
-
-    func testMonthDensityNeverSettlesAway() {
-        var cal = Calendar.current
-        cal.firstWeekday = 1
-        let aug2026 = cal.date(from: DateComponents(year: 2026, month: 8, day: 31))!
-        let rows = V38ScheduleLayout.rows(
-            month: aug2026.startOfMonth, calendar: cal, selectedDate: aug2026, density: .month
-        )
-        XCTAssertTrue(rows.allSatisfy { $0.presentation == .full }, "月密度下全部行 full")
-        for row in rows {
-            XCTAssertEqual(
-                V38ScheduleLayout.settledPresentation(for: row, density: .month, weekSettled: true),
-                .full,
-                "月密度不受沉降逻辑影响"
-            )
-        }
-    }
 
     // MARK: - B2 · 周口径真实化（PerformanceTrend.last4Weeks）
 

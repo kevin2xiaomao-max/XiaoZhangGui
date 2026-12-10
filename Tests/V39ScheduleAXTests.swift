@@ -4,7 +4,7 @@ import XCTest
 /// V3.9 F1 源码回归钉：日历 masthead 层级倒挂 + 密度切换无障碍缺失。
 ///
 /// masthead 日期曾固定 30pt，AX3 下被星期副标题（.subheadline 随动）反超；
-/// 密度 chips 曾只在非无障碍分支渲染。本测试钉住修复形态，行为由
+/// V6 批 3 删月视图后，无障碍字号日期选择由纵向周列表承接。本测试钉住形态，行为由
 /// V39ScheduleAX3UITests 在 AX3 真机语义下验证。
 final class V39ScheduleAXTests: XCTestCase {
     private func source(_ path: String) throws -> String {
@@ -27,16 +27,21 @@ final class V39ScheduleAXTests: XCTestCase {
         )
     }
 
-    func testDensityToggleAvailableInAccessibilitySizes() throws {
+    func testWeekListAvailableInAccessibilitySizes() throws {
         let schedule = try source("XiaoZhangGui/Features/Schedule/ScheduleView.swift")
-        // 无障碍列表必须响应 density（周档只列选中周行），否则 chips 即使渲染也形同虚设。
+        // V6 批 3（用户裁决删月视图）:无障碍字号下日期选择走纵向周列表，
+        // 与周条同标识、同状态；密度切换随月视图一并删除，不得残留。
         XCTAssertTrue(
-            schedule.contains("accessibleListDates"),
-            "无障碍列表必须按 density 过滤（周档只列选中周行）"
+            schedule.contains("accessibleWeekList"),
+            "无障碍字号必须渲染纵向周列表承接日期选择"
         )
         XCTAssertTrue(
+            schedule.contains("isAccessibilitySize"),
+            "周条/周列表必须按动态字号分流"
+        )
+        XCTAssertFalse(
             schedule.contains("densityChips"),
-            "密度切换必须在月历 Section 内渲染"
+            "密度切换已随月视图删除，不得残留"
         )
     }
 }

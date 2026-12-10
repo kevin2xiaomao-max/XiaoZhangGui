@@ -201,3 +201,20 @@ enum ScheduleAgenda {
         return (timed, allDay)
     }
 }
+
+// MARK: - 周条日期派生（V6 Phase 2 批 3：月历月视图删除后承接日期选择）
+
+/// 选中日期所在周的 7 天（纯函数，可单测）。
+/// 周起始由传入 calendar 的 firstWeekday 决定（日程页为周一起始）；
+/// 只做日期算术，不构造、不推测任何业务数据。
+enum ScheduleWeek {
+    static func weekDates(containing date: Date, calendar: Calendar) -> [Date] {
+        let startOfDay = calendar.startOfDay(for: date)
+        let weekday = calendar.component(.weekday, from: startOfDay)
+        let offset = (weekday - calendar.firstWeekday + 7) % 7
+        guard let weekStart = calendar.date(byAdding: .day, value: -offset, to: startOfDay) else {
+            return [startOfDay]
+        }
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: weekStart) }
+    }
+}

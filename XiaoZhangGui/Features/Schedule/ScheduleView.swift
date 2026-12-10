@@ -4,11 +4,9 @@ import SwiftUI
 // MARK: - 日历（V3.8 重建 R3：Editorial + 日期锚点 Motion）
 //
 // 结构（MD §7 + `Docs/V38-Page-Motion-Spec.md` §3）：
-// - 顶部 editorial 月份标题 + 当日事件/全天事项平面列表（细分割线）
-// - 月历 Section：月份导航 + 月/周密度 chips + 状态点月历 + 当日详情行
-// - 密度切换：选中格为几何锚点（matchedGeometryEffect 选中环滑移），
-//   布局由 `V38ScheduleLayout` 纯函数决定，`selectedDate` 绝不漂移
-// - 当日经营摘要（数据口径不变）
+// - 顶部 editorial 日期标题 + 周条日期选择（状态点 + 金圆/金环）
+// - 当日事件/全天事项平面列表（细分割线）+ 当日详情 + 当日经营摘要
+//   （数据口径不变）
 //
 // 数据复用 CalendarAgenda + ScheduleAgenda；计算语义零改动（§15 受保护核心）。
 // V3.8 改动仅限展示层与密度状态，业务链（toggle/导航路由/数据派生）与 V3.7.1 一致。
@@ -19,6 +17,12 @@ import SwiftUI
 // - 密度 chips 激活 = 金底深墨字;「今天」按钮/「+」新增 = 金色操作色
 // - 事项状态点/完成绿等状态色语义不变(绿=收入/完成,蓝=待办,橙=临期)
 // - 红线:不动 V38ScheduleLayout 锚点/ghost 沉降/两段式勾选持久化。
+//
+// V6 Phase 2 第 3 批(2026-12-10 用户裁决):删除月历月视图——月网格、
+// 月/周密度切换、ghost 沉降与 V38ScheduleLayout 一并移除;日期选择改由
+// 顶部周条承接(周一起始,上一周/下一周导航,金圆/金环/状态点保留),
+// 日程数据与增删改/勾选行为零改动。视觉按 V6 口径拉开层次:表面卡 +
+// hairline 描边 + 面板阴影、masthead 字阶放大,不再逐值不变。
 //
 // V6 Phase 2 第 1 批(仅视觉层):本页页面级视觉令牌收编至 V6Tokens——
 // 画布 v6Canvas、金语言(goldToday/goldRing/goldInk)与操作色 calendarActionInk
@@ -40,13 +44,9 @@ struct ScheduleView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// V3.9 F1 修复：masthead 日期固定 30pt 在 AX3 下被星期副标题（.subheadline 随动）
     /// 反超致层级倒挂；改与首页日期数字同范式的 @ScaledMetric（relativeTo: .largeTitle）。
-    @ScaledMetric(relativeTo: .largeTitle) private var mastheadDateSize: CGFloat = 30
+    @ScaledMetric(relativeTo: .largeTitle) private var mastheadDateSize: CGFloat = 34
     @State private var selectedDate = Date()
-    @State private var currentMonth: Date = Date().startOfMonth
-    /// V3.8 R3：月/周展示密度（纯视图状态；周密度只取月网格中选中日期
-    /// 所在的既有周行，不构造周数据，不影响 selectedDate 语义）。
-    @State private var density: V38ScheduleDensity = .month
-    /// V3.8 R3：选中环 matched-geometry 命名空间（Spec §3 日期锚点）。
+    /// 选中环 matched-geometry 命名空间（周条内滑移，承接原日期锚点）。
     @Namespace private var selectionAnchor
     @State private var expandedExpiry: Set<String> = []
     @State private var stateActionError: String?
@@ -59,10 +59,6 @@ struct ScheduleView: View {
     @State private var toggleMachines: [PersistentIdentifier: V38PageMotionState] = [:]
     @State private var togglingIDs: Set<PersistentIdentifier> = []
     @State private var failedToggleTodo: Todo?
-    /// V3.8 P1-B1：周密度 ghost 行「二次沉降」——锚点过渡完成后收起选中行上方的
-    /// 透明占位行，消除月末第 5 周约 190pt 的稳态空白；过渡期间锚点不变量不受影响。
-    @State private var weekGhostSettled = false
-    @State private var ghostSettleTask: Task<Void, Never>?
 
     /// 周一起始（日程周条用）
     private var calendar: Calendar {
@@ -71,12 +67,6 @@ struct ScheduleView: View {
         return c
     }
 
-    /// 周日起始（月历网格用，对齐原 CalendarView / Android firstDayOfWeek = 0）
-    private var monthCalendar: Calendar {
-        var c = Calendar.current
-        c.firstWeekday = 1
-        return c
-    }
 
     private var dayData: CalendarDayData {
         CalendarAgenda.dayData(
@@ -124,9 +114,10 @@ struct ScheduleView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: V6Tokens.Space.sectionGap) {
                 masthead
+                weekSection
                 timelineSection
                 allDaySection
-                monthSection
+                dayDetailSection
                 summarySection
                 V371ScrollEndMarker(identifier: V371AccessibilityID.scrollEndCalendar)
             }
@@ -176,28 +167,13 @@ struct ScheduleView: View {
         .navigationDestination(isPresented: $showCustomer) { CustomerView() }
         .navigationDestination(isPresented: $showMemo) { MemoView() }
         .navigationDestination(isPresented: $showPerformance) { PerformanceView() }
-        .onChange(of: selectedDate) { _, newValue in
-            // 周条选中跨月日期时，月历网格跟随到该月（仅视图状态同步，不改计算语义）
-            currentMonth = newValue.startOfMonth
-            // 周密度下锚点行变化：重新走一次 ghost 沉降节奏（先展开锚定再收起）。
-            if density == .week { settleWeekGhosts() }
-        }
-        .onChange(of: density) { _, newValue in
-            if newValue == .week {
-                settleWeekGhosts()
-            } else {
-                ghostSettleTask?.cancel()
-                weekGhostSettled = false
-            }
-        }
-        .onDisappear { ghostSettleTask?.cancel() }
     }
 
-    // MARK: - Editorial 顶部（月标题 + 轻量周日期 strip）
+    // MARK: - Editorial 顶部（大日期标题 + 今天入口）
 
     private var masthead: some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(selectedDate, format: .dateTime.month(.wide).day().locale(Locale(identifier: "zh_CN")))
                     // V5 Phase 3 第 3 批字体分诊：报头日期属数据展示（数字领衔、
                     // 中英混排），Georgia 无中文字形会造成混排不一致，
@@ -205,8 +181,13 @@ struct ScheduleView: View {
                     .font(.system(size: mastheadDateSize, weight: .bold).monospacedDigit())
                     .foregroundStyle(V6Tokens.ink)
                 Text(scheduleWeekdayText(selectedDate))
-                    .font(.subheadline)
-                    .foregroundStyle(V6Tokens.tertiaryInk)
+                    .font(V6Tokens.label)
+                    .foregroundStyle(V6Tokens.secondaryInk)
+                // 金色签名短条（与 SectionHeader 绿竖条同族，日历页用金语言）。
+                Capsule(style: .continuous)
+                    .fill(V6Tokens.goldToday)
+                    .frame(width: 28, height: 4)
+                    .accessibilityHidden(true)
             }
             Spacer(minLength: 8)
             Button("今天") {
@@ -218,7 +199,8 @@ struct ScheduleView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
-            .background(.thinMaterial, in: Capsule(style: .continuous))
+            .background(Capsule(style: .continuous).fill(V6Tokens.well))
+            .overlay(Capsule(style: .continuous).strokeBorder(V6Tokens.hairline, lineWidth: 1))
             .buttonStyle(.plain)
             .frame(minHeight: 44)
             .accessibilityLabel("回到今天")
@@ -234,7 +216,7 @@ struct ScheduleView: View {
         if !day.timedEvents.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 SectionHeader("当日时间")
-                GroupSurface {
+                ScheduleCardSurface {
                     ForEach(Array(day.timedEvents.enumerated()), id: \.element.id) { index, event in
                         if index > 0 { V371Divider() }
                         timedEventRow(event)
@@ -293,15 +275,17 @@ struct ScheduleView: View {
             if day.allDay.isEmpty && day.timedEvents.isEmpty {
                 // V3.8 P1-C1：空态统一为 EmptyState（清晰标题 + 一句行动指引），
                 // 与待办/经营页同一组件；行动指引指向本页新增的「+」入口。
-                EmptyState(
-                    icon: "sun.max",
-                    title: "该日期暂无事项",
-                    message: "点右上角 +，把安排放到这一天"
-                )
-                .padding(.vertical, 8)
+                ScheduleCardSurface {
+                    EmptyState(
+                        icon: "sun.max",
+                        title: "该日期暂无事项",
+                        message: "点右上角 +，把安排放到这一天"
+                    )
+                    .padding(.vertical, 8)
+                }
                 .accessibilityElement(children: .combine)
             } else if !day.allDay.isEmpty {
-                GroupSurface {
+                ScheduleCardSurface {
                     VStack(spacing: 0) {
                         ForEach(day.allDay.todos, id: \.persistentModelID) { todo in
                             allDayTodoRow(todo)
@@ -482,125 +466,55 @@ struct ScheduleView: View {
         }
     }
 
-    /// V3.8 P1-B1：周密度 ghost 行二次沉降。锚点过渡（contentChange 时序）完成后，
-    /// 再以动画收起选中行上方的透明占位行——过渡期间选中格位置不变量不受影响，
-    /// 稳态下不再留大片空白（月末第 5 周场景约 190pt）。
-    private func settleWeekGhosts() {
-        ghostSettleTask?.cancel()
-        weekGhostSettled = false
-        ghostSettleTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 500_000_000)
-            guard !Task.isCancelled else { return }
-            withAnimation(reduceMotion ? nil : V5Motion.animation(for: .settle, reduceMotion: false)) {
-                weekGhostSettled = true
-            }
-        }
+    // MARK: - 周条 Section（V6 批 3：月历月视图已删，日期选择由周条承接）
+
+    /// 选中日期所在周的 7 天（周一起始，与日程口径一致）。
+    private var weekDates: [Date] {
+        ScheduleWeek.weekDates(containing: selectedDate, calendar: calendar)
     }
 
-    // MARK: - 月历 Section（月份导航 + 状态点月历 + 当日详情；整月能力保留）
-
-    private var monthSection: some View {
+    private var weekSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader("月历")
-            VStack(spacing: 0) {
-                monthNavigator
-                    .padding(.bottom, 4)
-                // V3.9 F1 修复：密度切换在无障碍字号下此前整段缺失（AX3 下根本找不到），
-                // 现两档均渲染；无障碍列表同步响应 density（周档只列选中周行，与网格同模型）。
-                densityChips
-                    .padding(.bottom, 2)
-                if dynamicTypeSize.isAccessibilitySize {
-                    accessibleMonthList
-                        .padding(.vertical, 6)
-                } else {
-                    weekdayHeader
-                    monthGrid
-                        .padding(.vertical, 6)
-                }
-                V371Divider(leading: 0)
-                dayDetail
-                    .padding(.bottom, 6)
-            }
-        }
-    }
-
-    // MARK: - V3.8 R3 月/周密度切换（chip 样式）
-
-    /// 月/周密度 chips。只切换网格展示密度：
-    /// 周密度展示月网格中选中日期所在的既有周行，`selectedDate` 不变、
-    /// 选中格位置不变（Spec §3 锚点模型，实现见 `V38ScheduleLayout`）。
-    private var densityChips: some View {
-        HStack {
-            Spacer(minLength: 8)
-            HStack(spacing: 2) {
-                densityChip(.month, title: "月", label: "月视图")
-                densityChip(.week, title: "周", label: "周视图")
-            }
-            .padding(3)
-            .background(Capsule(style: .continuous).fill(V6Tokens.well))
-        }
-    }
-
-    private func densityChip(_ value: V38ScheduleDensity, title: String, label: String) -> some View {
-        let isActive = density == value
-        return Button {
-            Haptic.selection()
-            withAnimation(reduceMotion ? nil : V5Motion.animation(for: .toggle, reduceMotion: false)) {
-                density = value
-            }
-        } label: {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                // 金底配深墨字(P0-2 口径),不用白字:浅色档金偏浅,白字对比不足。
-                .foregroundStyle(isActive ? V6Tokens.goldInk : V6Tokens.secondaryInk)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 36)
-                .background {
-                    if isActive {
-                        Capsule(style: .continuous).fill(V6Tokens.goldToday)
-                            .overlay(Capsule().strokeBorder(V6Tokens.goldRing, lineWidth: 1))
+            SectionHeader("本周日程")
+            ScheduleCardSurface(radius: V6Tokens.Radius.panelTile) {
+                VStack(spacing: 14) {
+                    weekNavigator
+                    if dynamicTypeSize.isAccessibilitySize {
+                        accessibleWeekList
+                    } else {
+                        weekStrip
                     }
                 }
-                .contentShape(Capsule(style: .continuous))
+                .padding(.horizontal, V6Tokens.Space.panelGap)
+                .padding(.vertical, V6Tokens.Space.panelPad)
+            }
         }
-        .buttonStyle(.plain)
-        .padding(.vertical, 4) // 命中区 ≥44pt（36 + 上下各 4）
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(isActive ? .isSelected : [])
-        .accessibilityIdentifier(value == .month ? "v38.schedule.density.month" : "v38.schedule.density.week")
     }
 
-    private var monthNavigator: some View {
+    private var weekNavigator: some View {
         HStack {
-            monthButton("chevron.left", label: density == .week ? "上一周" : "上个月") {
-                navigatePeriod(by: -1)
-            }
-            Spacer()
-            // 周密度下标题跟随选中日期所在月；月密度下为网格月份。
-            Text(density == .week ? selectedDate : currentMonth, format: .dateTime.year().month(.wide).locale(Locale(identifier: "zh_CN")))
-                .font(V371.Typography.sectionTitle)
+            // 标题跟随选中日期所在月（跨月周以选中日月份为准）。
+            Text(selectedDate, format: .dateTime.year().month(.wide).locale(Locale(identifier: "zh_CN")))
+                .font(V6Tokens.statement)
                 .foregroundStyle(V6Tokens.ink)
-            Spacer()
-            monthButton("chevron.right", label: density == .week ? "下一周" : "下个月") {
-                navigatePeriod(by: 1)
+            Spacer(minLength: 8)
+            weekButton("chevron.left", label: "上一周", identifier: "v6.schedule.prevWeek") {
+                navigateWeek(by: -1)
+            }
+            weekButton("chevron.right", label: "下一周", identifier: "v6.schedule.nextWeek") {
+                navigateWeek(by: 1)
             }
         }
     }
 
-    /// 周期导航：月密度按月移动网格（选中日期不变，V3.7.1 原行为）；
-    /// 周密度按周移动选中日期（标准周视图行为，月份由 onChange 同步跟随）。
-    private func navigatePeriod(by direction: Int) {
+    /// 周导航：按周移动选中日期（与原周密度导航同语义）。
+    private func navigateWeek(by direction: Int) {
         withAnimation(reduceMotion ? nil : V5Motion.animation(for: .toggle, reduceMotion: false)) {
-            switch density {
-            case .month:
-                currentMonth = monthCalendar.date(byAdding: .month, value: direction, to: currentMonth) ?? currentMonth
-            case .week:
-                selectedDate = calendar.date(byAdding: .day, value: 7 * direction, to: selectedDate) ?? selectedDate
-            }
+            selectedDate = calendar.date(byAdding: .day, value: 7 * direction, to: selectedDate) ?? selectedDate
         }
     }
 
-    private func monthButton(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
+    private func weekButton(_ icon: String, label: String, identifier: String, action: @escaping () -> Void) -> some View {
         Button {
             Haptic.light()
             action()
@@ -608,108 +522,31 @@ struct ScheduleView: View {
             Image(systemName: icon)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(V6Tokens.secondaryInk)
-                .frame(width: 44, height: 44)
+                .frame(width: 36, height: 36)
                 .background(Circle().fill(V6Tokens.well))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+        .accessibilityIdentifier(identifier)
     }
 
-    private var weekdayHeader: some View {
+    private var weekStrip: some View {
         HStack(spacing: 2) {
-            ForEach(["日", "一", "二", "三", "四", "五", "六"], id: \.self) { day in
-                Text(day)
-                    .font(V371.Typography.rowSubtitle)
-                    .foregroundStyle(V6Tokens.tertiaryInk)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+            ForEach(weekDates, id: \.self) { date in
+                weekDayCell(date)
             }
         }
+        // 注意：不给周条容器挂 accessibilityIdentifier——容器 identifier
+        // 会遮蔽内部按钮的 identifier（R1/批 2 两度实证）。
     }
 
-    /// V3.8 R3 网格：按周行渲染（不用 LazyVGrid），密度形态由
-    /// `V38ScheduleLayout` 纯函数决定 —— 选中格 (row, col) 在月/周密度下
-    /// 恒定，选中行上方行保留高度（ghost）、下方行收起（collapsed），
-    /// 容器高度过渡不引起选中格位移（Spec §3 锚点 ≤1pt）。
-    private var monthGrid: some View {
-        // 周密度锚定选中日期所在月；月密度展示导航月份（V3.7.1 原语义）。
-        let gridMonth = density == .week ? selectedDate : currentMonth
-        let rows = V38ScheduleLayout.rows(
-            month: gridMonth,
-            calendar: monthCalendar,
-            selectedDate: selectedDate,
-            density: density
-        )
-        return VStack(spacing: 4) {
-            ForEach(rows, id: \.index) { row in
-                weekRowView(row)
-            }
-        }
-        // 注意：不给网格容器挂 accessibilityIdentifier——iOS 26/27 实证
-        // （R1 commit 7b92d3b）：容器 identifier 会遮蔽其内部按钮的
-        // identifier。此前这里挂 `v38.schedule.grid` 导致全部日期格按钮的
-        // `v38.schedule.day.*` 在无障碍树中不可见（run 39794952408 实测
-        // 5 个断言失败）。网格几何基准由 UI 测试改用密度 chip 元素作地标。
-    }
-
+    /// 周条日期格：星期字 + 大日期数字 + 真实事项状态点；
+    /// 今日 = 定案金圆 #D4A017（浅底带 1pt 金环 #B8860B）；
+    /// 选中 = 金环 #B8860B（matchedGeometryEffect 以格为锚滑移）。
     @ViewBuilder
-    private func weekRowView(_ row: V38ScheduleLayout.WeekRow) -> some View {
-        // V3.8 P1-B1：沉降后的展示形态由纯函数决定（过渡期 ghost 保留高度锚定，
-        // settleWeekGhosts 完成后收起，消除稳态空白）。
-        let presentation = V38ScheduleLayout.settledPresentation(
-            for: row, density: density, weekSettled: weekGhostSettled
-        )
-        return HStack(spacing: 2) {
-            ForEach(Array(row.cells.enumerated()), id: \.offset) { _, date in
-                if let date {
-                    dayCell(date)
-                } else {
-                    Color.clear
-                        .frame(maxWidth: .infinity)
-                        .frame(height: V38ScheduleStyle.cellHeight)
-                }
-            }
-        }
-        .frame(height: presentation == .collapsed ? 0 : V38ScheduleStyle.cellHeight)
-        .opacity(presentation == .full ? 1 : 0)
-        .clipped()
-        .allowsHitTesting(presentation == .full)
-        .accessibilityHidden(presentation != .full)
-    }
-
-    /// V3.8 P1-B1：时间线行的勾选图标按相位渲染（与待办页同口径）——
-    /// 保存中转圈（不宣告成功）、已确认完成绿对勾、失败红点角标。
-    @ViewBuilder
-    private func scheduleToggleIcon(for todo: Todo) -> some View {
-        let togglePhase = phase(for: todo)
-        ZStack {
-            if case .saving = togglePhase {
-                ProgressView()
-                    .controlSize(.small)
-            } else if case .idle(let isDone) = togglePhase, isDone {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(V371.Colors.green)
-            } else {
-                Image(systemName: "circle")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(V6Tokens.tertiaryInk)
-            }
-            if case .failed = togglePhase {
-                Circle()
-                    .fill(V371.Colors.red)
-                    .frame(width: 10, height: 10)
-                    .offset(x: 13, y: -13)
-            }
-        }
-        .frame(width: 44, height: 44)
-        .accessibilityHidden(true)
-    }
-
-    /// V3.8 R3 日期格：大日期数字 + 真实事项状态点；
-    /// 今日 = 定案金圆 #D4A017（浅底带 1pt 金环 #B8860B）；选中 = 金环 #B8860B（matchedGeometryEffect 以格为锚滑移）。
-    @ViewBuilder
-    private func dayCell(_ date: Date) -> some View {
+    private func weekDayCell(_ date: Date) -> some View {
         let isSelected = date.isSameDay(as: selectedDate)
         let isToday = date.isToday
         let flags = eventFlags(for: date)
@@ -719,57 +556,64 @@ struct ScheduleView: View {
             }
             Haptic.light()
         } label: {
-            ZStack {
-                if isToday {
-                    // V4.0:今日 = 定案金圆 #D4A017 + 深墨数字——深浅系统同色。
-                    // 浅底金圆必须带 1pt 金环（01 §9），未选中时补 1pt 金环；选中时用 1.5pt 深墨环。
-                    Circle().fill(V6Tokens.goldToday)
-                        .frame(width: 40, height: 40)
-                } else if isSelected {
-                    Circle().fill(V6Tokens.goldRing.opacity(0.14))
-                        .frame(width: 40, height: 40)
-                }
-                if isToday && !isSelected {
-                    // 浅底金圆 1pt 金环（01 §9）。
-                    Circle()
-                        .strokeBorder(V6Tokens.goldRing, lineWidth: 1)
-                        .frame(width: 40, height: 40)
-                }
-                if isSelected {
-                    // 选中环:全网格唯一实例,切换选中日期时滑到新格,格子 frame 不变。
-                    // 金环;今日选中时用深墨环(金底上可见)。
-                    Circle()
-                        .strokeBorder(isToday ? V6Tokens.goldInk : V6Tokens.goldRing, lineWidth: 1.5)
-                        .frame(width: 40, height: 40)
-                        .matchedGeometryEffect(id: "v38.schedule.selectionRing", in: selectionAnchor)
-                }
-                VStack(spacing: 2) {
-                    Text("\(monthCalendar.component(.day, from: date))")
+            VStack(spacing: 6) {
+                Text(weekdayShortText(date))
+                    .font(V6Tokens.caption.weight(isToday ? .semibold : .regular))
+                    .foregroundStyle(isToday ? V6Tokens.calendarActionInk : V6Tokens.tertiaryInk)
+                ZStack {
+                    if isToday {
+                        // 今日 = 定案金圆 #D4A017 + 深墨数字——深浅系统同色。
+                        // 浅底金圆必须带 1pt 金环；选中时用 1.5pt 深墨环。
+                        Circle().fill(V6Tokens.goldToday)
+                            .frame(width: 40, height: 40)
+                    } else if isSelected {
+                        Circle().fill(V6Tokens.goldRing.opacity(0.14))
+                            .frame(width: 40, height: 40)
+                    }
+                    if isToday && !isSelected {
+                        Circle()
+                            .strokeBorder(V6Tokens.goldRing, lineWidth: 1)
+                            .frame(width: 40, height: 40)
+                    }
+                    if isSelected {
+                        // 选中环:全周条唯一实例,切换选中日期时滑到新格。
+                        // 金环;今日选中时用深墨环(金底上可见)。
+                        Circle()
+                            .strokeBorder(isToday ? V6Tokens.goldInk : V6Tokens.goldRing, lineWidth: 1.5)
+                            .frame(width: 40, height: 40)
+                            .matchedGeometryEffect(id: "v6.schedule.selectionRing", in: selectionAnchor)
+                    }
+                    Text("\(calendar.component(.day, from: date))")
                         .font(isSelected || isToday ? V38ScheduleStyle.dayNumberFontEmphasized : V38ScheduleStyle.dayNumberFont)
                         .foregroundStyle(isToday ? V6Tokens.goldInk : (isSelected ? V6Tokens.ink : V6Tokens.secondaryInk))
-                    HStack(spacing: 2) {
-                        if flags.hasRevenue { ScheduleEventDot(color: V371.Colors.green) }
-                        if flags.hasTodo { ScheduleEventDot(color: V371.Colors.blue) }
-                        if flags.hasExpiry { ScheduleEventDot(color: V371.Colors.orange) }
-                        if flags.hasCustomer { ScheduleEventDot(color: V371.Colors.gray) }
-                        if flags.hasMemo { ScheduleEventDot(color: V6Tokens.tertiaryInk) }
-                    }
-                    .frame(height: 4)
                 }
+                HStack(spacing: 2) {
+                    if flags.hasRevenue { ScheduleEventDot(color: V371.Colors.green) }
+                    if flags.hasTodo { ScheduleEventDot(color: V371.Colors.blue) }
+                    if flags.hasExpiry { ScheduleEventDot(color: V371.Colors.orange) }
+                    if flags.hasCustomer { ScheduleEventDot(color: V371.Colors.gray) }
+                    if flags.hasMemo { ScheduleEventDot(color: V6Tokens.tertiaryInk) }
+                }
+                .frame(height: 4)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: V38ScheduleStyle.cellHeight)
+            .padding(.vertical, 6)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(calendarAccessibilityLabel(date: date, flags: flags))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("v38.schedule.day.\(Self.isoDateString(date))")
+        .accessibilityIdentifier("v6.schedule.day.\(Self.isoDateString(date))")
+    }
+
+    private func weekdayShortText(_ date: Date) -> String {
+        let symbols = ["日", "一", "二", "三", "四", "五", "六"]
+        let index = calendar.component(.weekday, from: date) - 1
+        return symbols.indices.contains(index) ? symbols[index] : ""
     }
 
     /// UI 测试定位用的稳定日期标识（yyyy-MM-dd，本地时区）。
-    /// P1：月网格每帧要渲染 30-42 格，原实现每格新建 DateFormatter（约 0.1ms/次），
-    /// 改为静态缓存（与 `Fmt` 同一策略；仅在主线程使用）。
+    /// 静态缓存 DateFormatter（与 `Fmt` 同一策略；仅在主线程使用）。
     private static let isoDateFormatter: DateFormatter = {
         let f = DateFormatter()
         f.calendar = Calendar(identifier: .gregorian)
@@ -782,24 +626,11 @@ struct ScheduleView: View {
         isoDateFormatter.string(from: date)
     }
 
-    /// 无障碍列表的日期范围：月档列整月；周档只列选中日期所在周行
-    ///（与网格同取 V38ScheduleLayout.rows 的选中行，保证两档口径一致）。
-    private var accessibleListDates: [Date] {
-        guard density == .week else { return monthDates(for: currentMonth) }
-        let rows = V38ScheduleLayout.rows(
-            month: selectedDate, calendar: monthCalendar,
-            selectedDate: selectedDate, density: .week
-        )
-        if let selectedRow = rows.first(where: \.containsSelectedDate) {
-            return selectedRow.cells.compactMap { $0 }
-        }
-        return monthDates(for: currentMonth)
-    }
-
-    /// 辅助功能字号改用纵向日期列表，避免七列网格挤压；日期选择与详情仍复用同一状态。
-    private var accessibleMonthList: some View {
+    /// 辅助功能字号改用纵向周列表（7 行），避免七列周条挤压；
+    /// 日期选择与详情仍复用同一状态。
+    private var accessibleWeekList: some View {
         LazyVStack(spacing: 0) {
-            ForEach(accessibleListDates, id: \.self) { date in
+            ForEach(weekDates, id: \.self) { date in
                 let flags = eventFlags(for: date)
                 Button {
                     withAnimation(reduceMotion ? nil : V5Motion.fade) {
@@ -832,14 +663,40 @@ struct ScheduleView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(calendarAccessibilityLabel(date: date, flags: flags))
                 .accessibilityAddTraits(date.isSameDay(as: selectedDate) ? .isSelected : [])
+                .accessibilityIdentifier("v6.schedule.day.\(Self.isoDateString(date))")
 
-                if date != accessibleListDates.last { V371Divider() }
+                if date != weekDates.last { V371Divider() }
             }
         }
     }
 
-    private func monthDates(for month: Date) -> [Date] {
-        V38ScheduleLayout.gridDates(month: month, calendar: monthCalendar).compactMap { $0 }
+    /// V3.8 P1-B1：时间线行的勾选图标按相位渲染（与待办页同口径）——
+    /// 保存中转圈（不宣告成功）、已确认完成绿对勾、失败红点角标。
+    @ViewBuilder
+    private func scheduleToggleIcon(for todo: Todo) -> some View {
+        let togglePhase = phase(for: todo)
+        ZStack {
+            if case .saving = togglePhase {
+                ProgressView()
+                    .controlSize(.small)
+            } else if case .idle(let isDone) = togglePhase, isDone {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(V371.Colors.green)
+            } else {
+                Image(systemName: "circle")
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(V6Tokens.tertiaryInk)
+            }
+            if case .failed = togglePhase {
+                Circle()
+                    .fill(V371.Colors.red)
+                    .frame(width: 10, height: 10)
+                    .offset(x: 13, y: -13)
+            }
+        }
+        .frame(width: 44, height: 44)
+        .accessibilityHidden(true)
     }
 
     private func eventFlags(for date: Date) -> CalendarAgenda.EventFlags {
@@ -899,6 +756,15 @@ struct ScheduleView: View {
             items.append(ScheduleDetailItem(dotColor: V371.Colors.gray, label: "客户需求", sublabel: summary, rightText: "", rightColor: V6Tokens.ink))
         }
         return items
+    }
+
+    private var dayDetailSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader("当日详情")
+            ScheduleCardSurface {
+                dayDetail
+            }
+        }
     }
 
     private var dayDetail: some View {
@@ -964,7 +830,7 @@ struct ScheduleView: View {
     private var summarySection: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader("当日经营")
-            GroupSurface {
+            ScheduleCardSurface {
                 WorkRow(
                     icon: "chart.bar.fill",
                     iconColor: V371.Colors.green,
@@ -1026,4 +892,32 @@ private struct ScheduleDetailItem {
     let sublabel: String
     let rightText: String
     let rightColor: Color
+}
+
+// MARK: - V6 日程页卡片面（表面 + hairline 描边 + 面板阴影，拉开层次）
+
+/// 本页专用卡片容器：V6Tokens.surface 面 + hairline 1pt 描边 +
+/// 全系统唯一面板阴影。与共享 GroupSurface（中性灰、无描边）区分，
+/// 只在本页使用，不改共享组件引用面。
+private struct ScheduleCardSurface<Content: View>: View {
+    var radius: CGFloat = V6Tokens.Radius.card
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(spacing: 0) { content() }
+            .background(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(V6Tokens.surface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(V6Tokens.hairline, lineWidth: 1)
+            )
+            .shadow(
+                color: V6Tokens.panelShadowColor,
+                radius: V6Tokens.panelShadowRadius,
+                x: 0,
+                y: V6Tokens.panelShadowY
+            )
+    }
 }

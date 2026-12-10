@@ -1,13 +1,12 @@
 import UIKit
 import XCTest
 
-/// V3.8 重建 R3 · 日历生产级 UI 测试。
+/// 日历（日程）生产级 UI 测试。
 ///
-/// 在真实生产 App（`--ui-testing`）验证 Spec §3 的核心承诺：
-/// - 月/周密度切换 20 次后 `selectedDate` 不漂移（选中格始终为同一天）
-/// - 选中格相对地标（密度 chip）的像素位置不变（锚点位移 ≤1pt，实测 frame）
-/// - 周密度下非选中周的日期不可达（ghost/collapsed 行不拦截、不播报）
-/// - 点按其他日期可正常移动选中（原有选择路由不变）
+/// V6 Phase 2 第 3 批（2026-12-10 用户裁决删月历月视图）：原月/周密度
+/// 锚点测试随月网格一并移除；本文件改验周条承接的日期选择行为：
+/// - 点按本周内其他日期可正常移动选中（原有选择路由不变）
+/// - 上一周/下一周导航按 7 天移动选中日期，往返不漂移
 /// - Light/Dark 截图为真实渲染（像素亮度断言 + keepAlways 附件）
 final class V38ScheduleRebuildUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -50,29 +49,25 @@ final class V38ScheduleRebuildUITests: XCTestCase {
     }
 
     private func dayCell(_ date: Date) -> XCUIElement {
-        element("v38.schedule.day.\(isoString(date))")
+        element("v6.schedule.day.\(isoString(date))")
     }
 
-    /// 滚动到月历网格可见（密度 chips 可点）。
-    private func scrollToGrid() {
-        let chip = element("v38.schedule.density.week")
-        let scroll = app.scrollViews.firstMatch
-        var tries = 0
-        while !chip.isHittable && tries < 8 {
-            scroll.swipeUp()
-            Thread.sleep(forTimeInterval: 0.3)
-            tries += 1
-        }
-        XCTAssertTrue(chip.isHittable, "密度切换 chips 未能滚动到可见")
+    /// 周条位于页面顶部（masthead 下方），等其导航入口出现即可。
+    private func waitForWeekStrip() {
+        XCTAssertTrue(
+            element("v6.schedule.nextWeek").waitForExistence(timeout: 10),
+            "周条未出现"
+        )
     }
 
-    /// 相对地标坐标（选中格中心 − 地标原点）：布局锚点的直接度量。
-    /// 地标与网格同处一个滚动内容、相对位置不随密度变化，故该度量
-    /// 不受 ScrollView 偏移/钳制影响。
-    private func relativeCenter(of cell: XCUIElement, in landmark: XCUIElement) -> CGPoint {
-        let f = cell.frame
-        let g = landmark.frame
-        return CGPoint(x: f.midX - g.minX, y: f.midY - g.minY)
+    /// 周一起始的本周 7 天（与生产 ScheduleWeek 同口径，测试侧独立复算）。
+    private func currentWeekDates() -> [Date] {
+        var cal = Calendar(identifier: .gregorian)
+        cal.firstWeekday = 2
+        let today = cal.startOfDay(for: Date())
+        let offset = (cal.component(.weekday, from: today) - 2 + 7) % 7
+        let monday = cal.date(byAdding: .day, value: -offset, to: today)!
+        return (0..<7).map { cal.date(byAdding: .day, value: $0, to: monday)! }
     }
 
     /// masthead 大日期文本（如「10月22日」）：`selectedDate` 的生产 UI 直接信号，
@@ -84,127 +79,18 @@ final class V38ScheduleRebuildUITests: XCTestCase {
         return app.staticTexts[text].exists
     }
 
-    // MARK: - 核心：20 次密度切换后 selectedDate 与锚点均不漂移
+    // MARK: - 选择路由不变：点按本周内其他日期移动选中
 
-    func testDensityToggle20TimesKeepsSelectedDateAndAnchor() {
+    func testWeekStripSelectingAnotherDayMovesSelection() {
         launch()
-        // 归一化到本月视图（masthead「回到今天」，页面初始在顶部可见）
-        let todayButton = app.buttons["回到今天"]
-        XCTAssertTrue(todayButton.waitForExistence(timeout: 10))
-        todayButton.tap()
-        Thread.sleep(forTimeInterval: 0.5)
+        waitForWeekStrip()
 
-        scrollToGrid()
-
-        // 锚点改用本月 15 日（2026-12-04 用户批准，方案 A，只改测试）：
-        // 15 日在周日起始的月网格中恒为第 2 行，上方恒有 2 行 ghost 行可收起，
-        // 「沉降后选中格上移」断言恒有成立条件。原「今天」锚点在每月 1–5 日
-        // 落入第 0 行（上方无 ghost 行），沉降位移数学上为 0、测试必误报——
-        // 2026-12-03 两轮 CI 同值失败（102.667 → 102.667）即此因，非生产回归。
-        var anchorCal = Calendar(identifier: .gregorian)
-        anchorCal.firstWeekday = 1
-        let monthFirst = anchorCal.date(from: anchorCal.dateComponents([.year, .month], from: Date()))!
-        let anchor = anchorCal.date(byAdding: .day, value: 14, to: monthFirst)!
-        let cell = dayCell(anchor)
-        // 几何地标：密度 chip（月）按钮。不用网格容器作地标——容器挂
-        // identifier 会遮蔽日期格按钮的 identifier（R1 实证），生产代码
-        // 已移除 `v38.schedule.grid`（见 ScheduleView.monthGrid 注释）。
-        let grid = element("v38.schedule.density.month")
-        XCTAssertTrue(cell.waitForExistence(timeout: 10), "本月 15 日日期格未找到")
-        if !cell.isSelected {
-            if !cell.isHittable {
-                app.scrollViews.firstMatch.swipeUp()
-                Thread.sleep(forTimeInterval: 0.3)
-            }
-            cell.tap()
-            Thread.sleep(forTimeInterval: 0.6)
-        }
-        XCTAssertTrue(cell.isSelected, "本月 15 日应为选中日期")
-        XCTAssertTrue(mastheadShows(anchor), "masthead 未显示本月 15 日为选中日期")
-
-        let before = relativeCenter(of: cell, in: grid)
-        let windowBefore = cell.frame
-
-        // 20 次切换（周→月 交替，偶数次回到月密度）
-        // V3.8 PR-B 起：周密度在锚点过渡（ghost 行保高）后会二次沉降——
-        // 选中行上方 ghost 行收起，稳态 Y 与月密度不同（预期行为变更，
-        // 消除约 190pt 稳态空白）。故周密度锚点口径改为：X 不漂移 +
-        // 沉降确实发生（Y 上移）+ 两次进入周密度的稳态位置一致（≤1pt）；
-        // 月密度往返锚点仍由循环后断言守 ≤1pt（见下方 after 对比）。
-        var settledWeekCenter: CGPoint?
-        for i in 1...20 {
-            let target = i % 2 == 1 ? "v38.schedule.density.week" : "v38.schedule.density.month"
-            element(target).tap()
-            Thread.sleep(forTimeInterval: 0.6) // 等待 contentChange 动画（0.28s）收敛
-
-            XCTAssertTrue(cell.isSelected, "第 \(i) 次切换后选中日期漂移（不再是本月 15 日）")
-            XCTAssertTrue(mastheadShows(anchor), "第 \(i) 次切换后 masthead 选中日期漂移")
-            if i == 1 || i == 3 {
-                // 等待 ghost 沉降完成（锚点过渡 500ms + 收起动画）后测稳态位置
-                Thread.sleep(forTimeInterval: 1.0)
-                let weekCenter = relativeCenter(of: cell, in: grid)
-                XCTAssertLessThanOrEqual(abs(weekCenter.x - before.x), 1.0, "周密度锚点 X 位移超限：\(before.x) → \(weekCenter.x)")
-                if i == 1 {
-                    XCTAssertLessThan(weekCenter.y, before.y, "周密度沉降后选中格应上移（ghost 空白收起）：\(before.y) → \(weekCenter.y)")
-                    settledWeekCenter = weekCenter
-                    // 周密度下：非选中周的日期格不可达（ghost/collapsed 不拦截点按）
-                    if let other = otherWeekDayCell(excludingWeekOf: anchor) {
-                        XCTAssertFalse(other.isHittable, "周密度下非选中周日期不应可达")
-                    }
-                } else if let settled = settledWeekCenter {
-                    XCTAssertLessThanOrEqual(abs(weekCenter.x - settled.x), 1.0, "周密度稳态锚点 X 不重复：\(settled.x) → \(weekCenter.x)")
-                    XCTAssertLessThanOrEqual(abs(weekCenter.y - settled.y), 1.0, "周密度稳态锚点 Y 不重复：\(settled.y) → \(weekCenter.y)")
-                }
-            }
-        }
-
-        let after = relativeCenter(of: cell, in: grid)
-        XCTAssertLessThanOrEqual(abs(after.x - before.x), 1.0, "锚点 X 位移超限：\(before.x) → \(after.x)")
-        XCTAssertLessThanOrEqual(abs(after.y - before.y), 1.0, "锚点 Y 位移超限：\(before.y) → \(after.y)")
-        // 窗口坐标同样应稳定（ScrollView 未发生钳制偏移时）
-        XCTAssertLessThanOrEqual(abs(cell.frame.midX - windowBefore.midX), 1.0, "窗口 X 位移超限")
-        XCTAssertLessThanOrEqual(abs(cell.frame.midY - windowBefore.midY), 1.0, "窗口 Y 位移超限")
-    }
-
-    /// 找一个与 today 不同周的当月日期格（用于周密度不可达断言）。
-    private func otherWeekDayCell(excludingWeekOf date: Date) -> XCUIElement? {
-        var cal = Calendar(identifier: .gregorian)
-        cal.firstWeekday = 1
-        let comps = cal.dateComponents([.year, .month], from: date)
-        guard let first = cal.date(from: comps),
-              let days = cal.range(of: .day, in: .month, for: first)?.count else { return nil }
-        let offset = cal.component(.weekday, from: first) - 1
-        let todayRow = (offset + cal.component(.day, from: date) - 1) / 7
-        for day in 1...days {
-            let row = (offset + day - 1) / 7
-            if row != todayRow, let d = cal.date(byAdding: .day, value: day - 1, to: first) {
-                return dayCell(d)
-            }
-        }
-        return nil
-    }
-
-    // MARK: - 选择路由不变：点按其他日期移动选中
-
-    func testSelectingAnotherDayMovesSelection() {
-        launch()
-        scrollToGrid()
-
-        var cal = Calendar(identifier: .gregorian)
-        cal.firstWeekday = 1
+        let cal = Calendar(identifier: .gregorian)
         let today = Date()
-        // 目标：本月 15 日（若今日即 15 日则改选 16 日），与今日同屏可见于月网格
-        var targetDay = 15
-        if cal.component(.day, from: today) == 15 { targetDay = 16 }
-        let first = cal.date(from: cal.dateComponents([.year, .month], from: today))!
-        let target = cal.date(byAdding: .day, value: targetDay - 1, to: first)!
-
+        // 目标：本周内非今日的一天（周条同屏可见）。
+        let target = currentWeekDates().first { !cal.isDate($0, inSameDayAs: today) }!
         let targetCell = dayCell(target)
         XCTAssertTrue(targetCell.waitForExistence(timeout: 10), "目标日期格未找到")
-        if !targetCell.isHittable {
-            app.scrollViews.firstMatch.swipeUp()
-            Thread.sleep(forTimeInterval: 0.3)
-        }
         targetCell.tap()
         Thread.sleep(forTimeInterval: 0.6)
         // 行为共证先于 trait 断言：masthead 大日期应已切换为目标日期
@@ -214,22 +100,41 @@ final class V38ScheduleRebuildUITests: XCTestCase {
         XCTAssertFalse(dayCell(today).isSelected, "原今日格仍显示为选中")
     }
 
+    // MARK: - 周导航：±7 天移动选中，往返不漂移
+
+    func testWeekNavigationMovesSelectedDateBySevenDays() {
+        launch()
+        waitForWeekStrip()
+        let todayButton = app.buttons["回到今天"]
+        XCTAssertTrue(todayButton.waitForExistence(timeout: 10))
+        todayButton.tap()
+        Thread.sleep(forTimeInterval: 0.5)
+
+        let cal = Calendar(identifier: .gregorian)
+        let today = Date()
+        let nextWeekDay = cal.date(byAdding: .day, value: 7, to: today)!
+
+        element("v6.schedule.nextWeek").tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertTrue(mastheadShows(nextWeekDay), "下一周后 masthead 未移动到 +7 天")
+        XCTAssertTrue(dayCell(nextWeekDay).isSelected, "下一周后选中格未落在 +7 天")
+
+        element("v6.schedule.prevWeek").tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertTrue(mastheadShows(today), "上一周往返后 masthead 未回到今天")
+        XCTAssertTrue(dayCell(today).isSelected, "上一周往返后选中格未回到今天")
+    }
+
     // MARK: - Light/Dark 真实截图（像素亮度断言 + 附件）
 
     func testScheduleLightDarkScreenshots() {
         // Light（默认外观：跟随系统，CI 模拟器为浅色）
         launch()
-        scrollToGrid()
+        waitForWeekStrip()
         let lightShot = app.screenshot()
-        attach(lightShot, name: "v38-schedule-rebuild-month-light")
+        attach(lightShot, name: "v6-schedule-week-light")
         let lightLuminance = meanLuminance(of: lightShot)
         XCTAssertGreaterThan(lightLuminance, 0.7, "Light 截图亮度异常（疑似非浅色渲染）：\(lightLuminance)")
-        // 周密度截图（Light）
-        element("v38.schedule.density.week").tap()
-        Thread.sleep(forTimeInterval: 0.6)
-        attach(app.screenshot(), name: "v38-schedule-rebuild-week-light")
-        element("v38.schedule.density.month").tap()
-        Thread.sleep(forTimeInterval: 0.6)
 
         // Dark：走 App 生产路径切外观（我的 → 显示模式 → 深色模式，
         // 即 AppSettings.themeMode，切换立即生效）。启动参数
@@ -238,9 +143,9 @@ final class V38ScheduleRebuildUITests: XCTestCase {
         // 0.9446 ≈ Light（假 Dark），与 R2 run 39815551862 实测一致。
         setDisplayMode("深色模式")
         openCalendarTab()
-        scrollToGrid()
+        waitForWeekStrip()
         let darkShot = app.screenshot()
-        attach(darkShot, name: "v38-schedule-rebuild-month-dark")
+        attach(darkShot, name: "v6-schedule-week-dark")
         let darkLuminance = meanLuminance(of: darkShot)
         XCTAssertLessThan(darkLuminance, 0.45, "Dark 截图未真生效（疑似未渲染深色）：\(darkLuminance)")
 

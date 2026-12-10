@@ -107,6 +107,6 @@ final class V6Phase2TokenMigrationTests: XCTestCase {
         XCTAssertTrue(todo.contains("V371AccessibilityID.screenTodo"), "待办页根标识不得丢失")
         XCTAssertTrue(todo.contains("V38TodoAccessibilityID.progress"), "待办进度区标识不得丢失")
         XCTAssertTrue(schedule.contains("V371AccessibilityID.screenCalendar"), "日历页根标识不得丢失")
-        XCTAssertTrue(schedule.contains("v38.schedule.density.week"), "密度切换标识不得丢失")
+        XCTAssertTrue(schedule.contains("v6.schedule.prevWeek"), "周条导航标识不得丢失（V6 批 3 月视图删除后承接日期选择）")
     }
 }

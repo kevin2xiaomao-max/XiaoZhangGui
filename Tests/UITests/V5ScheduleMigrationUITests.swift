@@ -42,12 +42,6 @@ final class V5ScheduleMigrationUITests: XCTestCase {
         tab.tap()
         XCTAssertTrue(element("screen.calendar").waitForExistence(timeout: 30), "日历页未出现")
         Thread.sleep(forTimeInterval: 0.5)
-        shot("v5-batch3-calendar-month-dark")
-        if element("v38.schedule.density.week").exists {
-            element("v38.schedule.density.week").tap()
-            Thread.sleep(forTimeInterval: 0.5)
-            shot("v5-batch3-calendar-week-dark")
-            element("v38.schedule.density.month").tap()
-        }
+        shot("v5-batch3-calendar-dark")
     }
 }
