@@ -33,6 +33,8 @@ struct PerformanceView: View {
     @State private var editingPerformance: Performance?
     @State private var editingExpense: Expense?
     @State private var deletingRecord: MoneyRecord?
+    @State private var showBudgetEditor = false
+    @State private var budgetInput = ""
     @State private var deleteError: String?
 
     // V3.8：图表周期与收入分类选择（纯展示层状态，不影响任何业务计算）。
@@ -86,6 +88,8 @@ struct PerformanceView: View {
                 trendSection
                 sourcesSection
                 goalSection(header)
+                budgetSection
+                netSection
                 recordsSection
                 V371ScrollEndMarker(identifier: V371AccessibilityID.scrollEndBusiness)
             }
@@ -172,6 +176,19 @@ struct PerformanceView: View {
                 deletingRecord = nil
             }
             Button("取消", role: .cancel) { deletingRecord = nil }
+        }
+        .alert("设置月度支出预算", isPresented: $showBudgetEditor) {
+            TextField("预算金额（元）", text: $budgetInput)
+                .keyboardType(.decimalPad)
+            Button("保存") {
+                if let value = Double(budgetInput), value >= 0 {
+                    settings.monthlyExpenseBudget = value
+                }
+            }
+            Button("清除预算", role: .destructive) { settings.monthlyExpenseBudget = 0 }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("按本月经营支出累计计算，超支或花得比时间快时提醒。填 0 或清除表示不设预算。")
         }
         .alert("删除失败", isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })) {
             Button("知道了", role: .cancel) { deleteError = nil }
@@ -524,6 +541,117 @@ struct PerformanceView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("查看全部交易")
                 }
+            }
+        }
+    }
+
+
+    // MARK: V6 Phase 3 · 月度预算与超支提醒
+
+    private var budgetSection: some View {
+        let pace = BudgetPace.evaluate(expenses: expenses, budget: settings.monthlyExpenseBudget)
+        return VStack(alignment: .leading, spacing: 12) {
+            V38HomeSectionHeader(title: "月度预算")
+            GroupSurface {
+                VStack(alignment: .leading, spacing: 10) {
+                    if pace.isSet {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("本月支出 \(Fmt.money(pace.spent))")
+                                .font(V371.Typography.rowTitle)
+                                .foregroundStyle(V6Tokens.ink)
+                                .monospacedDigit()
+                            Text("/ 预算 \(Fmt.money(pace.budget))")
+                                .font(V371.Typography.rowSubtitle)
+                                .foregroundStyle(V6Tokens.tertiaryInk)
+                            Spacer(minLength: 8)
+                            Text("\(Int((pace.usageRatio * 100).rounded()))%")
+                                .font(V371.Typography.badge)
+                                .foregroundStyle(pace.needsWarning ? V6Tokens.dangerText : V6Tokens.greenInk)
+                                .monospacedDigit()
+                        }
+                        GeometryReader { proxy in
+                            Capsule()
+                                .fill(V6Tokens.well)
+                                .overlay(alignment: .leading) {
+                                    Capsule()
+                                        .fill(pace.isOver ? V6Tokens.dangerText : V38PerformanceStyle.accent)
+                                        .frame(width: proxy.size.width * min(pace.usageRatio, 1))
+                                }
+                        }
+                        .frame(height: 6)
+                        .accessibilityElement()
+                        .accessibilityLabel("月度预算已用 \(Int((pace.usageRatio * 100).rounded()))%")
+                        Text(budgetStatusText(pace))
+                            .font(V371.Typography.rowSubtitle)
+                            .foregroundStyle(pace.needsWarning ? V6Tokens.dangerText : V6Tokens.tertiaryInk)
+                    } else {
+                        Text("未设置预算")
+                            .font(V371.Typography.rowTitle)
+                            .foregroundStyle(V6Tokens.ink)
+                        Text("设置后按本月支出累计提醒超支与节奏。")
+                            .font(V371.Typography.rowSubtitle)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
+                    }
+                    Button(pace.isSet ? "调整预算" : "设置预算") {
+                        budgetInput = pace.isSet ? String(Int(pace.budget)) : ""
+                        showBudgetEditor = true
+                    }
+                    .font(V371.Typography.rowTitle)
+                    .foregroundStyle(V6Tokens.accent)
+                    .accessibilityIdentifier("v6.performance.budgetEdit")
+                }
+                .padding(V371.Space.rowPadding)
+            }
+        }
+    }
+
+    private func budgetStatusText(_ pace: BudgetPace) -> String {
+        if pace.isOver {
+            return "已超支 \(Fmt.money(pace.overAmount))"
+        }
+        let monthPct = Int((pace.monthProgress * 100).rounded())
+        if pace.needsWarning {
+            return "本月时间过了 \(monthPct)%，预算节奏偏快，还剩 \(Fmt.money(pace.remaining))"
+        }
+        return "本月时间过了 \(monthPct)%，还剩 \(Fmt.money(pace.remaining))"
+    }
+
+    // MARK: V6 Phase 3 · 经营净额与分组对比（既有 net 口径；毛利口径待裁决）
+
+    private var netSection: some View {
+        let daily = BusinessAggregation.dailyNet(performances: performances, expenses: expenses, days: 60)
+        let monthStart = Date().startOfMonth
+        let monthNet = daily.filter { $0.day >= monthStart }.reduce(0) { $0 + $1.net }
+        let comparison = BusinessAggregation.weekendComparison(daily: daily)
+        return VStack(alignment: .leading, spacing: 12) {
+            V38HomeSectionHeader(title: "经营净额")
+            GroupSurface {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("本月净额")
+                            .font(V371.Typography.rowSubtitle)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
+                        Spacer(minLength: 8)
+                        Text(Fmt.money(monthNet))
+                            .font(V371.Typography.rowTitle)
+                            .foregroundStyle(monthNet >= 0 ? V6Tokens.ink : V6Tokens.dangerText)
+                            .monospacedDigit()
+                    }
+                    V371Divider(leading: 0)
+                    if let comparison {
+                        Text("周末日均净额 \(Fmt.money(comparison.groupAAverageNet))，工作日 \(Fmt.money(comparison.groupBAverageNet))，相差 \(Fmt.money(abs(comparison.delta)))")
+                            .font(V371.Typography.rowSubtitle)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
+                        Text("样本：周末 \(comparison.groupACount) 天 · 工作日 \(comparison.groupBCount) 天（近 60 天有收入日）")
+                            .font(V371.Typography.badge)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
+                    } else {
+                        Text("周末与工作日对比：数据不足（每组需至少 8 个有收入日），暂不下结论。")
+                            .font(V371.Typography.rowSubtitle)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
+                    }
+                }
+                .padding(V371.Space.rowPadding)
             }
         }
     }

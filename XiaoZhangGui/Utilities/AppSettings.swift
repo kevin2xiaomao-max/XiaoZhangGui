@@ -58,6 +58,10 @@ final class AppSettings {
     var hasCompletedOnboarding: Bool {
         didSet { ud.set(hasCompletedOnboarding, forKey: "onboarding_completed") }
     }
+    /// V6 Phase 3：月度经营支出预算（0 = 未设置）。仅偏好存储，不动 Schema。
+    var monthlyExpenseBudget: Double {
+        didSet { ud.set(monthlyExpenseBudget, forKey: "monthly_expense_budget") }
+    }
     // P1-4：旧 appThemeName（app_theme_name）属性已删除。
     // 主题唯一入口是 ThemeStore；旧 key 的一次性迁移在 ThemeStore.init 完成（T26）。
 
@@ -74,6 +78,7 @@ final class AppSettings {
         avatarEmoji = ud.string(forKey: "avatar_emoji") ?? "👨🏻‍💼"
         avatarImageData = ud.data(forKey: "avatar_image_data")
         hasCompletedOnboarding = ud.object(forKey: "onboarding_completed") as? Bool ?? false
+        monthlyExpenseBudget = ud.object(forKey: "monthly_expense_budget") as? Double ?? 0
     }
 
     /// 月目标读取顺序（V3.8 P0-A2）：
