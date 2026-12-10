@@ -14,10 +14,12 @@ concurrency:
 
 jobs:
   hosted-verify:
-    name: Self-hosted build / test / unsigned IPA (xcode-27)
-    # 用户批准方案②：使用已在线的 xcode-27 自托管 Runner。
+    name: Hosted build / test / unsigned IPA (xcode-27)
+    # 2026-12-10 修正：仓库无任何 self-hosted Runner 注册（API 核查为空），
+    # [self-hosted, xcode-27] 的 job 永不接单（run 48355599016 排队约 22 小时后取消）。
+    # xcode-27 为 GitHub-hosted 标签，feature/v6 当日多轮验证已实证可用。
     # 不改项目配置、不改 PR 源码/原 workflow；仅通过独立 helper workflow 做验证。
-    runs-on: [self-hosted, xcode-27]
+    runs-on: xcode-27
     timeout-minutes: 300
     steps:
       - name: Checkout PR #8 exact SHA 43fb5af
