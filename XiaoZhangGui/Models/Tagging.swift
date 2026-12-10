@@ -11,6 +11,8 @@ enum Tagging {
     static func parse(_ raw: String) -> [String] {
         var seen = Set<String>()
         return raw
+            .replacingOccurrences(of: "，", with: ",")
+            .replacingOccurrences(of: "、", with: ",")
             .split(separator: ",")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty && seen.insert($0).inserted }
