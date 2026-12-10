@@ -9,6 +9,10 @@ import XCTest
 ///    待日历页全量换金时再统一；
 ///    已批规约变更（V5 Phase 3 第 3 批，2026-12-07）：金引用单源收编至 V5Tokens
 ///    （转发 V400Tokens 同值），本文件断言字面量随之重钉，金值与断言强度不变；
+///    已批规约变更（V6 Phase 2 第 1 批，2026-12-10）：金引用与操作色令牌源再
+///    收编至 V6Tokens（值定义层，与 V400Tokens 定案金逐值一致，由
+///    V6TokensContractTests / V6Phase2TokenMigrationTests 锁定），断言字面量
+///    随之重钉，金值与断言强度不变；
 /// 2. 旧蓝绿 accent 退场:ScheduleView 内不得再出现 V38ScheduleStyle.accent;
 /// 3. 业务链零改动:锚点布局/ghost 沉降/两段式勾选/标识符全部保持。
 final class V392ScheduleContractTests: XCTestCase {
@@ -29,12 +33,12 @@ final class V392ScheduleContractTests: XCTestCase {
 
     func testGoldLanguageApplied() throws {
         let schedule = try source("XiaoZhangGui/Features/Schedule/ScheduleView.swift")
-        XCTAssertTrue(schedule.contains("V5Tokens.goldToday"), "今日圆必须用 V4 定案金 #D4A017(深浅系统同色；经 V5Tokens 转发)")
-        XCTAssertTrue(schedule.contains("V5Tokens.goldInk"), "金底必须配深墨字 goldInk #1A1D21(白字对比不足)")
-        XCTAssertTrue(schedule.contains("V5Tokens.goldRing.opacity(0.14)"), "选中淡底为金")
-        XCTAssertTrue(schedule.contains("fill(V5Tokens.goldToday)"), "密度 chip 激活底为金")
+        XCTAssertTrue(schedule.contains("V6Tokens.goldToday"), "今日圆必须用 V4 定案金 #D4A017(深浅系统同色；经 V6Tokens 单源)")
+        XCTAssertTrue(schedule.contains("V6Tokens.goldInk"), "金底必须配深墨字 goldInk #1A1D21(白字对比不足)")
+        XCTAssertTrue(schedule.contains("V6Tokens.goldRing.opacity(0.14)"), "选中淡底为金")
+        XCTAssertTrue(schedule.contains("fill(V6Tokens.goldToday)"), "密度 chip 激活底为金")
         // 操作色:今天按钮 + 新增待办 = 金(至少两处 gold 前景)。
-        let foregroundGolds = schedule.components(separatedBy: ".foregroundStyle(V5Tokens.calendarActionInk)").count - 1
+        let foregroundGolds = schedule.components(separatedBy: ".foregroundStyle(V6Tokens.calendarActionInk)").count - 1
         XCTAssertGreaterThanOrEqual(foregroundGolds, 2, "「今天」与「+」操作色须为金")
     }
 
@@ -73,6 +77,6 @@ final class V392ScheduleContractTests: XCTestCase {
             schedule.contains("isToday ? Color.white"),
             "金底白字对比不足(P0-2 教训),今日数字必须深墨"
         )
-        XCTAssertTrue(schedule.contains("isToday ? V5Tokens.goldInk"))
+        XCTAssertTrue(schedule.contains("isToday ? V6Tokens.goldInk"))
     }
 }

@@ -5,6 +5,10 @@ import PhotosUI
 // MARK: - 待办：V3.8 重建（Editorial 平面列表 + 勾选状态回执）
 //
 // 视觉：平面列表 + 细分割线、Editorial 进度头（大数字/留白/低密度），与 R1 Home 同语言。
+// V6 Phase 2 第 1 批：本页（TodoView 本体 + 分段选择器 + 待办行）页面级视觉令牌
+// 收编至 V6Tokens（画布 v6Canvas / accent / ink 阶 / well / hairline / 间距），
+// 业务逻辑、勾选状态机、过滤/排序语义零改动；同文件 RecordEditorSheet 与共享
+// 组件（GroupSurface/SectionHeader 等）不在本批迁移面，优先级状态色保留 V371 语义色。
 // 勾选：两段式回执（规格 `Docs/V38-Page-Motion-Spec.md` §2，G5 铁律）——
 // 点按先进「保存中」态，Repository 回写成功后才渲染完成态；失败抖动 + 行内重试。
 // 过滤 / 优先级 / 排序 / 图片 / 提醒 / persistence 语义全部保持 V3.6 原样，只做 presentation 迁移。
@@ -53,7 +57,7 @@ struct TodoView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: V371.Space.section) {
+            VStack(alignment: .leading, spacing: V6Tokens.Space.sectionGap) {
                 // 切换控件始终可见；「备忘」展示独立 Memo 内容。
                 // 只隐藏进度区域，不隐藏 tab 导航。
                 tabPicker
@@ -61,9 +65,9 @@ struct TodoView: View {
                 content
                 V371ScrollEndMarker(identifier: V371AccessibilityID.scrollEndTodo)
             }
-            .padding(.horizontal, V371.Space.page)
+            .padding(.horizontal, V6Tokens.Space.pageList)
             .padding(.top, 8)
-            .padding(.bottom, V371.Space.section)
+            .padding(.bottom, V6Tokens.Space.sectionGap)
         }
         .scrollIndicators(.hidden)
         .onAppear {
@@ -76,7 +80,7 @@ struct TodoView: View {
             }
         }
         .accessibilityIdentifier(V371AccessibilityID.screenTodo)
-        .qaCanvas()
+        .v6Canvas()
         // V3.8.1 P0-2：共享浮动 Tab 栏底部避让（safeAreaInset，非内容内 Spacer）。
         .v32PageBottomInset()
         .navigationTitle("待办")
@@ -88,7 +92,7 @@ struct TodoView: View {
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(V371.Colors.blue)
+                        .foregroundStyle(V6Tokens.accent)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -158,20 +162,20 @@ struct TodoView: View {
         )
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                progressCell(value: progress.pendingToday, label: "今日待办", tint: V371.Colors.textPrimary)
-                progressCell(value: progress.completed, label: "已完成", tint: V5Tokens.accent)
+                progressCell(value: progress.pendingToday, label: "今日待办", tint: V6Tokens.ink)
+                progressCell(value: progress.completed, label: "已完成", tint: V6Tokens.accent)
                 progressCell(
                     value: progress.overdue,
                     label: "逾期",
-                    tint: progress.overdue > 0 ? V371.Colors.red : V371.Colors.textTertiary
+                    tint: progress.overdue > 0 ? V371.Colors.red : V6Tokens.tertiaryInk
                 )
             }
             // 整体完成进度（已完成 / 全部待办），细条呈现，不抢视觉。
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(V371.Colors.divider.opacity(0.6))
+                    Capsule().fill(V6Tokens.hairline.opacity(0.6))
                     Capsule()
-                        .fill(V5Tokens.brandGreen)
+                        .fill(V6Tokens.brandGreen)
                         .frame(width: max(0, geo.size.width * progress.fraction))
                 }
             }
@@ -192,7 +196,7 @@ struct TodoView: View {
                 .contentTransition(.numericText())
             Text(label)
                 .font(V38TodoStyle.statLabel)
-                .foregroundStyle(V371.Colors.textTertiary)
+                .foregroundStyle(V6Tokens.tertiaryInk)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 2)
@@ -349,10 +353,10 @@ struct TodoSegmentedPicker: View {
                     Text(tabs[index])
                         .font(V371.Typography.rowSubtitle)
                         .fontWeight(.semibold)
-                        .foregroundStyle(index == selectionIndex ? V371.Colors.textPrimary : V371.Colors.textTertiary)
+                        .foregroundStyle(index == selectionIndex ? V6Tokens.ink : V6Tokens.tertiaryInk)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(
-                            Capsule().fill(index == selectionIndex ? V5Tokens.accent.opacity(0.15) : Color.clear)
+                            Capsule().fill(index == selectionIndex ? V6Tokens.accent.opacity(0.15) : Color.clear)
                         )
                 }
                 .buttonStyle(.plain)
@@ -361,7 +365,7 @@ struct TodoSegmentedPicker: View {
             }
         }
         .padding(4)
-        .background(Capsule().fill(V371.Colors.groupSecondary))
+        .background(Capsule().fill(V6Tokens.well))
     }
 }
 
@@ -410,8 +414,8 @@ private struct TodoListRow: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(DisplayText.visible(todo.title, fallback: "待办事项"))
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(showsChecked ? V371.Colors.textTertiary : V371.Colors.textPrimary)
-                            .strikethrough(showsChecked, color: V371.Colors.textTertiary)
+                            .foregroundStyle(showsChecked ? V6Tokens.tertiaryInk : V6Tokens.ink)
+                            .strikethrough(showsChecked, color: V6Tokens.tertiaryInk)
                             .lineLimit(2)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         ViewThatFits(in: .horizontal) {
@@ -425,7 +429,7 @@ private struct TodoListRow: View {
                                 }
                                 if !subtitle.isEmpty {
                                     Text(subtitle)
-                                        .foregroundStyle(V371.Colors.textTertiary)
+                                        .foregroundStyle(V6Tokens.tertiaryInk)
                                         .lineLimit(2)
                                 }
                             }
@@ -463,10 +467,10 @@ private struct TodoListRow: View {
             Spacer()
             Button("重试", action: onRetry)
                 .fontWeight(.bold)
-                .foregroundStyle(V5Tokens.accent)
+                .foregroundStyle(V6Tokens.accent)
                 .accessibilityIdentifier(V38TodoAccessibilityID.inlineRetry)
             Button("放弃", action: onDismissFailure)
-                .foregroundStyle(V371.Colors.textTertiary)
+                .foregroundStyle(V6Tokens.tertiaryInk)
                 .accessibilityIdentifier(V38TodoAccessibilityID.inlineDismiss)
         }
         .font(.footnote)
@@ -545,7 +549,7 @@ private struct TodoListRow: View {
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(V371.Colors.textTertiary)
+                .foregroundStyle(V6Tokens.tertiaryInk)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -564,14 +568,14 @@ private struct TodoListRow: View {
             Label(todo.priorityLevel.label, systemImage: rowIcon)
                 .foregroundStyle(rowColor)
             Text("·")
-                .foregroundStyle(V371.Colors.textTertiary)
+                .foregroundStyle(V6Tokens.tertiaryInk)
             Text(timeText)
                 .foregroundStyle(timeColor)
             if !subtitle.isEmpty {
                 Text("·")
-                    .foregroundStyle(V371.Colors.textTertiary)
+                    .foregroundStyle(V6Tokens.tertiaryInk)
                 Text(subtitle)
-                    .foregroundStyle(V371.Colors.textTertiary)
+                    .foregroundStyle(V6Tokens.tertiaryInk)
                     .lineLimit(1)
             }
         }

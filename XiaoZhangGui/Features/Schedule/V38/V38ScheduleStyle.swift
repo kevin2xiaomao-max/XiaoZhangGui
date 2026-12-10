@@ -9,9 +9,11 @@ import SwiftUI
 enum V38ScheduleStyle {
     /// 经营绿（与 Home 同一 Accent；V5 Phase 3 第 3 批合一后经
     /// `V38HomeStyle.businessGreen` 转发品牌绿单源 `V5Tokens.accent`）。
+    /// V6 Phase 2 第 1 批：令牌源收编至 `V6Tokens.accent`（逐值一致），
+    /// 转发链缩短一层，值不变。
     /// 注意：本属性在 ScheduleView 内已被 V392 契约明令禁用（金语言辖区），
     /// 保留定义仅为兼容既有引用面，页面不得新增消费。
-    static var accent: Color { V38HomeStyle.businessGreen }
+    static var accent: Color { V6Tokens.accent }
 
     /// 日期格统一行高（月/周密度共用；锚点不变量的几何基础）。
     static let cellHeight: CGFloat = 48

@@ -19,6 +19,13 @@ import SwiftUI
 // - 密度 chips 激活 = 金底深墨字;「今天」按钮/「+」新增 = 金色操作色
 // - 事项状态点/完成绿等状态色语义不变(绿=收入/完成,蓝=待办,橙=临期)
 // - 红线:不动 V38ScheduleLayout 锚点/ghost 沉降/两段式勾选持久化。
+//
+// V6 Phase 2 第 1 批(仅视觉层):本页页面级视觉令牌收编至 V6Tokens——
+// 画布 v6Canvas、金语言(goldToday/goldRing/goldInk)与操作色 calendarActionInk
+// 改自 V6Tokens(与原 V5Tokens 转发逐值一致)、ink 阶文本、well 层级面、
+// Radius.chip、Space(pageList/sectionGap/panelGap)。状态点语义色(绿=收入/
+// 蓝=待办/橙=临期)与共享组件(GroupSurface/SectionHeader/TimedRow/WorkRow/
+// V371Divider)不在本批迁移面;锚点布局/ghost 沉降/勾选状态机零改动。
 
 struct ScheduleView: View {
     @Query private var todos: [Todo]
@@ -115,7 +122,7 @@ struct ScheduleView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: V371.Space.section) {
+            VStack(alignment: .leading, spacing: V6Tokens.Space.sectionGap) {
                 masthead
                 timelineSection
                 allDaySection
@@ -123,14 +130,14 @@ struct ScheduleView: View {
                 summarySection
                 V371ScrollEndMarker(identifier: V371AccessibilityID.scrollEndCalendar)
             }
-            .padding(.horizontal, V371.Space.page)
+            .padding(.horizontal, V6Tokens.Space.pageList)
             .padding(.top, 8)
-            .padding(.bottom, V371.Space.section)
+            .padding(.bottom, V6Tokens.Space.sectionGap)
             .animation(reduceMotion ? nil : V5Motion.fade, value: selectedDate)
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenCalendar)
-        .qaCanvas()
+        .v6Canvas()
         // V3.8.1 P0-2：共享浮动 Tab 栏底部避让（safeAreaInset，非内容内 Spacer）。
         .v32PageBottomInset()
         .alert("操作失败", isPresented: Binding(get: { stateActionError != nil }, set: { if !$0 { stateActionError = nil } })) {
@@ -154,7 +161,7 @@ struct ScheduleView: View {
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(V5Tokens.calendarActionInk)
+                        .foregroundStyle(V6Tokens.calendarActionInk)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -196,10 +203,10 @@ struct ScheduleView: View {
                     // 中英混排），Georgia 无中文字形会造成混排不一致，
                     // 由衬线轨迁系统数字轨；字号仍由 @ScaledMetric 驱动（F1 修复本质不变）。
                     .font(.system(size: mastheadDateSize, weight: .bold).monospacedDigit())
-                    .foregroundStyle(V371.Colors.textPrimary)
+                    .foregroundStyle(V6Tokens.ink)
                 Text(scheduleWeekdayText(selectedDate))
                     .font(.subheadline)
-                    .foregroundStyle(V371.Colors.textTertiary)
+                    .foregroundStyle(V6Tokens.tertiaryInk)
             }
             Spacer(minLength: 8)
             Button("今天") {
@@ -207,7 +214,7 @@ struct ScheduleView: View {
                 selectedDate = Date()
             }
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(V5Tokens.calendarActionInk)
+            .foregroundStyle(V6Tokens.calendarActionInk)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
@@ -279,7 +286,7 @@ struct ScheduleView: View {
                 if !day.allDay.isEmpty {
                     Text(allDayCount(day))
                         .font(V371.Typography.rowSubtitle)
-                        .foregroundStyle(V371.Colors.textTertiary)
+                        .foregroundStyle(V6Tokens.tertiaryInk)
                 }
             }
 
@@ -393,7 +400,7 @@ struct ScheduleView: View {
             ) {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(V371.Colors.textTertiary)
+                    .foregroundStyle(V6Tokens.tertiaryInk)
                     .rotationEffect(.degrees(isExpanded ? 90 : 0))
                     .frame(width: 44, height: 44)
                     .accessibilityHidden(true)
@@ -404,12 +411,12 @@ struct ScheduleView: View {
                     if !item.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Text(DisplayText.visible(item.note, fallback: "退货备注"))
                             .font(V371.Typography.rowSubtitle)
-                            .foregroundStyle(V371.Colors.textSecondary)
+                            .foregroundStyle(V6Tokens.secondaryInk)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(12)
                             .background(
-                                RoundedRectangle(cornerRadius: V371.Radius.control, style: .continuous)
-                                    .fill(V371.Colors.groupSecondary)
+                                RoundedRectangle(cornerRadius: V6Tokens.Radius.chip, style: .continuous)
+                                    .fill(V6Tokens.well)
                             )
                     }
                     if let data = item.imageData, let image = UIImage(data: data) {
@@ -419,10 +426,10 @@ struct ScheduleView: View {
                             .frame(maxWidth: .infinity)
                             .frame(height: 140)
                             .clipped()
-                            .clipShape(RoundedRectangle(cornerRadius: V371.Radius.control, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: V6Tokens.Radius.chip, style: .continuous))
                     }
                 }
-                .padding(.horizontal, V371.Space.rowPadding)
+                .padding(.horizontal, V6Tokens.Space.panelGap)
                 .padding(.bottom, 12)
             }
         }
@@ -530,7 +537,7 @@ struct ScheduleView: View {
                 densityChip(.week, title: "周", label: "周视图")
             }
             .padding(3)
-            .background(Capsule(style: .continuous).fill(V371.Colors.groupSecondary))
+            .background(Capsule(style: .continuous).fill(V6Tokens.well))
         }
     }
 
@@ -545,13 +552,13 @@ struct ScheduleView: View {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 // 金底配深墨字(P0-2 口径),不用白字:浅色档金偏浅,白字对比不足。
-                .foregroundStyle(isActive ? V5Tokens.goldInk : V371.Colors.textSecondary)
+                .foregroundStyle(isActive ? V6Tokens.goldInk : V6Tokens.secondaryInk)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 36)
                 .background {
                     if isActive {
-                        Capsule(style: .continuous).fill(V5Tokens.goldToday)
-                            .overlay(Capsule().strokeBorder(V5Tokens.goldRing, lineWidth: 1))
+                        Capsule(style: .continuous).fill(V6Tokens.goldToday)
+                            .overlay(Capsule().strokeBorder(V6Tokens.goldRing, lineWidth: 1))
                     }
                 }
                 .contentShape(Capsule(style: .continuous))
@@ -572,7 +579,7 @@ struct ScheduleView: View {
             // 周密度下标题跟随选中日期所在月；月密度下为网格月份。
             Text(density == .week ? selectedDate : currentMonth, format: .dateTime.year().month(.wide).locale(Locale(identifier: "zh_CN")))
                 .font(V371.Typography.sectionTitle)
-                .foregroundStyle(V371.Colors.textPrimary)
+                .foregroundStyle(V6Tokens.ink)
             Spacer()
             monthButton("chevron.right", label: density == .week ? "下一周" : "下个月") {
                 navigatePeriod(by: 1)
@@ -600,9 +607,9 @@ struct ScheduleView: View {
         } label: {
             Image(systemName: icon)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(V371.Colors.textSecondary)
+                .foregroundStyle(V6Tokens.secondaryInk)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(V371.Colors.groupSecondary))
+                .background(Circle().fill(V6Tokens.well))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -613,7 +620,7 @@ struct ScheduleView: View {
             ForEach(["日", "一", "二", "三", "四", "五", "六"], id: \.self) { day in
                 Text(day)
                     .font(V371.Typography.rowSubtitle)
-                    .foregroundStyle(V371.Colors.textTertiary)
+                    .foregroundStyle(V6Tokens.tertiaryInk)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
             }
@@ -686,7 +693,7 @@ struct ScheduleView: View {
             } else {
                 Image(systemName: "circle")
                     .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(V371.Colors.textTertiary)
+                    .foregroundStyle(V6Tokens.tertiaryInk)
             }
             if case .failed = togglePhase {
                 Circle()
@@ -716,36 +723,36 @@ struct ScheduleView: View {
                 if isToday {
                     // V4.0:今日 = 定案金圆 #D4A017 + 深墨数字——深浅系统同色。
                     // 浅底金圆必须带 1pt 金环（01 §9），未选中时补 1pt 金环；选中时用 1.5pt 深墨环。
-                    Circle().fill(V5Tokens.goldToday)
+                    Circle().fill(V6Tokens.goldToday)
                         .frame(width: 40, height: 40)
                 } else if isSelected {
-                    Circle().fill(V5Tokens.goldRing.opacity(0.14))
+                    Circle().fill(V6Tokens.goldRing.opacity(0.14))
                         .frame(width: 40, height: 40)
                 }
                 if isToday && !isSelected {
                     // 浅底金圆 1pt 金环（01 §9）。
                     Circle()
-                        .strokeBorder(V5Tokens.goldRing, lineWidth: 1)
+                        .strokeBorder(V6Tokens.goldRing, lineWidth: 1)
                         .frame(width: 40, height: 40)
                 }
                 if isSelected {
                     // 选中环:全网格唯一实例,切换选中日期时滑到新格,格子 frame 不变。
                     // 金环;今日选中时用深墨环(金底上可见)。
                     Circle()
-                        .strokeBorder(isToday ? V5Tokens.goldInk : V5Tokens.goldRing, lineWidth: 1.5)
+                        .strokeBorder(isToday ? V6Tokens.goldInk : V6Tokens.goldRing, lineWidth: 1.5)
                         .frame(width: 40, height: 40)
                         .matchedGeometryEffect(id: "v38.schedule.selectionRing", in: selectionAnchor)
                 }
                 VStack(spacing: 2) {
                     Text("\(monthCalendar.component(.day, from: date))")
                         .font(isSelected || isToday ? V38ScheduleStyle.dayNumberFontEmphasized : V38ScheduleStyle.dayNumberFont)
-                        .foregroundStyle(isToday ? V5Tokens.goldInk : (isSelected ? V371.Colors.textPrimary : V371.Colors.textSecondary))
+                        .foregroundStyle(isToday ? V6Tokens.goldInk : (isSelected ? V6Tokens.ink : V6Tokens.secondaryInk))
                     HStack(spacing: 2) {
                         if flags.hasRevenue { ScheduleEventDot(color: V371.Colors.green) }
                         if flags.hasTodo { ScheduleEventDot(color: V371.Colors.blue) }
                         if flags.hasExpiry { ScheduleEventDot(color: V371.Colors.orange) }
                         if flags.hasCustomer { ScheduleEventDot(color: V371.Colors.gray) }
-                        if flags.hasMemo { ScheduleEventDot(color: V371.Colors.textTertiary) }
+                        if flags.hasMemo { ScheduleEventDot(color: V6Tokens.tertiaryInk) }
                     }
                     .frame(height: 4)
                 }
@@ -804,20 +811,20 @@ struct ScheduleView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(date, format: .dateTime.day().weekday(.wide).locale(Locale(identifier: "zh_CN")))
                                 .font(V371.Typography.rowTitle)
-                                .foregroundStyle(V371.Colors.textPrimary)
+                                .foregroundStyle(V6Tokens.ink)
                             Text(flags.accessibilitySummary)
                                 .font(V371.Typography.rowSubtitle)
-                                .foregroundStyle(V371.Colors.textSecondary)
+                                .foregroundStyle(V6Tokens.secondaryInk)
                                 .multilineTextAlignment(.leading)
                         }
                         Spacer(minLength: 8)
                         if date.isSameDay(as: selectedDate) {
                             Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(V5Tokens.calendarActionInk)
+                                .foregroundStyle(V6Tokens.calendarActionInk)
                                 .accessibilityHidden(true)
                         }
                     }
-                    .padding(.horizontal, V371.Space.rowPadding)
+                    .padding(.horizontal, V6Tokens.Space.panelGap)
                     .padding(.vertical, 12)
                     .frame(minHeight: 60)
                     .contentShape(Rectangle())
@@ -871,15 +878,15 @@ struct ScheduleView: View {
                 // P1-3：nil / 00:00 → 全天，不出现 00:00
                 "\(DayTimeLabel.label(todo.dueDate, unscheduledText: "全天")) \(todo.title)"
             }.joined(separator: " · ")
-            items.append(ScheduleDetailItem(dotColor: V371.Colors.blue, label: "待办事项", sublabel: summary, rightText: "", rightColor: V371.Colors.textPrimary))
+            items.append(ScheduleDetailItem(dotColor: V371.Colors.blue, label: "待办事项", sublabel: summary, rightText: "", rightColor: V6Tokens.ink))
         }
         if !dayData.memos.isEmpty {
             let summary = dayData.memos.prefix(2).map(\.title).joined(separator: " · ")
-            items.append(ScheduleDetailItem(dotColor: V371.Colors.textTertiary, label: "记录", sublabel: summary, rightText: "", rightColor: V371.Colors.textPrimary))
+            items.append(ScheduleDetailItem(dotColor: V6Tokens.tertiaryInk, label: "记录", sublabel: summary, rightText: "", rightColor: V6Tokens.ink))
         }
         if !dayData.expiry.isEmpty {
             let summary = dayData.expiry.prefix(2).map { "\($0.name) ×\($0.quantity)" }.joined(separator: " · ")
-            items.append(ScheduleDetailItem(dotColor: V371.Colors.orange, label: "临期提醒", sublabel: summary, rightText: "", rightColor: V371.Colors.textPrimary))
+            items.append(ScheduleDetailItem(dotColor: V371.Colors.orange, label: "临期提醒", sublabel: summary, rightText: "", rightColor: V6Tokens.ink))
         }
         if !dayData.customers.isEmpty {
             let summary = dayData.customers.prefix(2).map { request in
@@ -889,7 +896,7 @@ struct ScheduleView: View {
                 let address = DisplayText.visible(request.roomOrAddress, fallback: DisplayText.visible(info.legacyCustomer ?? "", fallback: "客户配送"))
                 return "\(time) \(address)"
             }.joined(separator: " · ")
-            items.append(ScheduleDetailItem(dotColor: V371.Colors.gray, label: "客户需求", sublabel: summary, rightText: "", rightColor: V371.Colors.textPrimary))
+            items.append(ScheduleDetailItem(dotColor: V371.Colors.gray, label: "客户需求", sublabel: summary, rightText: "", rightColor: V6Tokens.ink))
         }
         return items
     }
@@ -898,20 +905,20 @@ struct ScheduleView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("\(calendar.component(.month, from: selectedDate))月\(calendar.component(.day, from: selectedDate))日 · \(scheduleWeekdayText(selectedDate))")
                 .font(V371.Typography.rowTitle)
-                .foregroundStyle(V371.Colors.textPrimary)
-                .padding(.horizontal, V371.Space.rowPadding)
+                .foregroundStyle(V6Tokens.ink)
+                .padding(.horizontal, V6Tokens.Space.panelGap)
                 .padding(.vertical, 12)
 
             if detailItems.isEmpty {
                 Text("当天暂无经营记录")
                     .font(V371.Typography.rowSubtitle)
-                    .foregroundStyle(V371.Colors.textTertiary)
+                    .foregroundStyle(V6Tokens.tertiaryInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, V371.Space.rowPadding)
+                    .padding(.horizontal, V6Tokens.Space.panelGap)
                     .padding(.bottom, 14)
             } else {
                 ForEach(Array(detailItems.enumerated()), id: \.offset) { index, item in
-                    if index > 0 { V371Divider(leading: V371.Space.rowPadding) }
+                    if index > 0 { V371Divider(leading: V6Tokens.Space.panelGap) }
                     HStack(spacing: 10) {
                         Circle()
                             .fill(item.dotColor)
@@ -920,10 +927,10 @@ struct ScheduleView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.label)
                                 .font(V371.Typography.rowTitle)
-                                .foregroundStyle(V371.Colors.textPrimary)
+                                .foregroundStyle(V6Tokens.ink)
                             Text(item.sublabel)
                                 .font(V371.Typography.rowSubtitle)
-                                .foregroundStyle(V371.Colors.textTertiary)
+                                .foregroundStyle(V6Tokens.tertiaryInk)
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 8)
@@ -933,7 +940,7 @@ struct ScheduleView: View {
                                 .foregroundStyle(item.rightColor)
                         }
                     }
-                    .padding(.horizontal, V371.Space.rowPadding)
+                    .padding(.horizontal, V6Tokens.Space.panelGap)
                     .padding(.vertical, 12)
                     .frame(minHeight: 44)
                 }
@@ -968,10 +975,10 @@ struct ScheduleView: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text("¥" + Fmt.groupedAmount(summaryData.net))
                             .font(V371.Typography.rowTitle)
-                            .foregroundStyle(V371.Colors.textPrimary)
+                            .foregroundStyle(V6Tokens.ink)
                         Text("净额")
                             .font(V371.Typography.rowSubtitle)
-                            .foregroundStyle(V371.Colors.textTertiary)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
                     }
                 }
             }

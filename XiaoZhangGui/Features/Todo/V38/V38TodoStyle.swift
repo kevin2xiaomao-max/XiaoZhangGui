@@ -11,14 +11,18 @@ enum V38TodoStyle {
     /// Quiet Atlas：待办强调统一为唯一品牌绿（进度 / 筛选 / 完成标记同一来源）。
     /// V5 Phase 3 第 3 批：单源收编为 `V5Tokens.accent`（转发 Quiet Atlas accent，
     /// 值不变）；名称保留 businessGreen 以兼容既有调用点，勿按名误读。
-    static var businessGreen: Color { V5Tokens.accent }
+    /// V6 Phase 2 第 1 批：令牌源再收编至 `V6Tokens.accent`（与品牌绿定案逐值
+    /// 一致，Light #146B52 / Dark #2FBF71），值不变。
+    static var businessGreen: Color { V6Tokens.accent }
     /// Hero 深墨绿（与 Home 同一来源，Todo 仅用于进度强调，不铺满屏）。
     static var heroBackground: Color { V38HomeStyle.heroBackground }
 
-    /// Quiet Atlas：分节标题改用 QA 字阶（17 semibold，Editorial 分节；经 V5Tokens 转发同值）。
-    static let sectionTitle: Font = V5Tokens.sectionHead
-    /// 进度大数字：Native 中等字重等宽（代衬线粗体；经 V5Tokens 转发同值）。
-    static let statNumber: Font = V5Tokens.figure(size: 32).monospacedDigit()
+    /// Quiet Atlas：分节标题改用 QA 字阶（17 semibold，Editorial 分节）。
+    /// V6 Phase 2 第 1 批：令牌源收编至 `V6Tokens.sectionHead`（逐值平移同值）。
+    static let sectionTitle: Font = V6Tokens.sectionHead
+    /// 进度大数字：Native 中等字重等宽（代衬线粗体）。
+    /// V6 Phase 2 第 1 批：令牌源收编至 `V6Tokens.figure`（逐值平移同值）。
+    static let statNumber: Font = V6Tokens.figure(size: 32).monospacedDigit()
     /// 进度标签。
     static let statLabel: Font = .footnote
 

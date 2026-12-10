@@ -22,6 +22,24 @@ extension View {
             .ignoresSafeArea()
         }
     }
+
+    /// V6 画布（V6 Phase 2 起逐页迁移）：与 qaCanvas 同构（canvas 满铺 +
+    /// 顶部 330pt 雾气渐隐），令牌源换为 V6Tokens（Light 暖白 / Dark 深黑，
+    /// 雾气走深墨绿阶）。未迁移页面继续用 qaCanvas，不受影响。
+    func v6Canvas() -> some View {
+        background {
+            ZStack(alignment: .top) {
+                V6Tokens.canvas
+                LinearGradient(
+                    colors: [V6Tokens.mist.opacity(0.9), V6Tokens.mist.opacity(0)],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: 330)
+                .frame(maxHeight: .infinity, alignment: .top)
+            }
+            .ignoresSafeArea()
+        }
+    }
 }
 
 // MARK: - 玻璃面板（Native §4 Glass Panel）

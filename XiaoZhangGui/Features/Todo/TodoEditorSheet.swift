@@ -78,7 +78,9 @@ struct TodoEditorSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(V371.Colors.canvas)
+            // V6 Phase 2 第 1 批：编辑 Sheet 画布令牌收编至 V6Tokens.canvas
+            // （暖白 / 深黑）；表单 tint 仍走系统语义蓝，不在本批迁移面。
+            .background(V6Tokens.canvas)
             .tint(V371.Colors.blue)
             .navigationTitle(todo == nil ? "新增待办" : "编辑待办")
             .navigationBarTitleDisplayMode(.inline)
