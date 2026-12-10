@@ -691,7 +691,7 @@ private struct RecordEditorSheet: View {
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
-        .qaCanvas()
+        .v6Canvas()
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .onChange(of: selectedItem) { _, item in

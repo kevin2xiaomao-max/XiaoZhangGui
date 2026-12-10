@@ -33,7 +33,7 @@ struct AppearanceSettingsView: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .v371Canvas()
+        .v6Canvas()
     }
 
     private var displayMode: some View {

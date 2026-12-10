@@ -104,7 +104,7 @@ struct CustomerView: View {
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenCustomer)
-        .qaCanvas()
+        .v6Canvas()
         .navigationTitle("客户配送")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

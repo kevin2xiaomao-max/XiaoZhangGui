@@ -111,7 +111,7 @@ struct QuickRecordSheet: View {
         .presentationDragIndicator(.visible)
         // V5 Phase 3 第 6 批：Sheet 画布收敛 QA 中性（用户画布裁决，
         // 与第 2 批晨报 Sheet、第 4 批月报 Sheet、第 5 批编辑 Sheet 同类变更）。
-        .qaCanvas()
+        .v6Canvas()
         // Permission sheets can terminate/relaunch the AUT while XCUITest is
         // establishing its automation session. UI tests exercise this sheet's
         // navigation contract, so keep voice capture opt-in in that mode.

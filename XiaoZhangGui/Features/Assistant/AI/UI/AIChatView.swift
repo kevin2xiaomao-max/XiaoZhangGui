@@ -79,7 +79,7 @@ struct AIChatView: View {
                     .onAppear { scrollToBottom(proxy) }
                 }
             }
-            .qaCanvas()
+            .v6Canvas()
             .safeAreaInset(edge: .bottom) {
                 ChatInputBar(
                     text: $model.input,

@@ -78,7 +78,7 @@ struct SaobeiImportSheet: View {
             .scrollIndicators(.hidden)
             // V5 Phase 3 第 6 批：Sheet 画布收敛 QA 中性（用户画布裁决，
             // 与第 2/4/5 批各 Sheet 同类变更）。
-            .qaCanvas()
+            .v6Canvas()
             .navigationTitle("扫呗导入")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

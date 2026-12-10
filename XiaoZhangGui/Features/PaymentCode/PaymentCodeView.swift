@@ -66,7 +66,7 @@ struct PaymentCodeView: View {
         //（AIChatView 曾有同类问题，诊断 37783082341 证实）。
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(V371AccessibilityID.screenPaymentCodes)
-        .v371Canvas()
+        .v6Canvas()
         .navigationTitle("收款码")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -85,7 +85,7 @@ struct ProfileView: View {
         .accessibilityIdentifier(V371AccessibilityID.screenProfile)
         // 容器 identifier 可能向下覆盖：保留子元素独立标识
         .accessibilityElement(children: .contain)
-        .v371Canvas()
+        .v6Canvas()
         .navigationTitle("我的")
         .navigationBarTitleDisplayMode(.inline)
         .overlay(alignment: .bottom) {
@@ -676,7 +676,7 @@ private struct ReminderSettingsSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .v371Canvas()
+        .v6Canvas()
     }
 }
 
@@ -730,7 +730,7 @@ private struct ThemeChoiceSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .v371Canvas()
+        .v6Canvas()
     }
 }
 
@@ -801,7 +801,7 @@ private struct AccentThemeSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .v371Canvas()
+        .v6Canvas()
     }
 }
 
@@ -877,7 +877,7 @@ private struct BackgroundThemeSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .v371Canvas()
+        .v6Canvas()
     }
 }
 
@@ -943,7 +943,7 @@ private struct WallpaperSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .v371Canvas()
+        .v6Canvas()
         .onChange(of: selectedItem) { _, item in
             handlePhotosItem(item)
         }
@@ -1304,7 +1304,7 @@ private struct AboutSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .v371Canvas()
+        .v6Canvas()
         .sheet(isPresented: $notesPresented) {
             ReleaseNotesSheet()
         }
@@ -1383,7 +1383,7 @@ private struct ReleaseNotesSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .v371Canvas()
+        .v6Canvas()
     }
 }
 
@@ -1420,6 +1420,6 @@ private struct InfoSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .v371Canvas()
+        .v6Canvas()
     }
 }

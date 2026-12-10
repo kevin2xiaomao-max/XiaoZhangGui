@@ -58,7 +58,7 @@ struct VoiceView: View {
                 listeningSection(vm)
             }
         }
-        .v371Canvas()
+        .v6Canvas()
     }
 
     // MARK: - Clear header

@@ -36,7 +36,7 @@ struct AIProviderSettingsSheet: View {
                 .padding(.horizontal, V371.Space.page)
                 .padding(.vertical, 12)
             }
-            .v371Canvas()
+            .v6Canvas()
             .navigationTitle("小掌柜 AI 设置")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
