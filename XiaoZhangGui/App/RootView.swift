@@ -99,6 +99,11 @@ struct RootView: View {
             }
         }
         .onAppear {
+            // UI 测试专用复位（DEBUG 门，Release 恒 false，见
+            // LaunchExperienceOptions）：先清完成标记再做展示决策。
+            if LaunchExperienceOptions.shouldResetOnboardingForUITest {
+                settings.hasCompletedOnboarding = false
+            }
             if LaunchExperienceGate.shouldPresentOnLaunch(
                 hasCompletedOnboarding: settings.hasCompletedOnboarding,
                 isUITestMode: UITestMode.isEnabled,

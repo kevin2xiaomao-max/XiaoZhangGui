@@ -32,14 +32,19 @@ final class V6LaunchExperienceUITests: XCTestCase {
 
     /// 首启展示品牌页 → 点「跳过」回到首页 → 重启（仍带强制参数）
     /// 不再展示：完成标记已持久化且优先于强制参数。
+    /// 带 `--v6-onboarding-reset` 使本条用例自带全新状态（完成标记
+    /// 跨测试方法持久，不依赖执行顺序）；重启段不复位，验的正是持久化。
     func testFirstLaunchSkipThenNotShownAgain() {
-        launch(extraArgs: ["--v6-onboarding"])
+        launch(extraArgs: ["--v6-onboarding", "--v6-onboarding-reset"])
         XCTAssertTrue(element("v6.launch.brand").waitForExistence(timeout: 30), "首启品牌页未出现")
         XCTAssertTrue(element("v6.launch.skip").exists, "跳过按钮缺失")
         element("v6.launch.skip").tap()
         XCTAssertTrue(element("screen.home").waitForExistence(timeout: 30), "跳过后未回到首页")
 
         app.terminate()
+        // 重启段必须摘掉 reset 参数：否则复位会清掉刚落的完成标记，
+        // 验不到持久化（强制参数仍保留，验「完成优先于强制」）。
+        app.launchArguments = app.launchArguments.filter { $0 != "--v6-onboarding-reset" }
         app.launch()
         XCTAssertTrue(element("screen.home").waitForExistence(timeout: 30), "重启后未直达首页")
         XCTAssertFalse(element("v6.launch.skip").exists, "已完成首启介绍，重启后仍展示")
@@ -47,8 +52,10 @@ final class V6LaunchExperienceUITests: XCTestCase {
     }
 
     /// 逐页走完四项能力介绍 → 最后一页「开始使用」回到首页。
+    /// 同样带 reset 参数自带全新状态（否则先行用例落下的完成标记
+    /// 会让本条的品牌页不再出现——run 48471308688 实证）。
     func testWalkThroughAllPagesAndStart() {
-        launch(extraArgs: ["--v6-onboarding"])
+        launch(extraArgs: ["--v6-onboarding", "--v6-onboarding-reset"])
         XCTAssertTrue(element("v6.launch.brand").waitForExistence(timeout: 30), "首启品牌页未出现")
         for pageID in ["v6.launch.page.todo", "v6.launch.page.calendar",
                        "v6.launch.page.business", "v6.launch.page.ai"] {

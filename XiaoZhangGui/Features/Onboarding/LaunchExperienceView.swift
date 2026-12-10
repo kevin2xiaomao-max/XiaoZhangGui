@@ -54,6 +54,23 @@ enum LaunchExperienceOptions {
         return false
         #endif
     }
+
+    /// DEBUG + UI 测试模式专用：`--v6-onboarding-reset` 在本次启动时先
+    /// 清除首启完成标记。完成标记存于 UserDefaults、跨 UI 测试方法
+    /// 持久（同一次 CI 运行内 App 不重装），单靠 `--v6-onboarding`
+    /// 无法让每条首启类用例都拿到全新状态（CI run 48471308688 实证：
+    /// 先行用例落标记后，走完型用例的品牌页不再出现）。带此参数的
+    /// 用例自带复位、不依赖执行顺序。Release 恒 false，生产语义不变
+    /// （完成标记在生产中永不被此路径清除）。
+    static var shouldResetOnboardingForUITest: Bool {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        guard args.contains("--ui-testing") || args.contains("ui-testing") else { return false }
+        return args.contains("--v6-onboarding-reset") || args.contains("v6-onboarding-reset")
+        #else
+        return false
+        #endif
+    }
 }
 
 /// 品牌启动体验：品牌页（Logo 动画 + 品牌名 + 标语）+ 四项能力介绍页
