@@ -18,6 +18,9 @@ struct RootView: View {
     /// V3.9.1 P1-4:首页 chips 与待办页共享的筛选导航状态。
     @State private var todoNavigation = TodoNavigationState()
     @State private var showAIVoice = false
+    /// V6 Phase 1 批 2：品牌启动体验（首启介绍）的呈现状态。
+    @State private var showLaunchExperience = false
+    @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var modelContext
     @Environment(ThemeStore.self) private var themeStore
     private let canInitializeSpeechRecognizer = SpeechService.canInitializeRecognizer
@@ -84,6 +87,25 @@ struct RootView: View {
             .toolbar(.hidden, for: .tabBar)
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
+        }
+        // V6 Phase 1 批 2：品牌启动体验。仅首启未完成时经 onAppear
+        // （首帧渲染后）置位呈现，不进冷启动同步路径；走完或跳过即落
+        // 完成标记（AppSettings.onboarding_completed），此后不再自动展示。
+        // 展示决策走 LaunchExperienceGate 纯函数（UI 测试模式默认抑制）。
+        .fullScreenCover(isPresented: $showLaunchExperience) {
+            LaunchExperienceView {
+                settings.hasCompletedOnboarding = true
+                showLaunchExperience = false
+            }
+        }
+        .onAppear {
+            if LaunchExperienceGate.shouldPresentOnLaunch(
+                hasCompletedOnboarding: settings.hasCompletedOnboarding,
+                isUITestMode: UITestMode.isEnabled,
+                forceShowForUITest: LaunchExperienceOptions.forceShowForUITest
+            ) {
+                showLaunchExperience = true
+            }
         }
     }
 

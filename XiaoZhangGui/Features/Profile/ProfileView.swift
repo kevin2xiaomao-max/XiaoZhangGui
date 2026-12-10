@@ -41,6 +41,8 @@ struct ProfileView: View {
     @State private var showPaymentCodes = false
     @State private var reminderDialog = false
     @State private var aboutDialog = false
+    /// V6 Phase 1 批 2：品牌启动体验在设置内重看（不改首启完成标记）。
+    @State private var showIntroReplay = false
     @State private var privacyDialog = false
     @State private var clearDialog = false
     @State private var showImporter = false
@@ -110,6 +112,11 @@ struct ProfileView: View {
         }
         .navigationDestination(isPresented: $showPaymentCodes) { PaymentCodeView() }
         .sheet(isPresented: $reminderDialog) { ReminderSettingsSheet(settings: settings) }
+        // V6 Phase 1 批 2：产品介绍重看（同一 LaunchExperienceView，
+        // 关闭仅 dismiss，不读写首启完成标记）。
+        .sheet(isPresented: $showIntroReplay) {
+            LaunchExperienceView { showIntroReplay = false }
+        }
         .sheet(isPresented: $aboutDialog) { AboutSheet() }
         .sheet(isPresented: $privacyDialog) {
             InfoSheet(title: "隐私说明", text: "店铺、客户、商品和营业数据默认仅保存在本机 SwiftData 数据库。麦克风仅在你主动开始语音识别时使用；图片仅在你拍照或选择相册时读取。导出数据必须由你在系统分享面板中确认。")
@@ -329,6 +336,13 @@ struct ProfileView: View {
                 title: "数据恢复", action: { showImporter = true }) {
             valueTrailing("先预览")
         }
+        V371Divider()
+        // V6 Phase 1 批 2：品牌启动体验重看入口（立项书第四节第 7 条）。
+        WorkRow(icon: "play.circle", iconColor: V371.Colors.green,
+                title: "产品介绍", action: { showIntroReplay = true }) {
+            V371Chevron()
+        }
+        .accessibilityIdentifier("v6.profile.replayIntro")
         V371Divider()
         WorkRow(icon: "paintbrush", iconColor: V371.Colors.gray,
                 title: "清理缓存", action: { clearDialog = true }) {

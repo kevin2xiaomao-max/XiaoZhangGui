@@ -52,6 +52,12 @@ final class AppSettings {
             else { ud.removeObject(forKey: "avatar_image_data") }
         }
     }
+    /// V6 Phase 1 批 2：品牌启动体验（首启介绍）完成标记。
+    /// 仅首次启动展示；走完介绍或点「跳过」均置 true，此后不再自动展示。
+    /// 设置内的「产品介绍」重看入口不读此标记（随时可重看），重看也不改此值。
+    var hasCompletedOnboarding: Bool {
+        didSet { ud.set(hasCompletedOnboarding, forKey: "onboarding_completed") }
+    }
     // P1-4：旧 appThemeName（app_theme_name）属性已删除。
     // 主题唯一入口是 ThemeStore；旧 key 的一次性迁移在 ThemeStore.init 完成（T26）。
 
@@ -67,6 +73,7 @@ final class AppSettings {
         voiceLanguage = ud.string(forKey: "voice_language") ?? "普通话"
         avatarEmoji = ud.string(forKey: "avatar_emoji") ?? "👨🏻‍💼"
         avatarImageData = ud.data(forKey: "avatar_image_data")
+        hasCompletedOnboarding = ud.object(forKey: "onboarding_completed") as? Bool ?? false
     }
 
     /// 月目标读取顺序（V3.8 P0-A2）：
