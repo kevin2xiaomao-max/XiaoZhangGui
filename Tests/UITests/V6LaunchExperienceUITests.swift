@@ -42,7 +42,8 @@ final class V6LaunchExperienceUITests: XCTestCase {
         app.terminate()
         app.launch()
         XCTAssertTrue(element("screen.home").waitForExistence(timeout: 30), "重启后未直达首页")
-        XCTAssertFalse(element("v6.launch.root").exists, "已完成首启介绍，重启后仍展示")
+        XCTAssertFalse(element("v6.launch.skip").exists, "已完成首启介绍，重启后仍展示")
+        XCTAssertFalse(element("v6.launch.brand").exists, "已完成首启介绍，重启后仍展示品牌页")
     }
 
     /// 逐页走完四项能力介绍 → 最后一页「开始使用」回到首页。
@@ -63,7 +64,7 @@ final class V6LaunchExperienceUITests: XCTestCase {
     func testSettingsReplayEntry() {
         launch()
         XCTAssertTrue(element("screen.home").waitForExistence(timeout: 30), "首页未出现")
-        XCTAssertFalse(element("v6.launch.root").exists, "未强制时不应自动展示介绍")
+        XCTAssertFalse(element("v6.launch.brand").exists, "未强制时不应自动展示介绍")
         element("home.profile").tap()
         XCTAssertTrue(element("screen.profile").waitForExistence(timeout: 30), "我的页未出现")
 
@@ -75,7 +76,7 @@ final class V6LaunchExperienceUITests: XCTestCase {
         }
         XCTAssertTrue(row.isHittable, "产品介绍行不可达")
         row.tap()
-        XCTAssertTrue(element("v6.launch.root").waitForExistence(timeout: 15), "设置重看未打开介绍")
+        XCTAssertTrue(element("v6.launch.brand").waitForExistence(timeout: 15), "设置重看未打开介绍")
         element("v6.launch.skip").tap()
         XCTAssertTrue(element("screen.profile").waitForExistence(timeout: 15), "重看关闭后未回到我的页")
     }

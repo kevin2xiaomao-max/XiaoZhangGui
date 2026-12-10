@@ -158,7 +158,10 @@ struct LaunchExperienceView: View {
                 .padding(.bottom, 28)
             }
         }
-        .accessibilityIdentifier("v6.launch.root")
+        // 注意：根容器不得设 accessibilityIdentifier——SwiftUI 中祖先容器的
+        // identifier 会向下覆盖子元素自设的 identifier（CI run 48450413544
+        // 的 AX 快照实证：跳过/下一页按钮被覆写为根 identifier 导致 UI 测试
+        // 找不到按钮）。识别锚点只设在品牌页/能力页/各按钮自身。
         .onAppear {
             // 首帧已提交后才启动入场动画，不阻塞冷启动路径。
             switch entranceStyle {
