@@ -35,6 +35,9 @@ struct PerformanceView: View {
     @State private var deletingRecord: MoneyRecord?
     @State private var showBudgetEditor = false
     @State private var budgetInput = ""
+    @State private var recurringRules: [RecurringRule] = RecurringStore.loadRules()
+    @State private var showRecurringEditor = false
+    @State private var reconciliationTick = 0
     @State private var deleteError: String?
 
     // V3.8：图表周期与收入分类选择（纯展示层状态，不影响任何业务计算）。
@@ -90,6 +93,8 @@ struct PerformanceView: View {
                 goalSection(header)
                 budgetSection
                 netSection
+                reconciliationSection
+                recurringSection
                 recordsSection
                 V371ScrollEndMarker(identifier: V371AccessibilityID.scrollEndBusiness)
             }
@@ -101,6 +106,7 @@ struct PerformanceView: View {
         .accessibilityIdentifier(V371AccessibilityID.screenBusiness)
         // V6 Phase 2 批 2：经营页画布迁移至 V6 画布（暖白/深黑墨绿）。
         .v6Canvas()
+        .onAppear { RecurringEngine.generateDue(context: context) }
         // V3.8.1 P0-2：共享浮动 Tab 栏底部避让（safeAreaInset，非内容内 Spacer）。
         .v32PageBottomInset()
         // V3.8 P1-B2：标题与 Tab 口径统一为「经营」（Tab/首页入口/页面标题三处一致）。
@@ -164,6 +170,7 @@ struct PerformanceView: View {
                 )
             )
         }
+        .sheet(isPresented: $showRecurringEditor) { RecurringRuleEditorSheet(rules: $recurringRules) }
         .sheet(item: $newRecordKind) { MoneyEditorSheet(mode: .new($0)) }
         .sheet(item: $editingPerformance) { MoneyEditorSheet(mode: .editPerformance($0)) }
         .sheet(item: $editingExpense) { MoneyEditorSheet(mode: .editExpense($0)) }
@@ -650,6 +657,99 @@ struct PerformanceView: View {
                             .font(V371.Typography.rowSubtitle)
                             .foregroundStyle(V6Tokens.tertiaryInk)
                     }
+                }
+                .padding(V371.Space.rowPadding)
+            }
+        }
+    }
+
+
+    // MARK: V6 Phase 4 · 三渠道收款对账
+
+    private var reconciliationSection: some View {
+        _ = reconciliationTick
+        let summary = Reconciliation.monthlySummary(performances: performances)
+        return VStack(alignment: .leading, spacing: 12) {
+            V38HomeSectionHeader(title: "收款对账（本月）")
+            GroupSurface {
+                if summary.isEmpty {
+                    Text("本月暂无收款记录。")
+                        .font(V371.Typography.rowSubtitle)
+                        .foregroundStyle(V6Tokens.tertiaryInk)
+                        .padding(V371.Space.rowPadding)
+                } else {
+                    ForEach(Array(summary.enumerated()), id: \.element.id) { index, item in
+                        if index > 0 { V371Divider() }
+                        let checked = Reconciliation.isChecked(channel: item.channel)
+                        Button {
+                            Reconciliation.toggleChecked(channel: item.channel)
+                            reconciliationTick += 1
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: checked ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(checked ? V6Tokens.greenInk : V6Tokens.tertiaryInk)
+                                    .accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(item.channel.rawValue)
+                                        .font(V371.Typography.rowTitle)
+                                        .foregroundStyle(V6Tokens.ink)
+                                    Text("\(item.count) 笔 · \(checked ? "已对账" : "待对账")")
+                                        .font(V371.Typography.rowSubtitle)
+                                        .foregroundStyle(V6Tokens.tertiaryInk)
+                                }
+                                Spacer(minLength: 8)
+                                Text(Fmt.money(item.total))
+                                    .font(V6Tokens.figureAmount(.body))
+                                    .foregroundStyle(V6Tokens.ink)
+                                    .monospacedDigit()
+                            }
+                            .padding(.horizontal, V371.Space.rowPadding)
+                            .padding(.vertical, 12)
+                            .frame(minHeight: 52)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(item.channel.rawValue) \(Fmt.money(item.total))，\(checked ? "已对账" : "待对账")，点按切换")
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: V6 Phase 4 · 周期记账
+
+    private var recurringSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            V38HomeSectionHeader(title: "周期记账")
+            GroupSurface {
+                VStack(alignment: .leading, spacing: 10) {
+                    if recurringRules.isEmpty {
+                        Text("暂无周期规则。房租、水电等每月固定收支可自动生成。")
+                            .font(V371.Typography.rowSubtitle)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
+                    } else {
+                        ForEach(recurringRules) { rule in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(rule.title.isEmpty ? (rule.kind == .income ? "周期收入" : "周期支出") : rule.title)
+                                        .font(V371.Typography.rowTitle)
+                                        .foregroundStyle(V6Tokens.ink)
+                                    Text("每月 \(rule.dayOfMonth) 日 · \(rule.kind == .income ? "收入" : "支出")\(rule.enabled ? "" : " · 已停用")")
+                                        .font(V371.Typography.rowSubtitle)
+                                        .foregroundStyle(V6Tokens.tertiaryInk)
+                                }
+                                Spacer(minLength: 8)
+                                Text(Fmt.money(rule.amount))
+                                    .font(V6Tokens.figureAmount(.body))
+                                    .foregroundStyle(V6Tokens.ink)
+                                    .monospacedDigit()
+                            }
+                        }
+                    }
+                    Button("管理周期规则") { showRecurringEditor = true }
+                        .font(V371.Typography.rowTitle)
+                        .foregroundStyle(V6Tokens.accent)
+                        .accessibilityIdentifier("v6.performance.recurringEdit")
                 }
                 .padding(V371.Space.rowPadding)
             }
