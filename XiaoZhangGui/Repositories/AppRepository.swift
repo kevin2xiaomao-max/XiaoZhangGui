@@ -15,8 +15,9 @@ import SwiftData
 struct TodoRepository {
     let context: ModelContext
 
-    func add(title: String, detail: String = "", dueDate: Date? = nil, priority: Int = 0, imageData: Data? = nil) throws {
+    func add(title: String, detail: String = "", dueDate: Date? = nil, priority: Int = 0, imageData: Data? = nil, tagsRaw: String = "") throws {
         let todo = Todo(title: title, detail: detail, dueDate: dueDate, priority: priority, imageData: imageData)
+        todo.tagsRaw = tagsRaw
         context.insert(todo)
         try context.save()
         NotificationManager.scheduleTodo(todo)

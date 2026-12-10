@@ -45,6 +45,8 @@ final class Expense {
     var note: String = ""
     var date: Date = Date()
     var createdAt: Date = Date()
+    /// V6 Phase 5 多标签（逗号分隔，加法字段，旧数据默认空）
+    var tagsRaw: String = ""
 
     init(amount: Double, category: String = "其他", note: String = "", date: Date, createdAt: Date = Date()) {
         self.amount = amount

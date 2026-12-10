@@ -18,6 +18,8 @@ final class Todo {
     /// 迁移安全：SwiftData 对新字段采用默认值（初始化时生成），旧数据读取时由 getter
     /// 懒填充并持久化，避免同一秒创建的记录 id 冲突（旧 createdAt 策略的问题）。
     var notificationID: String = UUID().uuidString
+    /// V6 Phase 5 多标签（逗号分隔，加法字段，旧数据默认空）
+    var tagsRaw: String = ""
 
     init(
         title: String,

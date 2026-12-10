@@ -65,6 +65,10 @@ struct ProfileView: View {
                 settingsSection("经营") { businessRows }
                 settingsSection("工具") { toolRows }
                 demoSection
+                settingsSection("安全") {
+                    SettingsToggleRow(icon: "faceid", iconColor: V6Tokens.accent,
+                                      title: "Face ID 锁定", isOn: $settings.faceIDLockEnabled)
+                }
                 settingsSection("数据与应用") { dataRows }
                 Text("v\(appVersion)")
                     .font(V371.Typography.rowSubtitle)

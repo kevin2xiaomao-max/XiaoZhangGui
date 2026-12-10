@@ -20,6 +20,7 @@ struct TodoEditorSheet: View {
     @State private var dueDate = Date()
     @State private var priority: TodoPriority = .low
     @State private var imageData: Data?
+    @State private var tagsText = ""
     @State private var isInitialized = false
     @State private var saveError: String?
     @State private var showDiscardAlert = false
@@ -73,6 +74,9 @@ struct TodoEditorSheet: View {
                     .pickerStyle(.segmented)
                     .labelsHidden()
                 }
+                Section("标签") {
+                    TextField("多个标签用逗号分隔，如 配送, 重要", text: $tagsText)
+                }
                 Section("图片") {
                     PhotoPickerField(imageData: imageData) { imageData = $0 }
                 }
@@ -123,6 +127,7 @@ struct TodoEditorSheet: View {
         dueDate = todo.dueDate ?? (Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: Date()) ?? Date())
         priority = todo.priorityLevel
         imageData = todo.imageData
+        tagsText = todo.tags.joined(separator: ", ")
     }
 
     private func save() {
@@ -136,6 +141,7 @@ struct TodoEditorSheet: View {
                 todo.dueDate = hasDue ? dueDate : nil
                 todo.priorityLevel = priority
                 todo.imageData = imageData
+                todo.tags = Tagging.parseInput(tagsText)
                 try repo.update(todo)
             } else {
                 try repo.add(
@@ -143,7 +149,8 @@ struct TodoEditorSheet: View {
                     detail: trimmedDetail,
                     dueDate: hasDue ? dueDate : nil,
                     priority: priority.rawValue,
-                    imageData: imageData
+                    imageData: imageData,
+                    tagsRaw: Tagging.serialize(Tagging.parseInput(tagsText))
                 )
             }
             Haptic.success()

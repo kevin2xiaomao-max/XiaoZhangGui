@@ -62,6 +62,10 @@ final class AppSettings {
     var monthlyExpenseBudget: Double {
         didSet { ud.set(monthlyExpenseBudget, forKey: "monthly_expense_budget") }
     }
+    /// V6 Phase 5：Face ID App 锁（默认关闭）。
+    var faceIDLockEnabled: Bool {
+        didSet { ud.set(faceIDLockEnabled, forKey: "face_id_lock_enabled") }
+    }
     // P1-4：旧 appThemeName（app_theme_name）属性已删除。
     // 主题唯一入口是 ThemeStore；旧 key 的一次性迁移在 ThemeStore.init 完成（T26）。
 
@@ -79,6 +83,7 @@ final class AppSettings {
         avatarImageData = ud.data(forKey: "avatar_image_data")
         hasCompletedOnboarding = ud.object(forKey: "onboarding_completed") as? Bool ?? false
         monthlyExpenseBudget = ud.object(forKey: "monthly_expense_budget") as? Double ?? 0
+        faceIDLockEnabled = ud.object(forKey: "face_id_lock_enabled") as? Bool ?? false
     }
 
     /// 月目标读取顺序（V3.8 P0-A2）：

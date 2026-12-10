@@ -25,6 +25,7 @@ struct XiaoZhangGuiApp: App {
     @State private var demo = DemoMode.shared
     @State private var themeStore = ThemeStore.shared
     @Environment(\.scenePhase) private var scenePhase
+    @UIApplicationDelegateAdaptor(AppShortcutDelegate.self) private var shortcutDelegate
 
     init() {
         #if DEBUG

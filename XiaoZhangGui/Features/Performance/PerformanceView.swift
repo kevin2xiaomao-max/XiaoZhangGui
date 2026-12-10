@@ -138,6 +138,12 @@ struct PerformanceView: View {
                     // V3.9 PR-H:月度报表(生成+分享图片)。
                     Button("月度报表", systemImage: "doc.richtext") { showMonthlyReport = true }
                         .accessibilityIdentifier("v39.performance.monthlyReport")
+                    if let csvURL = BusinessCSVExporter.exportFile(performances: performances, expenses: expenses) {
+                        ShareLink(item: csvURL) {
+                            Label("导出 CSV", systemImage: "tablecells")
+                        }
+                        .accessibilityIdentifier("v6.performance.csvExport")
+                    }
                     Button("记录", systemImage: "note.text") { showMemo = true }
                         .accessibilityIdentifier(V371AccessibilityID.businessMemo)
                     Button("今日经营日报", systemImage: "doc.text.magnifyingglass") { showDailyReport = true }

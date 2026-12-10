@@ -84,6 +84,7 @@ enum BackupService {
                 "isCompleted": todo.isCompleted,
                 "createdAt": millis(todo.createdAt),
             ]
+            if !todo.tagsRaw.isEmpty { d["tags"] = todo.tagsRaw }
             if let dueDate = todo.dueDate { d["dueDate"] = millis(dueDate) }
             if let completedAt = todo.completedAt { d["completedAt"] = millis(completedAt) }
             if let image = todo.imageData { d["imageBase64"] = image.base64EncodedString() }
@@ -98,6 +99,7 @@ enum BackupService {
                 "createdAt": millis(memo.createdAt),
                 "updatedAt": millis(memo.updatedAt),
             ]
+            if !memo.tagsRaw.isEmpty { d["tags"] = memo.tagsRaw }
             if let image = memo.imageData { d["imageBase64"] = image.base64EncodedString() }
             records.append(d)
         }
@@ -124,6 +126,7 @@ enum BackupService {
                 "note": expense.note,
                 "date": millis(expense.date),
                 "createdAt": millis(expense.createdAt),
+                "tags": expense.tagsRaw,
             ])
         }
         for item in expiryItems {
@@ -425,6 +428,7 @@ enum BackupService {
             }
             seen.insert(fingerprint)
             let reader = RecordReader(item, exportedAt: exportedAt)
+            let restoredTags = reader.string("tags")
             let object: any PersistentModel
             switch type {
             case "todo":
@@ -520,6 +524,9 @@ enum BackupService {
             default:
                 failed += 1; continue
             }
+            if let todo = object as? Todo { todo.tagsRaw = restoredTags }
+            if let memo = object as? Memo { memo.tagsRaw = restoredTags }
+            if let expense = object as? Expense { expense.tagsRaw = restoredTags }
             context.insert(object)
             insertedObjects.append(object)
             inserted += 1; insertedByType[type, default: 0] += 1

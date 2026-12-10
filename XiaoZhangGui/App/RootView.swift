@@ -23,6 +23,8 @@ struct RootView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var modelContext
     @Environment(ThemeStore.self) private var themeStore
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var appLock = AppLockManager.shared
     private let canInitializeSpeechRecognizer = SpeechService.canInitializeRecognizer
 
     var body: some View {
@@ -69,7 +71,14 @@ struct RootView: View {
             // 深链与程序化切换同路径（Haptic 唯一定义点在 FloatingDock.swift）。
             Haptic.selection()
         }
+        .overlay { AppLockOverlay(manager: appLock) }
+        .onChange(of: scenePhase) { _, phase in
+            appLock.scenePhaseChanged(phase, enabled: settings.faceIDLockEnabled, isUITestMode: UITestMode.isEnabled)
+        }
         .onOpenURL(perform: handleDeepLink)
+        .onReceive(NotificationCenter.default.publisher(for: .xzgShortcutRoute)) { note in
+            if let url = note.object as? URL { handleDeepLink(url) }
+        }
         .sheet(isPresented: $showQuickRecord) {
             QuickRecordSheet()
         }
@@ -99,6 +108,7 @@ struct RootView: View {
             }
         }
         .onAppear {
+            appLock.lockIfEnabled(enabled: settings.faceIDLockEnabled, isUITestMode: UITestMode.isEnabled)
             // UI 测试专用复位（DEBUG 门，Release 恒 false，见
             // LaunchExperienceOptions）：先清完成标记再做展示决策。
             if LaunchExperienceOptions.shouldResetOnboardingForUITest {

@@ -38,10 +38,18 @@ struct TodoView: View {
     @State private var deleteError: String?
     @State private var stateActionError: String?
     @State private var failedToggleTodo: Todo?
+    @State private var selectedTag: String?
+
+    private var allTags: [String] {
+        Array(Set(todos.flatMap(\.tags))).sorted()
+    }
 
     private var list: [Todo] {
         if tab == .records { return [] }
-        let base = TodoFilter.todos(for: tab, in: todos)
+        var base = TodoFilter.todos(for: tab, in: todos)
+        if let selectedTag {
+            base = base.filter { $0.tags.contains(selectedTag) }
+        }
         let lingering = todos.filter { lingeringIDs.contains($0.persistentModelID) }
         var seen = Set(base.map(\.persistentModelID))
         return base + lingering.filter { seen.insert($0.persistentModelID).inserted }
@@ -50,6 +58,39 @@ struct TodoView: View {
     private var groups: [(label: String, items: [Todo])] {
         if tab == .done { return list.isEmpty ? [] : [(label: "已完成", items: list)] }
         return TodoFilter.grouped(list)
+    }
+
+    private var tagFilterRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                tagChip(title: "全部", tag: nil)
+                ForEach(allTags, id: \.self) { tag in
+                    tagChip(title: tag, tag: tag)
+                }
+            }
+        }
+        .accessibilityIdentifier("v6.todo.tagFilter")
+    }
+
+    private func tagChip(title: String, tag: String?) -> some View {
+        let selected = selectedTag == tag
+        return Button {
+            selectedTag = selected ? nil : tag
+        } label: {
+            HStack(spacing: 5) {
+                if let tag {
+                    Circle().fill(Tagging.color(for: tag)).frame(width: 7, height: 7)
+                }
+                Text(title).font(.footnote.weight(.semibold))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Capsule().fill(selected ? V6Tokens.accent.opacity(0.18) : V6Tokens.well))
+            .overlay(Capsule().stroke(selected ? V6Tokens.accent : Color.clear, lineWidth: 1))
+            .foregroundStyle(V6Tokens.ink)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("标签筛选 \(title)\(selected ? "，已选中" : "")")
     }
 
     // V3.9.1 P1-7:四项计数一次遍历产出(旧代码每项各 filter 全量一次)。
@@ -61,6 +102,7 @@ struct TodoView: View {
                 // 切换控件始终可见；「备忘」展示独立 Memo 内容。
                 // 只隐藏进度区域，不隐藏 tab 导航。
                 tabPicker
+                if tab != .records && !allTags.isEmpty { tagFilterRow }
                 if tab != .records { progressHeader(counts: counts) }
                 content
                 V371ScrollEndMarker(identifier: V371AccessibilityID.scrollEndTodo)
