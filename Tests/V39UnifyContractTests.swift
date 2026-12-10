@@ -63,13 +63,14 @@ final class V39UnifyContractTests: XCTestCase {
         //（藏青渐变 + 护照圆角），替代 V4 纸面表面与发丝线描边。
         // 已批规约变更（V5 Phase 3 第 4 批，2026-12-07）：经营页 Token 引用单源收编
         // 至 V5Tokens（转发 QA/V400 同值），以下断言字面量随之重钉，强度不变。
-        XCTAssertTrue(perf.contains("V5Tokens.passportNavyTop"), "经营页头卡使用 Quiet Atlas 藏青护照渐变（经 V5Tokens 转发）")
-        XCTAssertTrue(perf.contains("V5Tokens.Radius.passport"), "经营页头卡使用护照圆角（经 V5Tokens 转发）")
+        // V6 Phase 2 批 2（2026-12-10）：再收编至 V6Tokens（逐值一致），字面量随之重钉。
+        XCTAssertTrue(perf.contains("V6Tokens.passportNavyTop"), "经营页头卡使用藏青护照渐变（V6Tokens 单源）")
+        XCTAssertTrue(perf.contains("V6Tokens.Radius.passport"), "经营页头卡使用护照圆角（V6Tokens 单源）")
         XCTAssertFalse(perf.contains("V39Palette.heroGradient"), "V4 不保留旧全色渐变")
         XCTAssertFalse(perf.contains("V39Palette.heroStroke"), "经营页不可使用日历金")
         XCTAssertTrue(perf.contains("\"v38.performance.hero\""), "Hero 无障碍标识符契约不变")
-        XCTAssertTrue(perf.contains("V5Tokens.greenInk"))
-        XCTAssertTrue(perf.contains("V5Tokens.dangerText"))
+        XCTAssertTrue(perf.contains("V6Tokens.greenInk"))
+        XCTAssertTrue(perf.contains("V6Tokens.dangerText"))
     }
 
     // MARK: - 纯函数回归(随单源迁移保持)

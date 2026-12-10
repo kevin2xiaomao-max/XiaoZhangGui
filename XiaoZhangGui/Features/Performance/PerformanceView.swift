@@ -95,8 +95,8 @@ struct PerformanceView: View {
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenBusiness)
-        // Quiet Atlas 阶段 4：经营页画布迁移至 QA 画布。
-        .qaCanvas()
+        // V6 Phase 2 批 2：经营页画布迁移至 V6 画布（暖白/深黑墨绿）。
+        .v6Canvas()
         // V3.8.1 P0-2：共享浮动 Tab 栏底部避让（safeAreaInset，非内容内 Spacer）。
         .v32PageBottomInset()
         // V3.8 P1-B2：标题与 Tab 口径统一为「经营」（Tab/首页入口/页面标题三处一致）。
@@ -186,7 +186,7 @@ struct PerformanceView: View {
                 .font(.footnote.weight(.semibold))
             Text("仅供演示，不会写入真实账本")
                 .font(.footnote)
-                .foregroundStyle(V5Tokens.tertiaryInk)
+                .foregroundStyle(V6Tokens.tertiaryInk)
             Spacer()
             Button("退出演示") { demo.isEnabled = false }
                 .font(.footnote.weight(.semibold))
@@ -205,10 +205,10 @@ struct PerformanceView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("本月营业额")
                 .font(V38PerformanceStyle.heroLabel)
-                .foregroundStyle(V5Tokens.passportInk2)
+                .foregroundStyle(V6Tokens.passportInk2)
             Text(Fmt.money(header.month))
                 .font(V38PerformanceStyle.heroAmount)
-                .foregroundStyle(V5Tokens.passportInk)
+                .foregroundStyle(V6Tokens.passportInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.58)
                 .contentTransition(.numericText())
@@ -223,10 +223,10 @@ struct PerformanceView: View {
         // Quiet Atlas：经营头卡改为 Atlas 藏青护照卡（与首页 Hero 同族，深浅两模同渐变）。
         .background(
             LinearGradient(
-                colors: [V5Tokens.passportNavyTop, V5Tokens.passportNavyBottom],
+                colors: [V6Tokens.passportNavyTop, V6Tokens.passportNavyBottom],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             ),
-            in: RoundedRectangle(cornerRadius: V5Tokens.Radius.passport, style: .continuous)
+            in: RoundedRectangle(cornerRadius: V6Tokens.Radius.passport, style: .continuous)
         )
         .accessibilityIdentifier("v38.performance.hero")
     }
@@ -235,10 +235,10 @@ struct PerformanceView: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("今日")
                 .font(V371.Typography.rowSubtitle)
-                .foregroundStyle(V5Tokens.passportInk2)
+                .foregroundStyle(V6Tokens.passportInk2)
             Text(Fmt.money(header.today))
                 .font(V38PerformanceStyle.secondaryAmount)
-                .foregroundStyle(V5Tokens.passportInk)
+                .foregroundStyle(V6Tokens.passportInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .contentTransition(.numericText())
@@ -272,12 +272,12 @@ struct PerformanceView: View {
                 Text("\(String(format: "%.1f", abs(change)))% 较昨日")
                     .font(V371.Typography.badge)
             }
-            .foregroundStyle(change >= 0 ? V5Tokens.greenInk : V5Tokens.dangerText)
+            .foregroundStyle(change >= 0 ? V6Tokens.greenInk : V6Tokens.dangerText)
             .padding(.horizontal, 9)
             .padding(.vertical, 5)
             .background(
                 Capsule().fill(
-                    (change >= 0 ? V5Tokens.greenInk : V5Tokens.dangerText).opacity(0.04)
+                    (change >= 0 ? V6Tokens.greenInk : V6Tokens.dangerText).opacity(0.04)
                 )
             )
         } else {
@@ -306,11 +306,11 @@ struct PerformanceView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(chartPeriod.trendTotalLabel)
                             .font(V371.Typography.rowSubtitle)
-                            .foregroundStyle(V371.Colors.textTertiary)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
                         Spacer(minLength: 8)
                         Text(Fmt.money(chartTotal))
                             .font(V38PerformanceStyle.secondaryAmount)
-                            .foregroundStyle(V371.Colors.textPrimary)
+                            .foregroundStyle(V6Tokens.ink)
                             .lineLimit(1)
                             .contentTransition(.numericText())
                             .animation(
@@ -357,11 +357,11 @@ struct PerformanceView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(sourceSelection == .all ? "本月总收入" : "\(sourceSelection.title)收入")
                         .font(V371.Typography.rowSubtitle)
-                        .foregroundStyle(V371.Colors.textTertiary)
+                        .foregroundStyle(V6Tokens.tertiaryInk)
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text(Fmt.money(summary.amount))
                             .font(V38PerformanceStyle.summaryAmount)
-                            .foregroundStyle(V371.Colors.textPrimary)
+                            .foregroundStyle(V6Tokens.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .contentTransition(.numericText())
@@ -373,7 +373,7 @@ struct PerformanceView: View {
                         if sourceSelection != .all {
                             Text("占 \(String(format: "%.0f%%", summary.ratio * 100))")
                                 .font(V371.Typography.badge)
-                                .foregroundStyle(V371.Colors.textTertiary)
+                                .foregroundStyle(V6Tokens.tertiaryInk)
                         }
                     }
                 }
@@ -388,8 +388,8 @@ struct PerformanceView: View {
                             subtitle: ratioText
                         ) {
                             Text(Fmt.money(item.amount))
-                                .font(V5Tokens.figureAmount(.body))
-                                .foregroundStyle(V371.Colors.textPrimary)
+                                .font(V6Tokens.figureAmount(.body))
+                                .foregroundStyle(V6Tokens.ink)
                                 .monospacedDigit()
                                 .lineLimit(1)
                         }
@@ -410,8 +410,8 @@ struct PerformanceView: View {
 
     private func sourceColor(_ source: IncomeSource) -> Color {
         switch source {
-        case .store: return V5Tokens.greenInk
-        case .meituan: return V5Tokens.brandGreen
+        case .store: return V6Tokens.greenInk
+        case .meituan: return V6Tokens.brandGreen
         case .other: return V371.Colors.gray
         }
     }
@@ -427,21 +427,21 @@ struct PerformanceView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(Fmt.money(header.month))
                             .font(V371.Typography.rowTitle)
-                            .foregroundStyle(V371.Colors.textPrimary)
+                            .foregroundStyle(V6Tokens.ink)
                             .monospacedDigit()
                             .contentTransition(.numericText())
                         Text("/ 目标 \(Fmt.money(monthGoal))")
                             .font(V371.Typography.rowSubtitle)
-                            .foregroundStyle(V371.Colors.textTertiary)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
                         Spacer(minLength: 8)
                         Text("\(Int((goalProgress * 100).rounded()))%")
                             .font(V371.Typography.badge)
-                            .foregroundStyle(V5Tokens.greenInk)
+                            .foregroundStyle(V6Tokens.greenInk)
                             .monospacedDigit()
                     }
                     GeometryReader { proxy in
                         Capsule()
-                            .fill(V371.Colors.groupSecondary)
+                            .fill(V6Tokens.well)
                             .overlay(alignment: .leading) {
                                 Capsule()
                                     .fill(V38PerformanceStyle.accent)
@@ -456,11 +456,11 @@ struct PerformanceView: View {
                     HStack {
                         Text("本年累计")
                             .font(V371.Typography.rowSubtitle)
-                            .foregroundStyle(V371.Colors.textTertiary)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
                         Spacer(minLength: 8)
                         Text(Fmt.money(header.year))
                             .font(V371.Typography.rowTitle)
-                            .foregroundStyle(V371.Colors.textPrimary)
+                            .foregroundStyle(V6Tokens.ink)
                             .monospacedDigit()
                             .contentTransition(.numericText())
                     }
@@ -487,7 +487,7 @@ struct PerformanceView: View {
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 20)
                                 .padding(.vertical, 12)
-                                .background(Capsule().fill(V371.Colors.heroTop))
+                                .background(Capsule().fill(V6Tokens.primaryButton))
                         }
                     }
                     .padding(V371.Space.rowPadding)
@@ -512,7 +512,7 @@ struct PerformanceView: View {
                         HStack {
                             Text("查看全部")
                                 .font(V371.Typography.rowTitle)
-                                .foregroundStyle(V371.Colors.blue)
+                                .foregroundStyle(V6Tokens.accent)
                             Spacer(minLength: 8)
                             V371Chevron()
                         }
@@ -552,11 +552,11 @@ private struct PerformanceRecordRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(DisplayText.visible(record.title, fallback: record.kind == .income ? "营业额" : "支出"))
                         .font(V371.Typography.rowTitle)
-                        .foregroundStyle(V371.Colors.textPrimary)
+                        .foregroundStyle(V6Tokens.ink)
                         .lineLimit(1)
                     Text(subtitle)
                         .font(V371.Typography.rowSubtitle)
-                        .foregroundStyle(V371.Colors.textTertiary)
+                        .foregroundStyle(V6Tokens.tertiaryInk)
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -565,7 +565,7 @@ private struct PerformanceRecordRow: View {
             .buttonStyle(.plain)
 
             Text(record.kind == .income ? "+\(Fmt.money(record.amount))" : "-\(Fmt.money(record.amount))")
-                .font(V5Tokens.figureAmount(.body))
+                .font(V6Tokens.figureAmount(.body))
                 .foregroundStyle(record.kind == .income ? V371.Colors.blue : V371.Colors.red)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -573,7 +573,7 @@ private struct PerformanceRecordRow: View {
             Button(action: onDelete) {
                 Image(systemName: "trash")
                     .font(.system(size: 14))
-                    .foregroundStyle(V371.Colors.textTertiary)
+                    .foregroundStyle(V6Tokens.tertiaryInk)
                     // V3.8 P1-B2：删除命中区提到 44×44pt 最低触控标准（原 32×44 易误触漏触）。
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())

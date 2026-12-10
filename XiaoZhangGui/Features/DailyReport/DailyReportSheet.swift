@@ -10,17 +10,17 @@ struct DailyReportSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: V371.Space.section) {
+                VStack(alignment: .leading, spacing: V6Tokens.Space.sectionGap) {
                     summary
                     detailSection
                     ctaRow
                 }
-                .padding(.horizontal, V371.Space.page)
+                .padding(.horizontal, V6Tokens.Space.pageList)
                 .padding(.top, 14)
                 .padding(.bottom, 28)
             }
             .scrollIndicators(.hidden)
-            .qaCanvas()
+            .v6Canvas()
             .navigationTitle("今日经营日报")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -40,19 +40,19 @@ struct DailyReportSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("今日营业额")
                 .font(V371.Typography.rowSubtitle)
-                .foregroundStyle(V371.Colors.textSecondary)
+                .foregroundStyle(V6Tokens.secondaryInk)
             Text(Fmt.money(report.todayRevenue))
-                .font(V5Tokens.figureAmount(size: 38))
-                .foregroundStyle(V371.Colors.textPrimary)
+                .font(V6Tokens.figureAmount(size: 38))
+                .foregroundStyle(V6Tokens.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(report.changeText)
                 .font(V371.Typography.rowSubtitle)
-                .foregroundStyle(V371.Colors.textSecondary)
+                .foregroundStyle(V6Tokens.secondaryInk)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(V5Tokens.paperAdaptive, in: RoundedRectangle(cornerRadius: 14))
+        .background(V6Tokens.paperAdaptive, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("今日营业额\(Fmt.money(report.todayRevenue))，\(report.changeText)")
@@ -74,11 +74,11 @@ struct DailyReportSheet: View {
         HStack {
             Text(label)
                 .font(V371.Typography.rowTitle)
-                .foregroundStyle(V371.Colors.textSecondary)
+                .foregroundStyle(V6Tokens.secondaryInk)
             Spacer()
             Text(value)
                 .font(V371.Typography.rowTitle)
-                .foregroundStyle(V371.Colors.textPrimary)
+                .foregroundStyle(V6Tokens.ink)
                 .monospacedDigit()
         }
         .padding(.horizontal, V371.Space.rowPadding)
@@ -96,14 +96,14 @@ struct DailyReportSheet: View {
             } label: {
                 Label("复制文本", systemImage: "doc.on.doc")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(V371.Colors.textPrimary)
+                    .foregroundStyle(V6Tokens.ink)
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .background(
                         Capsule(style: .continuous)
-                            .fill(V371.Colors.group)
+                            .fill(V6Tokens.surface)
                             .overlay(
                                 Capsule(style: .continuous)
-                                    .strokeBorder(V371.Colors.divider, lineWidth: 1)
+                                    .strokeBorder(V6Tokens.hairline, lineWidth: 1)
                             )
                     )
                     .contentShape(Capsule(style: .continuous))
@@ -118,7 +118,7 @@ struct DailyReportSheet: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(V5Tokens.primaryButton, in: Capsule(style: .continuous))
+                    .background(V6Tokens.primaryButton, in: Capsule(style: .continuous))
                     .contentShape(Capsule(style: .continuous))
             }
             .buttonStyle(.plain)

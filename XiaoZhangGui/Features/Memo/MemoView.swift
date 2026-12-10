@@ -1,7 +1,10 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - 备忘页（V371：grouped list / clean rows；GroupSurface + WorkRow + hairline）
+// MARK: - 备忘页（grouped list / clean rows；GroupSurface + WorkRow + hairline）
+// V6 Phase 2 批 2：页面级令牌收编 V6Tokens（画布/ink 阶/层级面/accent/间距）；
+// 正文衬线阅读轨保留 V5Tokens.serifReading（既定分诊决定，不强迁）；
+// 色条语义色（蓝/橙/黄）与共享组件不在本批迁移面。
 //
 // 不使用双列 Card Wall。删除保持确认流程（confirmationDialog + 删除失败 alert）。
 
@@ -24,7 +27,7 @@ struct MemoView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: V371.Space.section) {
+            VStack(alignment: .leading, spacing: V6Tokens.Space.sectionGap) {
                 searchField
                 filterPicker
 
@@ -37,13 +40,13 @@ struct MemoView: View {
                     memoSection
                 }
             }
-            .padding(.horizontal, V371.Space.page)
+            .padding(.horizontal, V6Tokens.Space.pageList)
             .padding(.top, 8)
-            .padding(.bottom, V371.Space.section)
+            .padding(.bottom, V6Tokens.Space.sectionGap)
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenMemo)
-        .qaCanvas()
+        .v6Canvas()
         .navigationTitle("备忘记录")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -79,12 +82,12 @@ struct MemoView: View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(V371.Colors.textTertiary)
+                .foregroundStyle(V6Tokens.tertiaryInk)
                 .accessibilityHidden(true)
             TextField("搜索记录…", text: $searchQuery)
                 .font(V371.Typography.rowTitle)
-                .foregroundStyle(V371.Colors.textPrimary)
-                .tint(V371.Colors.blue)
+                .foregroundStyle(V6Tokens.ink)
+                .tint(V6Tokens.accent)
                 .submitLabel(.search)
             if !searchQuery.isEmpty {
                 Button {
@@ -93,7 +96,7 @@ struct MemoView: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 16))
-                        .foregroundStyle(V371.Colors.textTertiary)
+                        .foregroundStyle(V6Tokens.tertiaryInk)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -106,8 +109,8 @@ struct MemoView: View {
         .padding(.vertical, 4)
         .frame(minHeight: 52)
         .background(
-            RoundedRectangle(cornerRadius: V371.Radius.control, style: .continuous)
-                .fill(V371.Colors.group)
+            RoundedRectangle(cornerRadius: V6Tokens.Radius.chip, style: .continuous)
+                .fill(V6Tokens.surface)
         )
     }
 
@@ -121,7 +124,7 @@ struct MemoView: View {
             }
         }
         .pickerStyle(.segmented)
-        .tint(V371.Colors.blue)
+        .tint(V6Tokens.accent)
         .accessibilityLabel("记录筛选")
     }
 
@@ -138,7 +141,7 @@ struct MemoView: View {
             SectionHeader("记录") {
                 Text("\(filtered.count)")
                     .font(V371.Typography.badge)
-                    .foregroundStyle(V371.Colors.textTertiary)
+                    .foregroundStyle(V6Tokens.tertiaryInk)
             }
             GroupSurface {
                 ForEach(Array(filtered.enumerated()), id: \.element.persistentModelID) { index, memo in
@@ -162,11 +165,11 @@ struct MemoView: View {
             HStack(spacing: 2) {
                 Text("更新于 " + Fmt.memoTime(memo.updatedAt))
                     .font(V371.Typography.time)
-                    .foregroundStyle(V371.Colors.textTertiary)
+                    .foregroundStyle(V6Tokens.tertiaryInk)
                 Button { delete(memo) } label: {
                     Image(systemName: "trash")
                         .font(.system(size: 15))
-                        .foregroundStyle(V371.Colors.textTertiary)
+                        .foregroundStyle(V6Tokens.tertiaryInk)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -209,7 +212,7 @@ struct MemoView: View {
                     ) {
                         Text(item.2)
                             .font(V371.Typography.time)
-                            .foregroundStyle(V371.Colors.textTertiary)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
                     }
                 }
             }
@@ -254,7 +257,7 @@ struct MemoCard: View {
                         .accessibilityHidden(true)
                     Text(memo.title.isEmpty ? "无标题" : memo.title)
                         .font(V371.Typography.rowTitle)
-                        .foregroundStyle(V371.Colors.textPrimary)
+                        .foregroundStyle(V6Tokens.ink)
                         .lineLimit(2)
                 }
                 if !memo.content.isEmpty {
@@ -262,18 +265,18 @@ struct MemoCard: View {
                         // V5 第 5 批裁决：备忘正文（阅读文本）走衬线阅读轨，
                         // 与列表行正文预览同一单源（V5Tokens.serifReading）。
                         .font(V5Tokens.serifReading(.footnote))
-                        .foregroundStyle(V371.Colors.textSecondary)
+                        .foregroundStyle(V6Tokens.secondaryInk)
                         .lineLimit(3)
                 }
                 HStack {
                     Text("更新于 " + Fmt.memoTime(memo.updatedAt))
                         .font(V371.Typography.time)
-                        .foregroundStyle(V371.Colors.textTertiary)
+                        .foregroundStyle(V6Tokens.tertiaryInk)
                     Spacer(minLength: 8)
                     Button { onDelete() } label: {
                         Image(systemName: "trash")
                             .font(.system(size: 15))
-                            .foregroundStyle(V371.Colors.textTertiary)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
@@ -284,8 +287,8 @@ struct MemoCard: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: V371.Radius.group, style: .continuous)
-                    .fill(V371.Colors.group)
+                RoundedRectangle(cornerRadius: V6Tokens.Radius.panelTile, style: .continuous)
+                    .fill(V6Tokens.surface)
             )
             .contentShape(Rectangle())
         }

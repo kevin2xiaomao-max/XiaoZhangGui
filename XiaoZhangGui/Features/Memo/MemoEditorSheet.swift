@@ -51,8 +51,8 @@ struct MemoEditorSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(V5Tokens.canvas)
-            .tint(V371.Colors.blue)
+            .background(V6Tokens.canvas)
+            .tint(V6Tokens.accent)
             .navigationTitle(memo == nil ? "新增记录" : "编辑记录")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

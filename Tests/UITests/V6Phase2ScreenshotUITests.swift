@@ -68,6 +68,43 @@ final class V6Phase2ScreenshotUITests: XCTestCase {
         shot("v6-calendar-month-light")
     }
 
+    // MARK: - 批 2：备忘 / 经营（浅色）
+
+    private func goMemoFromBusiness() {
+        goTab("经营", screen: "screen.business")
+        // 经营页关键元素：Hero 头卡仍在（V6 令牌迁移后业务结构不变）。
+        waitFor("v38.performance.hero")
+        let more = element("v39.performance.moreMenu")
+        XCTAssertTrue(more.waitForExistence(timeout: 30), "经营页更多菜单未出现")
+        more.tap()
+        let memoItem = element("business.memo")
+        XCTAssertTrue(memoItem.waitForExistence(timeout: 30), "记录入口未出现")
+        memoItem.tap()
+        waitFor("screen.memo")
+        Thread.sleep(forTimeInterval: 0.5)
+    }
+
+    func testV6BusinessMemoLight() {
+        waitFor("screen.home")
+        goTab("经营", screen: "screen.business")
+        waitFor("v38.performance.hero")
+        shot("v6-business-light")
+        goMemoFromBusiness()
+        shot("v6-memo-light")
+    }
+
+    // MARK: - 批 2：备忘 / 经营（深色）
+
+    func testV6BusinessMemoDark() {
+        relaunch(extraArgs: ["v391-force-dark"])
+        waitFor("screen.home")
+        goTab("经营", screen: "screen.business")
+        waitFor("v38.performance.hero")
+        shot("v6-business-dark")
+        goMemoFromBusiness()
+        shot("v6-memo-dark")
+    }
+
     // MARK: - 深色（生产主题路径覆盖）
 
     func testV6TodoCalendarDark() {

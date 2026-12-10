@@ -34,18 +34,18 @@ struct V38ChipSelector<Option: Hashable & Identifiable>: View where Option.ID ==
                             .font(V38PerformanceStyle.chipLabel)
                             .lineLimit(1)
                             .fixedSize(horizontal: true, vertical: false)
-                            .foregroundStyle(isSelected ? V5Tokens.greenInk : .primary)
+                            .foregroundStyle(isSelected ? V6Tokens.greenInk : .primary)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 44)
                             .background {
                                 if isSelected {
                                     Capsule()
-                                        .fill(V5Tokens.greenTint)
-                                        .overlay(Capsule().strokeBorder(V5Tokens.brandGreen, lineWidth: 1))
+                                        .fill(V6Tokens.greenTint)
+                                        .overlay(Capsule().strokeBorder(V6Tokens.brandGreen, lineWidth: 1))
                                         .matchedGeometryEffect(id: "v38.chip.selection", in: chipNamespace)
                                 } else {
                                     Capsule()
-                                        .fill(V371.Colors.groupSecondary)
+                                        .fill(V6Tokens.well)
                                 }
                             }
                             .contentShape(Capsule())

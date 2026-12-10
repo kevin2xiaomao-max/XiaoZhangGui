@@ -110,7 +110,7 @@ struct V38TrendBarChart: View {
         } else {
             Text("本期暂无收入数据")
                 .font(V371.Typography.rowSubtitle)
-                .foregroundStyle(V371.Colors.textTertiary)
+                .foregroundStyle(V6Tokens.tertiaryInk)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: 120, alignment: .center)
                 .accessibilityLabel("本期暂无收入数据")
@@ -124,7 +124,7 @@ struct V38TrendBarChart: View {
             ?? "点按柱形，查看单日金额"
         return Text(text)
             .font(V38PerformanceStyle.readoutLabel)
-            .foregroundStyle(selectedPoint == nil ? V371.Colors.textTertiary : V371.Colors.textPrimary)
+            .foregroundStyle(selectedPoint == nil ? V6Tokens.tertiaryInk : V6Tokens.ink)
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: 18)
@@ -145,7 +145,7 @@ struct V38TrendBarChart: View {
 
             if let selected = selectedPoint {
                 RuleMark(x: .value("日期", selected.label))
-                    .foregroundStyle(V371.Colors.textTertiary)
+                    .foregroundStyle(V6Tokens.tertiaryInk)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
             }
         }
