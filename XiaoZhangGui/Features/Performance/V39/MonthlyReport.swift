@@ -326,7 +326,7 @@ struct MonthlyReportSheet: View {
                 }
                 .padding(16)
             }
-            .background(V5Tokens.canvas.ignoresSafeArea())
+            .background(V6Tokens.canvas.ignoresSafeArea())
             .navigationTitle("月度报表")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

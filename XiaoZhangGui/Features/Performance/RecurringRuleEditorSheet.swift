@@ -49,6 +49,9 @@ struct RecurringRuleEditorSheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(V6Tokens.canvas)
+            .tint(V6Tokens.accent)
             .navigationTitle("周期记账")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

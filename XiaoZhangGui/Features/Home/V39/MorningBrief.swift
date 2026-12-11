@@ -445,7 +445,7 @@ struct MorningBriefSheet: View {
             // V5 第 2 批：晨报 Sheet 画布收敛 QA 中性（V5Tokens.canvas 现值
             // Light #F6F6F4 / Dark #0B0B0D；原 V371 canvas 为 Light #F3F3F7 / Dark #08080B，
             // 微差为已批画布单源收敛，非值回归）。
-            .background(V5Tokens.canvas)
+            .background(V6Tokens.canvas)
             .navigationTitle("掌柜晨报")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

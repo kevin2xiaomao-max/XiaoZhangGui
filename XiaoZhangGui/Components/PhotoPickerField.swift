@@ -33,11 +33,11 @@ struct PhotoPickerField: View {
             PhotosPicker(selection: $pickerItem, matching: .images) {
                 Label(imageData == nil ? "添加图片" : "更换图片", systemImage: "photo.badge.plus")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(V371.Colors.blue)
+                    .foregroundStyle(V6Tokens.accent)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
                     .background {
-                        Capsule(style: .continuous).fill(V371.Colors.tinted(V371.Colors.blue))
+                        Capsule(style: .continuous).fill(V6Tokens.accentWash)
                     }
             }
             .onChange(of: pickerItem) { _, item in

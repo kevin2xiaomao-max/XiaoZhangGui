@@ -70,7 +70,9 @@ struct CustomerEditorSheet: View {
                     PhotoPickerField(imageData: imageData) { imageData = $0 }
                 }
             }
-            .tint(V371.Colors.blue)
+            .scrollContentBackground(.hidden)
+            .background(V6Tokens.canvas)
+            .tint(V6Tokens.accent)
             .navigationTitle(request == nil ? "新增配送需求" : "编辑配送需求")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

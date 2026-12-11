@@ -110,7 +110,7 @@ struct ExpiryView: View {
             statDivider
             statCell(count: stats.warningCount, label: "4–7天", color: V5Tokens.warningInk)
             statDivider
-            statCell(count: stats.safeCount, label: "8–30天", color: V371.Colors.blue)
+            statCell(count: stats.safeCount, label: "8–30天", color: V6Tokens.tertiaryInk)
         }
         .padding(.vertical, 8)
     }
@@ -165,7 +165,7 @@ private struct ExpiryWorkRow: View {
         switch group {
         case .expired, .urgent3: return V5Tokens.dangerText
         case .urgent7: return V5Tokens.warningInk
-        case .safe30: return V5Tokens.infoInk
+        case .safe30: return V6Tokens.tertiaryInk
         case .later, .returned: return V5Tokens.tertiaryInk
         }
     }
@@ -176,7 +176,7 @@ private struct ExpiryWorkRow: View {
         let days = item.daysLeft()
         if days <= 3 { return V5Tokens.dangerText }
         if days <= 7 { return V5Tokens.warningInk }
-        return V5Tokens.infoInk
+        return V6Tokens.tertiaryInk
     }
 
     var body: some View {

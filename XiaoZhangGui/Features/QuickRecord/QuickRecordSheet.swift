@@ -140,7 +140,7 @@ struct QuickRecordSheet: View {
                 TextField("例如：今天美团680", text: $text, axis: .vertical)
                     .font(V371.Typography.rowTitle)
                     .foregroundStyle(V371.Colors.textPrimary)
-                    .tint(V371.Colors.blue)
+                    .tint(V6Tokens.accent)
                     .lineLimit(3...6)
                     .frame(minHeight: 64, alignment: .top)
                 Text("本地规则识别，不经过 AI、不需要 API Key；识别不了的内容也会存为备忘。")
@@ -171,9 +171,9 @@ struct QuickRecordSheet: View {
         Button(action: startListening) {
             Image(systemName: "mic.fill")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(V371.Colors.blue)
+                .foregroundStyle(V6Tokens.accent)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(V371.Colors.tinted(V371.Colors.blue)))
+                .background(Circle().fill(V6Tokens.accentWash))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -185,11 +185,11 @@ struct QuickRecordSheet: View {
             HStack(alignment: .center, spacing: 12) {
                 ZStack {
                     Circle()
-                        .fill(V371.Colors.tinted(V371.Colors.blue))
+                        .fill(V6Tokens.accentWash)
                         .frame(width: 44, height: 44)
                     Image(systemName: voice.isListening ? "mic.fill" : "exclamationmark.triangle.fill")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(voice.isListening ? V371.Colors.blue : V371.Colors.orange)
+                        .foregroundStyle(voice.isListening ? V6Tokens.accent : V371.Colors.orange)
                 }
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
@@ -213,7 +213,7 @@ struct QuickRecordSheet: View {
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .frame(width: 44, height: 44)
-                                .background(Circle().fill(V371.Colors.blue))
+                                .background(Circle().fill(V6Tokens.primaryButton))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("停止语音")
@@ -372,7 +372,7 @@ struct QuickRecordSheet: View {
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(
                 RoundedRectangle(cornerRadius: V371.Radius.control, style: .continuous)
-                    .fill(V371.Colors.blue)
+                    .fill(V6Tokens.primaryButton)
             )
             .contentShape(Rectangle())
         }

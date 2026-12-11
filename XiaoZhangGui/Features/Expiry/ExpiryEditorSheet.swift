@@ -84,7 +84,9 @@ struct ExpiryEditorSheet: View {
                     PhotoPickerField(imageData: imageData) { imageData = $0 }
                 }
             }
-            .tint(V371.Colors.blue)
+            .scrollContentBackground(.hidden)
+            .background(V6Tokens.canvas)
+            .tint(V6Tokens.accent)
             .navigationTitle(item == nil ? "新增临期商品" : "编辑临期商品")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

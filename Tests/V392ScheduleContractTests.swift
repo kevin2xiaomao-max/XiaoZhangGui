@@ -69,8 +69,8 @@ final class V392ScheduleContractTests: XCTestCase {
         XCTAssertTrue(schedule.contains("v6.schedule.day."))
         XCTAssertTrue(schedule.contains("V371AccessibilityID.todoAdd"))
         XCTAssertTrue(schedule.contains("V371AccessibilityID.scrollEndCalendar"))
-        // 状态色语义:收入绿点/待办蓝点仍在(金只接管「今日/选中/操作」,不碰状态色)。
-        XCTAssertTrue(schedule.contains("ScheduleEventDot(color: V371.Colors.green)"))
+        // 状态色语义:收入 ink 点/待办 accent 点仍在（视觉整改 P1-5）(金只接管「今日/选中/操作」,不碰状态色)。
+        XCTAssertTrue(schedule.contains("ScheduleEventDot(color: V6Tokens.ink)"))
         XCTAssertTrue(schedule.contains("ScheduleEventDot(color: V6Tokens.accent)"))
         XCTAssertTrue(schedule.contains("ScheduleEventDot(color: V371.Colors.orange)"))
     }

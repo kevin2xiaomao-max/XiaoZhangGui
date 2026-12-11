@@ -172,6 +172,9 @@ struct MoneyEditorSheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(V6Tokens.canvas)
+            .tint(V6Tokens.accent)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .scrollDismissesKeyboard(.interactively)

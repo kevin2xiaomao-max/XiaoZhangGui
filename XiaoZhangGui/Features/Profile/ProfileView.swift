@@ -557,7 +557,7 @@ private struct ShopEditSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(V371.Colors.canvas)
+            .background(V6Tokens.canvas)
             .tint(V6Tokens.accent)
             .navigationTitle("个人资料")
             .navigationBarTitleDisplayMode(.inline)
@@ -614,7 +614,7 @@ private struct GoalEditSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(V371.Colors.canvas)
+            .background(V6Tokens.canvas)
             .tint(V6Tokens.accent)
             .navigationTitle("月营业目标")
             .navigationBarTitleDisplayMode(.inline)
@@ -1216,7 +1216,7 @@ private struct VoiceSettingsSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(V371.Colors.canvas)
+            .background(V6Tokens.canvas)
             .tint(V6Tokens.accent)
             .navigationTitle("语音输入设置")
             .navigationBarTitleDisplayMode(.inline)

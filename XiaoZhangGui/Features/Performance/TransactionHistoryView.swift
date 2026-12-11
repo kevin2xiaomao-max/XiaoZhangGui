@@ -35,7 +35,7 @@ struct TransactionHistoryView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         // Quiet Atlas：交易记录画布（Native Minimal）。
-        .background(V5Tokens.canvas)
+        .background(V6Tokens.canvas)
         .safeAreaPadding(.bottom, 20)
         .accessibilityIdentifier(V371AccessibilityID.screenTransactions)
         .navigationTitle("全部交易")

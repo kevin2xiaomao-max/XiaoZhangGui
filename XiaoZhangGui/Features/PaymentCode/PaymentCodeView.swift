@@ -288,7 +288,7 @@ private struct PaymentCodeEditorSheet: View {
                 Section("名称") {
                     HStack(spacing: 10) {
                         TextField("收款码名称（如：店铺微信）", text: $name)
-                            .tint(V371.Colors.blue)
+                            .tint(V6Tokens.accent)
                         if !name.isEmpty {
                             Button { name = "" } label: {
                                 Image(systemName: "xmark.circle.fill")
@@ -319,7 +319,9 @@ private struct PaymentCodeEditorSheet: View {
                     }
                 }
             }
-            .tint(V371.Colors.blue)
+            .scrollContentBackground(.hidden)
+            .background(V6Tokens.canvas)
+            .tint(V6Tokens.accent)
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -394,14 +396,14 @@ private struct PaymentCodeEditorSheet: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .padding(.vertical, 12)
-                    .foregroundStyle(selected ? V371.Colors.blue : V371.Colors.textSecondary)
+                    .foregroundStyle(selected ? V6Tokens.accent : V371.Colors.textSecondary)
                     .background(
                         RoundedRectangle(cornerRadius: V371.Radius.tile, style: .continuous)
-                            .fill(selected ? V371.Colors.tinted(V371.Colors.blue) : V371.Colors.groupSecondary)
+                            .fill(selected ? V6Tokens.accentWash : V371.Colors.groupSecondary)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: V371.Radius.tile, style: .continuous)
-                            .strokeBorder(selected ? V371.Colors.blue.opacity(0.5) : V371.Colors.divider,
+                            .strokeBorder(selected ? V6Tokens.accent.opacity(0.5) : V371.Colors.divider,
                                           lineWidth: 1)
                     )
                     .contentShape(Rectangle())

@@ -213,16 +213,16 @@ struct VoiceView: View {
             action = { vm.stopListening() }; enabled = true
         case .idle, .error:
             title = vm.phase == .idle ? "开始说话" : "重试"
-            icon = "mic.fill"; tint = V371.Colors.blue
+            icon = "mic.fill"; tint = V6Tokens.primaryButton
             action = { vm.reset(); vm.beginListening() }; enabled = true
         case .textFallback:
-            title = "解析"; icon = "paperplane.fill"; tint = V371.Colors.blue
+            title = "解析"; icon = "paperplane.fill"; tint = V6Tokens.primaryButton
             action = { submitManual(vm) }; enabled = true
         case .recognized, .parsing:
-            title = QuickCaptureSemantic.processing; icon = "waveform"; tint = V371.Colors.blue
+            title = QuickCaptureSemantic.processing; icon = "waveform"; tint = V6Tokens.primaryButton
             action = {}; enabled = false
         case .preview, .saving:
-            title = ""; icon = ""; tint = V371.Colors.blue
+            title = ""; icon = ""; tint = V6Tokens.primaryButton
             action = {}; enabled = false
         }
         return Button {
@@ -316,7 +316,7 @@ struct VoiceView: View {
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(
                         Capsule(style: .continuous)
-                            .fill(V371.Colors.blue)
+                            .fill(V6Tokens.primaryButton)
                     )
                 }
                 .buttonStyle(.plain)
@@ -381,7 +381,7 @@ struct VoiceView: View {
         HStack(spacing: 8) {
             Image(systemName: icon)
                 .font(.caption)
-                .foregroundStyle(V371.Colors.blue)
+                .foregroundStyle(V6Tokens.tertiaryInk)
                 .frame(width: 18)
                 .accessibilityHidden(true)
             Text(label)
@@ -406,7 +406,7 @@ struct CompactVoiceWaveform: View {
             ForEach(0..<15, id: \.self) { index in
                 let height = computeHeight(index: index)
                 Capsule()
-                    .fill(V371.Colors.blue.opacity(0.7))
+                    .fill(V6Tokens.accent.opacity(0.7))
                     .frame(width: 2.5, height: height)
                     .animation(
                         reduceMotion ? nil : V371.Motion.emphasized
