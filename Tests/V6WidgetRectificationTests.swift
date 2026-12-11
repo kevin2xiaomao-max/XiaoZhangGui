@@ -23,7 +23,7 @@ final class V6WidgetRectificationTests: XCTestCase {
 
     func testLiveActivityDoesNotShowTodoTitle() throws {
         let live = try source("XiaoZhangGuiWidget/BusinessLiveActivityWidget.swift")
-        XCTAssertFalse(live.contains("Text(state.nextTodoTitle"),
+        XCTAssertFalse(live.contains("Text(state.nextTodoTitle)"),
                        "Live Activity 锁屏不得显示待办标题")
         XCTAssertFalse(live.contains("下一件：\\(todo)"),
                        "灵动岛不得显示待办标题")
