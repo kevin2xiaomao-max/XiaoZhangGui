@@ -236,10 +236,10 @@ struct PerformanceView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("本月营业额")
                 .font(V38PerformanceStyle.heroLabel)
-                .foregroundStyle(V6Tokens.passportInk2)
+                .foregroundStyle(V6Tokens.heroInk.opacity(0.72))
             Text(Fmt.money(header.month))
                 .font(V38PerformanceStyle.heroAmount)
-                .foregroundStyle(V6Tokens.passportInk)
+                .foregroundStyle(V6Tokens.heroInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.58)
                 .contentTransition(.numericText())
@@ -251,12 +251,9 @@ struct PerformanceView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        // Quiet Atlas：经营头卡改为 Atlas 藏青护照卡（与首页 Hero 同族，深浅两模同渐变）。
+        // V6 视觉整改 P0-1：经营头卡深墨绿纯色（与首页/启动/小组件同源），禁蓝紫渐变。
         .background(
-            LinearGradient(
-                colors: [V6Tokens.passportNavyTop, V6Tokens.passportNavyBottom],
-                startPoint: .topLeading, endPoint: .bottomTrailing
-            ),
+            V6Tokens.heroBackground,
             in: RoundedRectangle(cornerRadius: V6Tokens.Radius.passport, style: .continuous)
         )
         .accessibilityIdentifier("v38.performance.hero")
@@ -266,10 +263,10 @@ struct PerformanceView: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("今日")
                 .font(V371.Typography.rowSubtitle)
-                .foregroundStyle(V6Tokens.passportInk2)
+                .foregroundStyle(V6Tokens.heroInk.opacity(0.72))
             Text(Fmt.money(header.today))
                 .font(V38PerformanceStyle.secondaryAmount)
-                .foregroundStyle(V6Tokens.passportInk)
+                .foregroundStyle(V6Tokens.heroInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .contentTransition(.numericText())
@@ -303,12 +300,12 @@ struct PerformanceView: View {
                 Text("\(String(format: "%.1f", abs(change)))% 较昨日")
                     .font(V371.Typography.badge)
             }
-            .foregroundStyle(change >= 0 ? V6Tokens.greenInk : V6Tokens.dangerText)
+            .foregroundStyle(change >= 0 ? V6Tokens.brandGreen : V6Tokens.dangerText)
             .padding(.horizontal, 9)
             .padding(.vertical, 5)
             .background(
                 Capsule().fill(
-                    (change >= 0 ? V6Tokens.greenInk : V6Tokens.dangerText).opacity(0.04)
+                    V6Tokens.heroInk.opacity(0.12)
                 )
             )
         } else {

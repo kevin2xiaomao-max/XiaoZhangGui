@@ -71,7 +71,7 @@ struct AIProviderSettingsSheet: View {
                 SectionHeader("搜索 Provider") {
                     Text(searchConfigurationStatus)
                         .font(.caption)
-                        .foregroundStyle(searchConfigurationStatus == "已配置" ? V371.Colors.blue : V371.Colors.textTertiary)
+                        .foregroundStyle(searchConfigurationStatus == "已配置" ? V6Tokens.greenInk : V371.Colors.textTertiary)
                 }
                 Picker("搜索 Provider", selection: $draft.searchProviderSelection) {
                     ForEach(SearchProviderSelection.allCases, id: \.self) { provider in

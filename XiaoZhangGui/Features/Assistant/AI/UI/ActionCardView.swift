@@ -120,7 +120,7 @@ struct ActionCardView: View {
         case .failed: return V371.Colors.red
         case .executed: return V371.Colors.green
         case .duplicate, .cancelled: return V371.Colors.gray
-        default: return V371.Colors.blue
+        default: return V6Tokens.tertiaryInk
         }
     }
 
@@ -141,7 +141,7 @@ struct ActionCardView: View {
         case .executed: return V371.Colors.green
         case .duplicate, .cancelled: return V371.Colors.gray
         case .confirmed: return V371.Colors.orange
-        case .pending: return V371.Colors.blue
+        case .pending: return V6Tokens.tertiaryInk
         }
     }
 
@@ -236,11 +236,11 @@ struct ActionCardView: View {
                 } label: {
                     Label("修改", systemImage: "pencil")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(V371.Colors.blue)
+                        .foregroundStyle(V6Tokens.ink)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(
                             Capsule(style: .continuous)
-                                .fill(V371.Colors.tinted(V371.Colors.blue))
+                                .fill(V6Tokens.well)
                         )
                 }
                 .buttonStyle(.plain)

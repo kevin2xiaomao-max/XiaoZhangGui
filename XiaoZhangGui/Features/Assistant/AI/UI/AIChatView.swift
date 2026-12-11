@@ -344,7 +344,7 @@ struct AIChatView: View {
                     RoundedRectangle(cornerRadius: V371.Radius.tile, style: .continuous)
                         // V4.0 04 §6.2:用户气泡 #0A6ED1（原系统蓝白字对比仅 4.0，不达标）。
                         // V5 第 7 批：经 V5Tokens 转发引用，值零改动。
-                        .fill(V5Tokens.userBubble)
+                        .fill(V6Tokens.primaryButton)
                 )
                 .frame(maxWidth: 300, alignment: .trailing)
         } else {
@@ -357,7 +357,7 @@ struct AIChatView: View {
                     } label: {
                         Label("重试", systemImage: "arrow.clockwise")
                             .font(.caption)
-                            .foregroundStyle(V371.Colors.blue)
+                            .foregroundStyle(V6Tokens.accent)
                     }
                     .buttonStyle(.plain)
                     .frame(minHeight: 44)

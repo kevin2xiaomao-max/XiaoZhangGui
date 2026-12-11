@@ -9,7 +9,7 @@ import SwiftUI
 // ultraThinMaterial），取代原本地两档自绘背景；RT 档填充由统一表面的
 // secondarySystemBackground 承载（原本地实现为 V371.Colors.group，两者同为
 // 系统分组面语义，差异在统一表面定案内）；浮动阴影保留在本层外侧。
-// 发送按钮蓝经 V5Tokens.userBubble 转发（定案值 #0A6ED1 零改动）。
+// 发送按钮经 V6Tokens.primaryButton（视觉整改 P0-3）。
 
 struct ChatInputBar: View {
     @Binding var text: String
@@ -32,7 +32,7 @@ struct ChatInputBar: View {
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(V371.Colors.blue)
+                        .foregroundStyle(V6Tokens.ink2)
                         .frame(width: 44, height: 44)
                         .contentShape(Circle())
                 }
@@ -42,9 +42,9 @@ struct ChatInputBar: View {
                 Button(action: onVoice) {
                     Image(systemName: "mic.fill")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(voiceAvailable ? V371.Colors.blue : V371.Colors.textTertiary)
+                        .foregroundStyle(voiceAvailable ? V6Tokens.accent : V371.Colors.textTertiary)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(V371.Colors.tinted(V371.Colors.blue)))
+                        .background(Circle().fill(V6Tokens.accentWash))
                 }
                 .buttonStyle(.plain)
                 .disabled(!voiceAvailable)
@@ -61,7 +61,7 @@ struct ChatInputBar: View {
                             .fill(V371.Colors.group)
                             .overlay(
                                 RoundedRectangle(cornerRadius: V371.Radius.tile, style: .continuous)
-                                    .strokeBorder(focused ? V371.Colors.blue.opacity(0.5) : V371.Colors.divider, lineWidth: 1)
+                                    .strokeBorder(focused ? V6Tokens.accent.opacity(0.5) : V371.Colors.divider, lineWidth: 1)
                             )
                     )
                     .onSubmit(sendAndDismiss)
@@ -80,8 +80,8 @@ struct ChatInputBar: View {
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
                         .background(
-                            // V4.0:发送按钮与用户气泡同蓝 #0A6ED1（不可发送时仍灰）。
-                            Circle().fill(canSend ? V5Tokens.userBubble : V371.Colors.gray.opacity(0.35))
+                            // 发送按钮与用户气泡同为品牌绿 primaryButton（不可发送时灰）。
+                            Circle().fill(canSend ? V6Tokens.primaryButton : V371.Colors.gray.opacity(0.35))
                         )
                 }
                 .buttonStyle(.plain)

@@ -54,15 +54,15 @@ struct AppearanceSettingsView: View {
                 Image(systemName: icon).font(.headline)
                 Text(title).font(.caption.weight(.medium)).lineLimit(1)
             }
-            .foregroundStyle(selected ? V371.Colors.blue : V371.Colors.textSecondary)
+            .foregroundStyle(selected ? V6Tokens.accent : V371.Colors.textSecondary)
             .frame(maxWidth: .infinity, minHeight: 68)
             .background(
                 RoundedRectangle(cornerRadius: V371.Radius.control, style: .continuous)
-                    .fill(selected ? V371.Colors.tinted(V371.Colors.blue) : V371.Colors.group)
+                    .fill(selected ? V6Tokens.accentWash : V371.Colors.group)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: V371.Radius.control, style: .continuous)
-                    .strokeBorder(selected ? V371.Colors.blue.opacity(0.45) : V371.Colors.divider,
+                    .strokeBorder(selected ? V6Tokens.accent.opacity(0.45) : V371.Colors.divider,
                                   lineWidth: selected ? 1.5 : 1)
             )
             .contentShape(Rectangle())

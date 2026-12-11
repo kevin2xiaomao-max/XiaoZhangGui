@@ -85,7 +85,7 @@ struct ShortVoicePanel: View {
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(width: 66, height: 66)
-                        .background(Circle().fill(V371.Colors.blue))
+                        .background(Circle().fill(V6Tokens.primaryButton))
                 }
                 .buttonStyle(.plain)
                 .disabled(phase == .finalizing)
@@ -120,11 +120,11 @@ struct ShortVoicePanel: View {
                 } label: {
                     Label("填入文字", systemImage: "keyboard")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(V371.Colors.blue)
+                        .foregroundStyle(V6Tokens.accent)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(
                             Capsule(style: .continuous)
-                                .fill(V371.Colors.tinted(V371.Colors.blue))
+                                .fill(V6Tokens.accentWash)
                         )
                 }
                 .buttonStyle(.plain)

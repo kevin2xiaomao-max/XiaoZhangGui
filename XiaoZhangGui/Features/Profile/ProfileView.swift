@@ -187,9 +187,9 @@ struct ProfileView: View {
                 HStack(spacing: 12) {
                     Image(systemName: "storefront.fill")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(V371.Colors.blue)
+                        .foregroundStyle(V6Tokens.accent)
                         .frame(width: 44, height: 44)
-                        .background(V371.Colors.tinted(V371.Colors.blue), in: Circle())
+                        .background(V6Tokens.accentWash, in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(DisplayText.visible(settings.shopName, fallback: "我的小店"))
@@ -237,12 +237,12 @@ struct ProfileView: View {
 
     @ViewBuilder
     private var personalRows: some View {
-        WorkRow(icon: "circle.lefthalf.filled", iconColor: V371.Colors.blue,
+        WorkRow(icon: "circle.lefthalf.filled", iconColor: V6Tokens.tertiaryInk,
                 title: "显示模式", action: { themeDialog = true }) {
             valueTrailing(settings.themeModeLabel)
         }
         V371Divider()
-        WorkRow(icon: "paintpalette", iconColor: V371.Colors.blue,
+        WorkRow(icon: "paintpalette", iconColor: V6Tokens.tertiaryInk,
                 title: "外观", action: { appearanceSheet = true }) {
             valueTrailing(themeStore.accentTheme.displayName)
         }
@@ -266,7 +266,7 @@ struct ProfileView: View {
 
     @ViewBuilder
     private var businessRows: some View {
-        WorkRow(icon: "scope", iconColor: V371.Colors.blue,
+        WorkRow(icon: "scope", iconColor: V6Tokens.tertiaryInk,
                 title: "月营业目标", action: { goalDialog = true }) {
             valueTrailing(Fmt.groupedInt(monthlyGoal))
         }
@@ -279,7 +279,7 @@ struct ProfileView: View {
 
     @ViewBuilder
     private var toolRows: some View {
-        WorkRow(icon: "qrcode", iconColor: V371.Colors.blue,
+        WorkRow(icon: "qrcode", iconColor: V6Tokens.tertiaryInk,
                 title: "收款码", action: { showPaymentCodes = true }) {
             V371Chevron()
         }
@@ -291,7 +291,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 8) {
             SectionHeader("演示")
             GroupSurface {
-                SettingsToggleRow(icon: "wand.and.stars", iconColor: V371.Colors.blue,
+                SettingsToggleRow(icon: "wand.and.stars", iconColor: V6Tokens.tertiaryInk,
                                   title: "Demo Mode", isOn: $demo.isEnabled)
                 if demo.isEnabled {
                     Text("当前页面和 AI 使用演示数据，导入不会写入真实数据。")
@@ -353,7 +353,7 @@ struct ProfileView: View {
             V371Chevron()
         }
         V371Divider()
-        WorkRow(icon: "info.circle", iconColor: V371.Colors.blue,
+        WorkRow(icon: "info.circle", iconColor: V6Tokens.tertiaryInk,
                 title: "关于你的小掌柜", action: { aboutDialog = true }) {
             V371Chevron()
         }
@@ -522,7 +522,7 @@ private struct SettingsToggleRow: View {
             Spacer(minLength: 8)
             Toggle("", isOn: $isOn)
                 .labelsHidden()
-                .tint(V371.Colors.blue)
+                .tint(V6Tokens.accent)
                 .frame(minHeight: 44)
         }
         .padding(.horizontal, V371.Space.rowPadding)
@@ -551,14 +551,14 @@ private struct ShopEditSheet: View {
             Form {
                 Section {
                     TextField("店铺名称", text: $shopName)
-                        .tint(V371.Colors.blue)
+                        .tint(V6Tokens.accent)
                     TextField("店主称呼", text: $ownerName)
-                        .tint(V371.Colors.blue)
+                        .tint(V6Tokens.accent)
                 }
             }
             .scrollContentBackground(.hidden)
             .background(V371.Colors.canvas)
-            .tint(V371.Colors.blue)
+            .tint(V6Tokens.accent)
             .navigationTitle("个人资料")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -608,14 +608,14 @@ private struct GoalEditSheet: View {
                         TextField("目标金额", text: $text)
                             .font(V371.Typography.rowTitle)
                             .foregroundStyle(V371.Colors.textPrimary)
-                            .tint(V371.Colors.blue)
+                            .tint(V6Tokens.accent)
                             .keyboardType(.decimalPad)
                     }
                 }
             }
             .scrollContentBackground(.hidden)
             .background(V371.Colors.canvas)
-            .tint(V371.Colors.blue)
+            .tint(V6Tokens.accent)
             .navigationTitle("月营业目标")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -654,7 +654,7 @@ private struct ReminderSettingsSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     GroupSurface {
-                        SettingsToggleRow(icon: "bell", iconColor: V371.Colors.blue,
+                        SettingsToggleRow(icon: "bell", iconColor: V6Tokens.tertiaryInk,
                                           title: "待办提醒", isOn: $settings.todoReminderEnabled)
                         V371Divider()
                         SettingsToggleRow(icon: "clock.badge.exclamationmark", iconColor: V371.Colors.orange,
@@ -698,7 +698,7 @@ private struct ThemeChoiceSheet: View {
                     GroupSurface {
                         ForEach(Array(options.enumerated()), id: \.element.key) { index, option in
                             if index > 0 { V371Divider() }
-                            WorkRow(icon: option.icon, iconColor: V371.Colors.blue,
+                            WorkRow(icon: option.icon, iconColor: V6Tokens.tertiaryInk,
                                     title: option.label,
                                     action: {
                                         settings.themeMode = option.key
@@ -708,7 +708,7 @@ private struct ThemeChoiceSheet: View {
                                 if settings.themeMode == option.key {
                                     Image(systemName: "checkmark")
                                         .font(.system(size: 14, weight: .bold))
-                                        .foregroundStyle(V371.Colors.blue)
+                                        .foregroundStyle(V6Tokens.accent)
                                         .accessibilityHidden(true)
                                 }
                             }
@@ -767,7 +767,7 @@ private struct AccentThemeSheet: View {
                                     if themeStore.accentTheme == theme {
                                         Image(systemName: "checkmark")
                                             .font(.system(size: 14, weight: .bold))
-                                            .foregroundStyle(V371.Colors.blue)
+                                            .foregroundStyle(V6Tokens.ink)
                                             .accessibilityHidden(true)
                                     }
                                 }
@@ -843,7 +843,7 @@ private struct BackgroundThemeSheet: View {
                                     if themeStore.backgroundTheme == theme {
                                         Image(systemName: "checkmark")
                                             .font(.system(size: 14, weight: .bold))
-                                            .foregroundStyle(V371.Colors.blue)
+                                            .foregroundStyle(V6Tokens.accent)
                                             .accessibilityHidden(true)
                                     }
                                 }
@@ -899,7 +899,7 @@ private struct WallpaperSheet: View {
                     previewCard
                     GroupSurface {
                         PhotosPicker(selection: $selectedItem, matching: .images) {
-                            sourceRow(icon: "photo.on.rectangle", iconColor: V371.Colors.blue, title: "从相册选择")
+                            sourceRow(icon: "photo.on.rectangle", iconColor: V6Tokens.tertiaryInk, title: "从相册选择")
                         }
                         .buttonStyle(.plain)
                         .disabled(processing)
@@ -907,7 +907,7 @@ private struct WallpaperSheet: View {
                         Button {
                             showFileImporter = true
                         } label: {
-                            sourceRow(icon: "folder", iconColor: V371.Colors.blue, title: "从文件选择")
+                            sourceRow(icon: "folder", iconColor: V6Tokens.tertiaryInk, title: "从文件选择")
                         }
                         .buttonStyle(.plain)
                         .disabled(processing)
@@ -1017,7 +1017,7 @@ private struct WallpaperSheet: View {
             GroupSurface {
                 ForEach(Array(WallpaperEffect.allCases.enumerated()), id: \.element.rawValue) { index, effect in
                     if index > 0 { V371Divider() }
-                    WorkRow(icon: effectIcon(effect), iconColor: V371.Colors.blue,
+                    WorkRow(icon: effectIcon(effect), iconColor: V6Tokens.tertiaryInk,
                             title: effectLabel(effect),
                             action: {
                                 themeStore.updateWallpaperOptions(effect: effect, maskStrength: themeStore.wallpaper.maskStrength)
@@ -1026,7 +1026,7 @@ private struct WallpaperSheet: View {
                         if themeStore.wallpaper.effect == effect {
                             Image(systemName: "checkmark")
                                 .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(V371.Colors.blue)
+                                .foregroundStyle(V6Tokens.accent)
                                 .accessibilityHidden(true)
                         }
                     }
@@ -1041,7 +1041,7 @@ private struct WallpaperSheet: View {
             GroupSurface {
                 ForEach(Array(WallpaperMaskStrength.allCases.enumerated()), id: \.element.rawValue) { index, mask in
                     if index > 0 { V371Divider() }
-                    WorkRow(icon: maskIcon(mask), iconColor: V371.Colors.blue,
+                    WorkRow(icon: maskIcon(mask), iconColor: V6Tokens.tertiaryInk,
                             title: maskLabel(mask),
                             action: {
                                 themeStore.updateWallpaperOptions(effect: themeStore.wallpaper.effect, maskStrength: mask)
@@ -1050,7 +1050,7 @@ private struct WallpaperSheet: View {
                         if themeStore.wallpaper.maskStrength == mask {
                             Image(systemName: "checkmark")
                                 .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(V371.Colors.blue)
+                                .foregroundStyle(V6Tokens.accent)
                                 .accessibilityHidden(true)
                         }
                     }
@@ -1217,7 +1217,7 @@ private struct VoiceSettingsSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(V371.Colors.canvas)
-            .tint(V371.Colors.blue)
+            .tint(V6Tokens.accent)
             .navigationTitle("语音输入设置")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1244,9 +1244,9 @@ private struct AboutSheet: View {
                     Spacer(minLength: 24)
                     Image(systemName: "storefront")
                         .font(.system(size: 30, weight: .semibold))
-                        .foregroundStyle(V371.Colors.blue)
+                        .foregroundStyle(V6Tokens.accent)
                         .frame(width: 72, height: 72)
-                        .background(V371.Colors.tinted(V371.Colors.blue), in: Circle())
+                        .background(V6Tokens.accentWash, in: Circle())
                         .accessibilityHidden(true)
                     Text("你的小掌柜")
                         .font(V371.Typography.sectionTitle)
@@ -1272,7 +1272,7 @@ private struct AboutSheet: View {
                                     Spacer()
                                     V371Chevron()
                                 }
-                                .foregroundStyle(V371.Colors.blue)
+                                .foregroundStyle(V6Tokens.accent)
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -1341,7 +1341,7 @@ private struct ReleaseNotesSheet: View {
                                     HStack(spacing: 7) {
                                         Image(systemName: section.icon)
                                             .font(.system(size: 13, weight: .semibold))
-                                            .foregroundStyle(V371.Colors.blue)
+                                            .foregroundStyle(V6Tokens.accent)
                                             .accessibilityHidden(true)
                                         Text(section.title)
                                             .font(V371.Typography.rowTitle)
