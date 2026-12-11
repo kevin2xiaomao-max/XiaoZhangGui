@@ -54,7 +54,8 @@ enum BackupService {
             expenses: expenses,
             expiryItems: expiryItems,
             customers: customers,
-            goods: goods
+            goods: goods,
+            grossMarginEnabledDay: AppSettings.shared.grossMarginEnabledDay
         )
     }
 
@@ -67,7 +68,8 @@ enum BackupService {
         expiryItems: [ExpiryItem],
         customers: [CustomerRequest],
         goods: [Goods],
-        exportedAt: Date = Date()
+        exportedAt: Date = Date(),
+        grossMarginEnabledDay: Date? = nil
     ) throws -> Data {
         var records: [[String: Any]] = []
 
@@ -186,12 +188,17 @@ enum BackupService {
             records.append(d)
         }
 
-        let payload: [String: Any] = [
+        var payload: [String: Any] = [
             "app": appName,
             "version": formatVersion,
             "exportedAt": millis(exportedAt),
             "records": records,
         ]
+        // V6 毛利 B 案：启用日随备份往返（顶层可选字段，旧版忽略，
+        // formatVersion 不变）；恢复时取较早者，换机不丢统计起点。
+        if let grossMarginEnabledDay {
+            payload["grossMarginEnabledDay"] = millis(grossMarginEnabledDay)
+        }
         return try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys])
     }
 
@@ -549,6 +556,10 @@ enum BackupService {
         let customers = try? context.fetch(FetchDescriptor<CustomerRequest>())
         customers?.forEach { NotificationManager.rescheduleCustomer($0) }
 
+        if let enabledMillis = (payload["grossMarginEnabledDay"] as? NSNumber)?.doubleValue {
+            AppSettings.shared.adoptGrossMarginEnabledDay(
+                Date(timeIntervalSince1970: enabledMillis / 1000))
+        }
         SnapshotSyncManager.refreshAll(context: context)
         return RestoreResult(inserted: inserted, skipped: skipped, failed: failed,
                              insertedByType: insertedByType, skippedByType: skippedByType)
