@@ -32,6 +32,7 @@ struct HomeView: View {
     @Bindable private var demo = DemoMode.shared
     @Query private var todos: [Todo]
     @Query private var performances: [Performance]
+    @Query private var expenses: [Expense]
     @Query private var expiryItems: [ExpiryItem]
     @Query private var customers: [CustomerRequest]
     // V3.9.2 PR-I:快捷行删除后首页已无备忘消费点,移除死查询(每次 body 白拉全表);
@@ -293,7 +294,7 @@ struct HomeView: View {
                     Text("\(count) 笔收入")
                         .font(.footnote.monospacedDigit())
                         .foregroundStyle(V6Tokens.ink2)
-                    Text("本月 ¥\(WeekCapsuleBars.fullAmount(agg.monthRevenue))")
+                    Text(monthMarginText(agg))
                         .font(.footnote.monospacedDigit())
                         .foregroundStyle(V6Tokens.ink2)
                 }
@@ -305,6 +306,20 @@ struct HomeView: View {
         .accessibilityLabel("\(isToday ? "今日" : WeekCapsuleBars.dayLabel(selectedDay))营业额 \(WeekCapsuleBars.fullAmount(amount)) 元，\(count) 笔收入")
         .accessibilityHint("打开经营页")
         .accessibilityIdentifier("v38.home.hero")
+    }
+
+    /// Hero 副行：毛利启用后显示本月毛利（B 案口径），未启用显示本月营业额。
+    private func monthMarginText(_ agg: HomeAggregates) -> String {
+        guard let enabledDay = settings.grossMarginEnabledDay else {
+            return "本月 ¥\(WeekCapsuleBars.fullAmount(agg.monthRevenue))"
+        }
+        let summary = GrossMarginAggregation.summary(
+            performances: performances,
+            expenses: expenses,
+            range: (Date().startOfMonth, Date().endOfDay),
+            enabledDay: enabledDay
+        )
+        return "本月毛利 ¥\(WeekCapsuleBars.fullAmount(summary.grossMargin))"
     }
 
     // MARK: - V6 · 周胶囊柱 + 日期条带（批 A 组件）

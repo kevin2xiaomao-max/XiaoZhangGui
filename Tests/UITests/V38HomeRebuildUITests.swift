@@ -116,7 +116,8 @@ final class V38HomeRebuildUITests: XCTestCase {
             "「快速操作」面板标题不得在首页出现"
         )
 
-        // 固定顺序：日期 Header → 今日经营 Hero → 问小掌柜 → 今日事项。
+        // V6 固定顺序：日期 Header → Revenue Hero → 今日事项 → 问小掌柜
+        //（晨报/AI 收至首屏之后，2026-12-10 批准原型）。
         let dateLine = app.staticTexts["今日经营一览"]
         XCTAssertTrue(dateLine.waitForExistence(timeout: 10), "日期 Header 未渲染")
         let hero = element("v38.home.hero")
@@ -126,8 +127,8 @@ final class V38HomeRebuildUITests: XCTestCase {
         let mattersHeader = app.staticTexts["今日事项"]
         XCTAssertTrue(mattersHeader.waitForExistence(timeout: 5), "今日事项标题未渲染")
         XCTAssertLessThan(dateLine.frame.minY, hero.frame.minY, "日期 Header 必须在营业额 Hero 之上")
-        XCTAssertLessThan(hero.frame.minY, ai.frame.minY, "营业额 Hero 必须在问小掌柜之上")
-        XCTAssertLessThan(ai.frame.minY, mattersHeader.frame.minY, "问小掌柜必须在今日事项之上")
+        XCTAssertLessThan(hero.frame.minY, mattersHeader.frame.minY, "营业额 Hero 必须在今日事项之上")
+        XCTAssertLessThan(mattersHeader.frame.minY, ai.frame.minY, "今日事项必须在问小掌柜之上")
     }
 
     // MARK: - Revenue Hero 真实金额（非占位）
@@ -137,12 +138,24 @@ final class V38HomeRebuildUITests: XCTestCase {
         XCTAssertTrue(waitForElement("v38.home.hero", timeout: 10))
         // Hero 的 accessibilityLabel 包含真实金额（"今日营业额 ¥..."）
         let label = hero.label
-        // V3.9 新 Hero 文案更紧凑（“今日 ¥680”），但本月/今日金额与目标数据点齐全；
-        // 断言数据点本身，而非旧 Hero 的完整措辞。
-        XCTAssertTrue(label.contains("本月营业额"), "Hero 缺少本月营业额标题：\(label)")
-        XCTAssertTrue(label.contains("今日 ¥"), "Hero 缺少今日营业额：\(label)")
+        // V6 Revenue Hero：今日营业额为第一焦点，断言数据点本身。
+        XCTAssertTrue(label.contains("今日营业额"), "Hero 缺少今日营业额：\(label)")
+        XCTAssertTrue(label.contains("元"), "Hero 缺少金额单位：\(label)")
         // 不得是 Mockup 中的占位 "¥ —"
         XCTAssertFalse(label.contains("¥ —") || label.contains("¥-"), "Hero 显示占位金额而非真实数据：\(label)")
+    }
+
+    // MARK: - V6 周胶囊柱/日期条带/记一笔 CTA
+
+    func testV6WeekBarsDateStripAndRecordCTA() {
+        XCTAssertTrue(waitForElement("v6.home.weekbar.6", timeout: 10), "周胶囊柱未渲染")
+        XCTAssertTrue(waitForElement("v6.home.datestrip.6", timeout: 5), "日期条带未渲染")
+        XCTAssertTrue(waitForElement("v6.home.recordCTA", timeout: 5), "记一笔 CTA 未渲染")
+        // 点选前一天，Hero 仍可达（选中日切换不崩溃、不丢结构）。
+        element("v6.home.datestrip.5").tap()
+        XCTAssertTrue(waitForElement("v38.home.hero", timeout: 5), "切换日期后 Hero 未渲染")
+        element("v6.home.datestrip.6").tap()
+        XCTAssertTrue(waitForElement("v38.home.hero", timeout: 5), "切回今日后 Hero 未渲染")
     }
 
     // MARK: - Light/Dark 截图（CI 产物）
