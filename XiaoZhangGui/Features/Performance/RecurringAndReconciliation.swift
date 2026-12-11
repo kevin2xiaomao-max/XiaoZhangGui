@@ -96,12 +96,17 @@ enum RecurringEngine {
                     importSource: "周期记账"
                 ))
             case .expense:
-                context.insert(Expense(
+                let category = rule.title.isEmpty ? "其他" : rule.title
+                let expense = Expense(
                     amount: rule.amount,
-                    category: rule.title.isEmpty ? "其他" : rule.title,
+                    category: category,
                     note: "周期记账",
                     date: now
-                ))
+                )
+                // V6 毛利 B 案：周期支出按标题映射分类标签，未知保持未分类。
+                expense.tags = GrossMarginTagging.applying(
+                    GrossMarginTagging.defaultKind(forCategory: category), to: [])
+                context.insert(expense)
             }
             generated.insert(generationKey(rule: rule, monthKey: key))
         }

@@ -66,6 +66,30 @@ final class AppSettings {
     var faceIDLockEnabled: Bool {
         didSet { ud.set(faceIDLockEnabled, forKey: "face_id_lock_enabled") }
     }
+    /// V6 毛利（B 案）：统计启用日（当日 0 点 epoch，0 = 未启用）。
+    /// 历史支出不回填，启用日前记录不纳入毛利口径。
+    var grossMarginEnabledDayEpoch: Double {
+        didSet { ud.set(grossMarginEnabledDayEpoch, forKey: "gross_margin_enabled_day") }
+    }
+    var grossMarginEnabledDay: Date? {
+        grossMarginEnabledDayEpoch > 0
+            ? Date(timeIntervalSince1970: grossMarginEnabledDayEpoch) : nil
+    }
+    /// 首次启用时写入启用日（幂等，已启用不改）。
+    @discardableResult
+    func ensureGrossMarginEnabledDay(now: Date = Date(),
+                                     calendar: Calendar = .current) -> Date {
+        if let existing = grossMarginEnabledDay { return existing }
+        let day = calendar.startOfDay(for: now)
+        grossMarginEnabledDayEpoch = day.timeIntervalSince1970
+        return day
+    }
+    /// 备份恢复时采用更早的启用日（换机不丢统计起点）。
+    func adoptGrossMarginEnabledDay(_ day: Date, calendar: Calendar = .current) {
+        let candidate = calendar.startOfDay(for: day)
+        if let existing = grossMarginEnabledDay, existing <= candidate { return }
+        grossMarginEnabledDayEpoch = candidate.timeIntervalSince1970
+    }
     // P1-4：旧 appThemeName（app_theme_name）属性已删除。
     // 主题唯一入口是 ThemeStore；旧 key 的一次性迁移在 ThemeStore.init 完成（T26）。
 
@@ -84,6 +108,7 @@ final class AppSettings {
         hasCompletedOnboarding = ud.object(forKey: "onboarding_completed") as? Bool ?? false
         monthlyExpenseBudget = ud.object(forKey: "monthly_expense_budget") as? Double ?? 0
         faceIDLockEnabled = ud.object(forKey: "face_id_lock_enabled") as? Bool ?? false
+        grossMarginEnabledDayEpoch = ud.object(forKey: "gross_margin_enabled_day") as? Double ?? 0
     }
 
     /// 月目标读取顺序（V3.8 P0-A2）：

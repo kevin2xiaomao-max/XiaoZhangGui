@@ -36,6 +36,10 @@ struct MoneyEditorSheet: View {
     @State private var category = "其他"
     @State private var date = Date()
     @State private var incomeSource: IncomeSource = .store
+    /// V6 毛利 B 案：支出性质（成本类计入毛利，经营类计入净额）。
+    @State private var costKind: ExpenseCostKind = .operating
+    @State private var costKindTouched = false
+    @State private var tagsText = ""
     @State private var saveError: String?
     @State private var showDiscardAlert = false
 
@@ -45,6 +49,7 @@ struct MoneyEditorSheet: View {
         switch mode {
         case .new:
             return !amountText.isEmpty || !note.isEmpty || category != "其他" || incomeSource != .store
+                || costKindTouched || !tagsText.isEmpty
         case .editPerformance(let p):
             return amountText != (p.amount == p.amount.rounded(.towardZero) ? String(Int(p.amount)) : String(p.amount))
                 || note != p.note || !Calendar.current.isDate(date, inSameDayAs: p.date)
@@ -53,6 +58,9 @@ struct MoneyEditorSheet: View {
             return amountText != (e.amount == e.amount.rounded(.towardZero) ? String(Int(e.amount)) : String(e.amount))
                 || note != e.note || category != e.category
                 || !Calendar.current.isDate(date, inSameDayAs: e.date)
+                || costKind != (GrossMarginTagging.kind(of: e)
+                    ?? GrossMarginTagging.defaultKind(forCategory: e.category) ?? .operating)
+                || tagsText != e.tags.filter { !GrossMarginTagging.reservedTags.contains($0) }.joined(separator: ",")
         }
     }
 
@@ -132,6 +140,26 @@ struct MoneyEditorSheet: View {
                             ForEach(expenseCategories, id: \.self) { Text($0) }
                         }
                         .pickerStyle(.segmented)
+                        .onChange(of: category) { _, newValue in
+                            // 默认跟随分类；用户手动拨动后不再联动覆盖。
+                            if !costKindTouched {
+                                costKind = GrossMarginTagging.defaultKind(forCategory: newValue) ?? .operating
+                            }
+                        }
+                    }
+                    Section {
+                        Picker("支出性质", selection: $costKind) {
+                            ForEach(ExpenseCostKind.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("v6.moneyEditor.costKind")
+                        .onChange(of: costKind) { _, _ in costKindTouched = true }
+                        TextField("标签（选填，逗号分隔）", text: $tagsText)
+                            .accessibilityIdentifier("v6.moneyEditor.tags")
+                    } header: {
+                        Text("毛利分类")
+                    } footer: {
+                        Text("成本类（如进货）计入毛利；房租、水电、人工等经营类计入经营净额。")
                     }
                 }
 
@@ -197,6 +225,11 @@ struct MoneyEditorSheet: View {
             note = e.note
             category = e.category
             date = e.date
+            // 未分类历史支出给出可见默认，保存时才写入（用户确认，非静默回填）。
+            costKind = GrossMarginTagging.kind(of: e)
+                ?? GrossMarginTagging.defaultKind(forCategory: e.category) ?? .operating
+            tagsText = e.tags.filter { !GrossMarginTagging.reservedTags.contains($0) }
+                .joined(separator: ",")
         }
     }
 
@@ -213,7 +246,12 @@ struct MoneyEditorSheet: View {
                         incomeSource: incomeSource
                     )
                 } else {
-                    try ExpenseRepository(context: context).add(amount: amount, category: category, note: note, date: date)
+                    try ExpenseRepository(context: context).add(
+                        amount: amount, category: category, note: note, date: date,
+                        costKind: costKind,
+                        tags: Tagging.parseInput(tagsText).filter {
+                            !GrossMarginTagging.reservedTags.contains($0)
+                        })
                 }
             case .editPerformance(let p):
                 p.amount = amount
@@ -227,6 +265,11 @@ struct MoneyEditorSheet: View {
                 e.note = note
                 e.category = category
                 e.date = date
+                e.tags = GrossMarginTagging.applying(
+                    costKind,
+                    to: Tagging.parseInput(tagsText).filter {
+                        !GrossMarginTagging.reservedTags.contains($0)
+                    })
                 try ExpenseRepository(context: context).update(e)
             }
             Haptic.success()

@@ -19,7 +19,8 @@ enum BusinessCSVExporter {
                 String(format: "%.2f", p.amount),
                 escape(p.incomeSource.isEmpty ? IncomeSource.from(performance: p).rawValue : p.incomeSource),
                 escape(p.paymentMethod),
-                escape(p.note)
+                escape(p.note),
+                ""
             ].joined(separator: ",")))
         }
         for e in expenses {
@@ -29,11 +30,12 @@ enum BusinessCSVExporter {
                 String(format: "%.2f", e.amount),
                 escape(e.category),
                 escape(e.tags.joined(separator: " ")),
-                escape(e.note)
+                escape(e.note),
+                GrossMarginTagging.kind(of: e)?.rawValue ?? "未分类"
             ].joined(separator: ",")))
         }
         rows.sort { $0.date > $1.date }
-        let header = "日期,类型,金额,分类/来源,支付方式/标签,备注"
+        let header = "日期,类型,金额,分类/来源,支付方式/标签,备注,支出性质"
         return "\u{FEFF}" + ([header] + rows.map(\.line)).joined(separator: "\n") + "\n"
     }
 

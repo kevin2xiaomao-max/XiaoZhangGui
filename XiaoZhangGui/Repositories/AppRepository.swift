@@ -171,10 +171,18 @@ struct PerformanceRepository {
 struct ExpenseRepository {
     let context: ModelContext
 
-    func add(amount: Double, category: String = "其他", note: String = "", date: Date = Date()) throws {
-        context.insert(Expense(amount: amount, category: category, note: note, date: date))
+    /// V6 毛利 B 案：分类默认值唯一收口。costKind 为 nil 时按分类推导，
+    /// 仍为 nil 则不打保留标签（未分类，聚合不猜）。返回实际落定分类。
+    @discardableResult
+    func add(amount: Double, category: String = "其他", note: String = "", date: Date = Date(),
+             costKind: ExpenseCostKind? = nil, tags: [String] = []) throws -> ExpenseCostKind? {
+        let expense = Expense(amount: amount, category: category, note: note, date: date)
+        let resolved = costKind ?? GrossMarginTagging.defaultKind(forCategory: category)
+        expense.tags = GrossMarginTagging.applying(resolved, to: tags)
+        context.insert(expense)
         try context.save()
         SnapshotSyncManager.scheduleDebouncedRefresh(context: context)
+        return resolved
     }
 
     func update(_ expense: Expense) throws {

@@ -92,6 +92,7 @@ struct PerformanceView: View {
                 sourcesSection
                 goalSection(header)
                 budgetSection
+                grossMarginSection
                 netSection
                 reconciliationSection
                 recurringSection
@@ -629,7 +630,84 @@ struct PerformanceView: View {
         return "本月时间过了 \(monthPct)%，还剩 \(Fmt.money(pace.remaining))"
     }
 
-    // MARK: V6 Phase 3 · 经营净额与分组对比（既有 net 口径；毛利口径待裁决）
+    // MARK: V6 毛利分析（B 案：收入 − 成本类支出；同期净额并列）
+
+    private var grossMarginSection: some View {
+        let enabledDay = settings.grossMarginEnabledDay ?? Date().startOfDay
+        let summary = GrossMarginAggregation.summary(
+            performances: performances,
+            expenses: expenses,
+            range: (Date().startOfMonth, Date().endOfDay),
+            enabledDay: enabledDay
+        )
+        let rateText = summary.grossMarginRate.map { String(format: "%.1f%%", $0 * 100) } ?? "—"
+        return VStack(alignment: .leading, spacing: 12) {
+            V38HomeSectionHeader(title: "毛利分析")
+            GroupSurface {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("本月毛利")
+                            .font(V371.Typography.rowSubtitle)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
+                        Spacer(minLength: 8)
+                        Text(Fmt.money(summary.grossMargin))
+                            .font(V371.Typography.rowTitle)
+                            .foregroundStyle(summary.grossMargin >= 0 ? V6Tokens.ink : V6Tokens.dangerText)
+                            .monospacedDigit()
+                        Text("毛利率 \(rateText)")
+                            .font(V371.Typography.rowSubtitle)
+                            .foregroundStyle(V6Tokens.accent)
+                            .monospacedDigit()
+                    }
+                    Text("收入 \(Fmt.money(summary.revenue)) − 成本类支出 \(Fmt.money(summary.costExpense))")
+                        .font(V371.Typography.rowSubtitle)
+                        .foregroundStyle(V6Tokens.tertiaryInk)
+                    V371Divider(leading: 0)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("同期经营净额")
+                            .font(V371.Typography.rowSubtitle)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
+                        Spacer(minLength: 8)
+                        Text(Fmt.money(summary.net))
+                            .font(V371.Typography.rowTitle)
+                            .foregroundStyle(summary.net >= 0 ? V6Tokens.ink : V6Tokens.dangerText)
+                            .monospacedDigit()
+                    }
+                    if !summary.isConclusive {
+                        Text("样本积累中 \(summary.sampleDays)/8 天，暂不下结论。")
+                            .font(V371.Typography.badge)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
+                    }
+                    if summary.unclassifiedExpense > 0 {
+                        Text("另有未分类支出 \(Fmt.money(summary.unclassifiedExpense)) 未计入成本，毛利可能偏高，可在记录中补判成本/经营。")
+                            .font(V371.Typography.badge)
+                            .foregroundStyle(V6Tokens.dangerText)
+                    }
+                    if !summary.hasCostRecorded && summary.revenue > 0 {
+                        Text("本期尚无成本类支出记录，毛利暂按收入全额估算。")
+                            .font(V371.Typography.badge)
+                            .foregroundStyle(V6Tokens.tertiaryInk)
+                    }
+                    Text("按期间进货成本估算，非单品成本核算。毛利自 \(Self.monthDayText(enabledDay)) 启用统计，启用日前记录不纳入。")
+                        .font(V371.Typography.badge)
+                        .foregroundStyle(V6Tokens.tertiaryInk)
+                }
+                .padding(V371.Space.rowPadding)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("本月毛利 \(Fmt.money(summary.grossMargin))，毛利率 \(rateText)，同期经营净额 \(Fmt.money(summary.net))。按期间进货成本估算。")
+            .accessibilityIdentifier("v6.performance.grossMargin")
+        }
+    }
+
+    private static func monthDayText(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.dateFormat = "M月d日"
+        return formatter.string(from: date)
+    }
+
+    // MARK: V6 Phase 3 · 经营净额与分组对比（既有 net 口径；毛利见上节 B 案）
 
     private var netSection: some View {
         let daily = BusinessAggregation.dailyNet(performances: performances, expenses: expenses, days: 60)

@@ -109,6 +109,11 @@ struct RootView: View {
         }
         .onAppear {
             appLock.lockIfEnabled(enabled: settings.faceIDLockEnabled, isUITestMode: UITestMode.isEnabled)
+            // V6 毛利 B 案：首次进入写入统计启用日（UI 测试模式不写，
+            // 避免污染测试数据口径）；历史记录不回填。
+            if !UITestMode.isEnabled {
+                settings.ensureGrossMarginEnabledDay()
+            }
             // UI 测试专用复位（DEBUG 门，Release 恒 false，见
             // LaunchExperienceOptions）：先清完成标记再做展示决策。
             if LaunchExperienceOptions.shouldResetOnboardingForUITest {
