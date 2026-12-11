@@ -45,7 +45,6 @@ struct AgentEnvironment: Sendable {
     let pending: any PendingActionStoring
     let gate: WriteGate
     let tier: ModelTier
-    let weatherService: WeatherService?
     let capabilityRouter: AICapabilityRouter
     let urlReadingCapability: URLReadingCapability
     let webSearchCapability: WebSearchCapability
@@ -64,7 +63,6 @@ struct AgentEnvironment: Sendable {
         pending: any PendingActionStoring,
         gate: WriteGate,
         tier: ModelTier,
-        weatherService: WeatherService? = nil,
         capabilityRouter: AICapabilityRouter = AICapabilityRouter(),
         urlReadingCapability: URLReadingCapability = URLReadingCapability(),
         webSearchCapability: WebSearchCapability = WebSearchCapability(),
@@ -82,7 +80,6 @@ struct AgentEnvironment: Sendable {
         self.pending = pending
         self.gate = gate
         self.tier = tier
-        self.weatherService = weatherService
         self.capabilityRouter = capabilityRouter
         self.urlReadingCapability = urlReadingCapability
         self.webSearchCapability = webSearchCapability
@@ -111,8 +108,7 @@ struct AgentEnvironment: Sendable {
             conversation: conversation,
             pending: pending,
             gate: .preview,
-            tier: .freeFirst,
-            weatherService: nil
+            tier: .freeFirst
         )
     }
 
@@ -128,7 +124,6 @@ struct AgentEnvironment: Sendable {
         journal: any ExecutionJournaling,
         modelRouter: any ModelRouting = FreeFirstModelRouter(),
         tier: ModelTier = .freeFirst,
-        weatherService: WeatherService? = WeatherService(provider: WeatherAPIProvider(configuration: .current())),
         webSearchCapability: WebSearchCapability = WebSearchCapability(),
         visionCapability: VisionCapability = VisionCapability(),
         documentCapability: DocumentCapability = DocumentCapability(),
@@ -156,7 +151,6 @@ struct AgentEnvironment: Sendable {
             pending: pending,
             gate: .live,
             tier: tier,
-            weatherService: weatherService,
             webSearchCapability: webSearchCapability,
             visionCapability: visionCapability,
             documentCapability: documentCapability
@@ -170,11 +164,6 @@ final class AgentCore {
     private let toolDefinitions = ToolCatalog.definitions()
     /// Free First 第一道：高置信本地规则直接出卡 / 追问（0 Token）
     private let localParser = LocalBusinessParser()
-
-    /// P0-1：没有天气工具时的固定回复（必须包含「当前无法查询实时天气」原义）
-    private static let weatherUnsupportedText =
-        "当前无法查询实时天气，这个版本还没有接入天气查询。你可以在首页顶部查看本地天气；"
-        + "店里的经营数据（营业额、待办、备忘、配送）随时可以直接问我。"
 
     init(_ env: AgentEnvironment) {
         self.env = env
@@ -424,20 +413,6 @@ final class AgentCore {
                 BusinessAnswerComposer.answer(for: kind, context: scoped),
                 userMessage: userMessage)
 
-        case .weatherQuery:
-            guard let weatherService = env.weatherService else {
-                return try await appendAssistant(Self.weatherUnsupportedText, userMessage: userMessage)
-            }
-            do {
-                let forecast = try await weatherService.forecast(days: 3)
-                return try await appendAssistant(
-                    WeatherSkill.answer(for: workingText, forecast: forecast), userMessage: userMessage)
-            } catch WeatherServiceError.notConfigured {
-                return try await appendAssistant("天气服务暂未配置，首页天气入口仍可查看本地缓存。", userMessage: userMessage)
-            } catch {
-                return try await appendAssistant("暂时拿不到天气预报，请稍后再试；如果看到缓存，数据可能不是最新。", userMessage: userMessage)
-            }
-
         case .goodsQuery(let query):
             let matches = await env.contextProvider.goods(named: query)
             switch GoodsLookupSkill.lookup(query, in: matches) {
@@ -512,7 +487,7 @@ final class AgentCore {
             case .businessAction: return .toolCall
             case .businessQuery: return .businessAnswer
             case .localZeroToken: return .simpleExtraction
-            case .worldChat, .weatherQuery: return .chat
+            case .worldChat: return .chat
             case .goodsQuery: return .businessAnswer
             case .businessInsight: return .businessAnswer
             case .globalSearch: return .businessAnswer

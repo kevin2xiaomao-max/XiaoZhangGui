@@ -85,7 +85,7 @@ final class RepositoryBusinessContextReader: BusinessContextProviding {
 
             let input = BusinessAssistantInput(
                 now: now, monthGoal: 0, performances: revenues, expenses: expenses,
-                todos: todos, memos: memos, customers: customers, expiryItems: expiry, weather: nil)
+                todos: todos, memos: memos, customers: customers, expiryItems: expiry)
             let localSummary = await BusinessAssistantEngine().analyze(input).summary.text
             let periodParser = BusinessPeriodParser()
             let periods: [BusinessPeriod] = [.today, .yesterday, .lastSevenDays, .thisWeek, .lastWeek, .thisMonth, .lastMonth, .lastThreeMonths, .lastSixMonths, .thisMonthComparedWithLastMonth, .lastThreeMonthsComparedWithThisMonth]

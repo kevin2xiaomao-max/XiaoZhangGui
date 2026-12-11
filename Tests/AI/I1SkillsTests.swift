@@ -2,45 +2,6 @@ import XCTest
 @testable import XiaoZhangGui
 
 final class I1SkillsTests: XCTestCase {
-    func testTomorrowWeatherIsWeatherQueryAndNeverCreatesActionCard() {
-        let intent = IntentRouter().classify("明天恩平天气怎么样")
-        guard case .weatherQuery = intent else {
-            return XCTFail("明天天气必须优先路由为 weatherQuery")
-        }
-    }
-
-    func testWeatherSkillUsesForecastAndMarksStaleData() {
-        let forecast = WeatherForecast(
-            city: "恩平",
-            days: [
-                WeatherDayForecast(offset: 0, date: Date(), minTemperature: 24, maxTemperature: 31, precipitationProbability: 0.2, condition: "多云", isStale: true),
-                WeatherDayForecast(offset: 1, date: Date().addingTimeInterval(86_400), minTemperature: 23, maxTemperature: 29, precipitationProbability: 0.7, condition: "小雨", isStale: true)
-            ],
-            fetchedAt: Date(),
-            isStale: true
-        )
-
-        let reply = WeatherSkill.answer(for: "明天恩平天气怎么样", forecast: forecast)
-        XCTAssertTrue(reply.contains("恩平"))
-        XCTAssertTrue(reply.contains("23°~29°"))
-        XCTAssertTrue(reply.contains("降雨概率 70%"))
-        XCTAssertTrue(reply.contains("数据可能不是最新"))
-    }
-
-    func testWeatherServiceWithoutKeyFailsClosed() async {
-        let configuration = WeatherConfiguration(apiKey: "", city: "恩平", latitude: 22.183, longitude: 112.305)
-        let defaults = UserDefaults(suiteName: "I1Weather-\(UUID().uuidString)")!
-        let service = WeatherService(provider: WeatherAPIProvider(configuration: configuration), defaults: defaults)
-        do {
-            _ = try await service.forecast(days: 3)
-            XCTFail("无 Key 不应伪造天气")
-        } catch WeatherServiceError.notConfigured {
-            // expected
-        } catch {
-            XCTFail("应返回 notConfigured，而不是其它错误")
-        }
-    }
-
     func testGoodsLookupReturnsLocalPriceAndMarginWithoutActionCard() {
         let goods = [GoodsSummary(name: "百威", purchasePrice: 8, salePrice: 12, stock: 9, minStock: 3)]
         let result = GoodsLookupSkill.lookup("百威多少钱一箱", in: goods)

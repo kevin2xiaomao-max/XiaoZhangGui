@@ -64,7 +64,7 @@ final class V392VisionDraftTests: XCTestCase {
     }
 
     func testNonBusinessTextDraftsNothing() {
-        XCTAssertNil(VisionDraftParser.draftToolCall(from: "今天天气不错"))
+        XCTAssertNil(VisionDraftParser.draftToolCall(from: "今天风景不错"))
         XCTAssertNil(VisionDraftParser.draftToolCall(from: "  "))
         XCTAssertNil(VisionDraftParser.draftToolCall(from: "这是一张商品条码照片"))
     }

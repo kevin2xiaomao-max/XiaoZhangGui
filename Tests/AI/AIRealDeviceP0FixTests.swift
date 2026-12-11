@@ -5,7 +5,6 @@ import SwiftData
 // MARK: V3.3 AI REAL · 第二轮真机问题 P0-1 ~ P0-6 回归
 //
 // 对应真机输入：
-// - P0-1 明天恩平什么天气啊，帮我查下（READ，不得误建待办）
 // - P0-2 今晚8点送3杯珍珠奶茶到幸福路9号，一共45元（五字段 + 确认后才写库）
 // - P0-3 提醒我明天3点进货（歧义时间必须澄清，不得回落当前时间）
 // - P0-4 普通聊天 / 经营建议直接走云端
@@ -42,12 +41,7 @@ final class AIRealDeviceP0FixTests: XCTestCase {
             toolExecutor: RepositoryToolExecutor(context: context, journal: journal),
             conversation: InMemoryConversationStore(),
             pending: pending,
-            journal: journal,
-            // 该 harness 验证本地未配置天气时的 0-token fail-closed 行为；
-            // 显式注入空配置，避免继承测试机环境变量而产生网络依赖。
-            weatherService: WeatherService(provider: WeatherAPIProvider(configuration: WeatherConfiguration(
-                apiKey: "", city: "恩平", latitude: 22.183, longitude: 112.305
-            )))
+            journal: journal
         )
         return (AgentCore(env), context, pending, counting)
     }
@@ -65,27 +59,6 @@ final class AIRealDeviceP0FixTests: XCTestCase {
 
     private let router = IntentRouter()
     private let parser = LocalBusinessParser()
-
-    // MARK: P0-1 天气查询是 READ，不是新建待办
-
-    func testP0_1_WeatherQueryClassifiedAsWeather() {
-        XCTAssertEqual(router.classify("明天恩平什么天气啊，帮我查下"), .weatherQuery)
-        XCTAssertEqual(router.classify("明天会下雨吗"), .weatherQuery)
-        // 经营 READ 不能被天气词误伤
-        XCTAssertEqual(router.classify("今天还有几单配送"), .businessQuery(.delivery))
-    }
-
-    func testP0_1_WeatherReplyIsLocalNoCardNoCloudNoWrite() async throws {
-        let harness = try makeHarness(provider: ScriptedAIProvider(id: "x", []))
-        let result = await harness.agent.send("明天恩平什么天气啊，帮我查下")
-
-        let reply = try XCTUnwrap(result.assistantMessage?.content)
-        XCTAssertTrue(reply.contains("天气服务暂未配置") || reply.contains("数据可能不是最新"))
-        XCTAssertNil(result.proposal, "天气查询绝不能出 ActionCard")
-        let calls = await harness.provider.callCount
-        XCTAssertEqual(calls, 0, "天气回复必须 0 Token")
-        try assertBusinessDBEmpty(harness.context)
-    }
 
     // MARK: P0-2 配送五字段 + 确认前零写入
 

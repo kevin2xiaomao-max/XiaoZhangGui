@@ -74,7 +74,7 @@ enum LiveActivityManager {
     private static func sanitizedTodoTitle(_ title: String?) -> String? {
         guard let title else { return nil }
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !trimmed.contains("的天气") else { return nil }
+        guard !trimmed.isEmpty else { return nil }
         return trimmed
     }
 }
