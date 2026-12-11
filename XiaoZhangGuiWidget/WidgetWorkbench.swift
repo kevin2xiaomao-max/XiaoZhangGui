@@ -18,11 +18,8 @@ import WidgetKit
 
 // V3.9.1 P1-13:与主 App V3.9 夜蓝语义对齐的自适应墨色(Light 深蓝 / Dark 浅蓝),
 /// 替代旧海洋绿;Widget 底仍为系统材质,用户自选主题色不受影响。
-private let workbenchInk = Color(UIColor { trait in
-    trait.userInterfaceStyle == .dark
-        ? UIColor(red: 0.82, green: 0.85, blue: 0.94, alpha: 1)
-        : UIColor(red: 0.11, green: 0.14, blue: 0.25, alpha: 1)
-})
+// V6 整改：墨色改走 V6Tokens 品牌绿单源，与首页深墨绿体系一致。
+private let workbenchInk = V6Tokens.accent
 
 // MARK: - Small
 
@@ -166,7 +163,7 @@ struct MediumWorkbenchView: View {
                 .lineLimit(1)
             Spacer(minLength: 0)
             Text("¥\(WidgetDashboard.formatRevenue(snapshot?.todayRevenue ?? 0))")
-                .font(.custom("Georgia", size: 28, relativeTo: .title).weight(.bold).monospacedDigit())
+                .font(.system(size: 28, weight: .semibold, design: .rounded).monospacedDigit())
                 .foregroundStyle(.primary)
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)

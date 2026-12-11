@@ -85,9 +85,10 @@ private enum WidgetBrand {
     // V5 Phase 4：accent 值 #1FA971 与 V400Tokens.brandGreen（图形专用绿）
     // 逐值一致，改走 V5Tokens 单源转发（值零变化）；warning/danger 为
     // iOS 系统语义橙/红等值色，无品牌单源对应，保留字面量（Phase 4 盘点登记）。
-    static let accent = V5Tokens.brandGreen
-    static let warning = Color(red: 0xFF / 255, green: 0x9F / 255, blue: 0x0A / 255)
-    static let danger = Color(red: 0xFF / 255, green: 0x6B / 255, blue: 0x6B / 255)
+    // V6 整改：色值统一走 V6Tokens 单源（深墨绿体系）。
+    static let accent = V6Tokens.accent
+    static let warning = V6Tokens.warningInk
+    static let danger = V6Tokens.dangerText
 }
 
 // MARK: - Widget 定义
@@ -99,7 +100,8 @@ struct TodayStatsWidget: Widget {
                 // V3.3 Widget 2.0：系统材质底（浅=米白中性、深=暗材质；
                 // Tinted 自动单色化、Clear/StandBy 下保证对比度）；锁屏 accessory 由系统忽略背景。
                 .containerBackground(for: .widget) {
-                    Rectangle().fill(.thinMaterial)
+                    // V6 整改：与首页画布一致（暖白/深黑），锁屏 accessory 由系统忽略。
+                    V6Tokens.canvas
                 }
         }
         .configurationDisplayName("小掌柜工作台")
@@ -141,23 +143,24 @@ private struct InlineView: View {
 
     var body: some View {
         if let s = snapshot {
-            Text(verbatim: "¥\(formatAmount(s.todayRevenue)) · 待办\(s.todayTodoCount) 临期\(s.urgentExpiryCount)")
+            // 隐私红线：锁屏不显示营业额，只显示计数。
+            Text(verbatim: "待办 \(s.todayTodoCount) · 配送 \(s.deliveringCustomerCount) · 临期 \(s.urgentExpiryCount)")
         } else {
             Text("你的小掌柜")
         }
     }
 }
 
-/// accessoryCircular：营业额大数字
+/// accessoryCircular：待办计数（隐私红线：锁屏不显示营业额）
 private struct CircularView: View {
     let snapshot: BusinessSnapshot?
 
     var body: some View {
         VStack(spacing: 0) {
-            Text("今日")
+            Text("待办")
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(.secondary)
-            Text(verbatim: shortAmount(snapshot?.todayRevenue ?? 0))
+            Text(verbatim: "\(snapshot?.todayTodoCount ?? 0)")
                 .font(.system(size: 16, weight: .bold, design: .rounded))
                 .minimumScaleFactor(0.6)
         }
@@ -175,7 +178,8 @@ private struct RectangularView: View {
                 Text("你的小掌柜")
                     .font(.caption.weight(.semibold).smallCaps())
             }
-            Text(verbatim: "今日 ¥\(formatAmount(snapshot?.todayRevenue ?? 0)) · 待办 \(snapshot?.todayTodoCount ?? 0)")
+            // 隐私红线：锁屏不显示营业额与待办标题（可能含客户地址）。
+            Text(verbatim: "待办 \(snapshot?.todayTodoCount ?? 0) · 配送 \(snapshot?.deliveringCustomerCount ?? 0) · 临期 \(snapshot?.urgentExpiryCount ?? 0)")
                 .font(.system(size: 12, weight: .semibold))
                 .lineLimit(1)
             Text(verbatim: nextLine)
@@ -187,9 +191,11 @@ private struct RectangularView: View {
 
     private var nextLine: String {
         guard let s = snapshot else { return "打开 App 同步数据" }
-        if let todo = s.nextTodoTitle { return "下一件事：\(todo)" }
-        if let expiry = s.nextExpiryName, let days = s.nextExpiryDays {
-            return "临期：\(expiry) 还剩\(days)天"
+        if let time = s.nextTodoTime {
+            return "下一件事 \(time.formatted(date: .omitted, time: .shortened))"
+        }
+        if let days = s.nextExpiryDays {
+            return "最近临期还剩 \(days) 天"
         }
         return "临期 \(s.urgentExpiryCount) 件"
     }

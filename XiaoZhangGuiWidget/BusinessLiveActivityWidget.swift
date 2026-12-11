@@ -60,12 +60,13 @@ struct BusinessLiveActivityWidget: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 5) {
-                        if let todo = context.state.nextTodoTitle {
+                        if context.state.nextTodoTitle != nil {
                             HStack(spacing: 6) {
                                 Image(systemName: "clock.badge.checkmark")
                                     .font(.system(size: 11, weight: .semibold))
                                     .foregroundStyle(BusinessLiveStyle.green)
-                                Text(verbatim: "下一件：\(todo)\(BusinessLiveStyle.timeSuffix(context.state.nextTodoTime))")
+                                // 隐私红线：锁屏/灵动岛不显示待办标题（可能含客户地址）。
+                                Text(verbatim: "下一件待办\(BusinessLiveStyle.timeSuffix(context.state.nextTodoTime))")
                                     .font(.system(size: 12, weight: .semibold))
                                     .lineLimit(1)
                                     .truncationMode(.tail)
@@ -186,7 +187,7 @@ private struct LockScreenLiveActivityView: View {
                 .frame(width: 34, height: 34)
                 .background(
                     LinearGradient(
-                        colors: [BusinessLiveStyle.green, Color(red: 0x12/255, green: 0xA0/255, blue: 0x58/255)],
+                        colors: [BusinessLiveStyle.green, V6Tokens.primaryButton],
                         startPoint: .top,
                         endPoint: .bottom
                     ),
@@ -230,7 +231,8 @@ private struct LockScreenLiveActivityView: View {
                 Text(state.nextTodoTitle != nil ? "下一件" : "今日事项已清空")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(state.nextTodoTitle != nil ? BusinessLiveStyle.green : .white.opacity(0.75))
-                Text(state.nextTodoTitle ?? "辛苦啦，记得盘点营业额")
+                // 隐私红线：锁屏不显示待办标题与营业额相关文案。
+                Text(state.nextTodoTitle != nil ? "打开 App 查看详情" : "辛苦啦，今天都安排好了")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
@@ -318,11 +320,12 @@ private struct MetricCell: View {
 enum BusinessLiveStyle {
     /// 品牌绿
     // Signed-widget-safe Ocean fallback; semantic amber/danger remain separate.
-    static let green = Color(red: 0x3A/255, green: 0x70/255, blue: 0xB7/255)
+    // V6 整改：原值 #3A70B7 实为蓝色，与品牌绿不符；改走 V6Tokens 单源。
+    static let green = V6Tokens.brandGreen
     /// 临期琥珀
-    static let amber = Color(red: 0xFF/255, green: 0xB0/255, blue: 0x20/255)
+    static let amber = V6Tokens.warningInk
     /// 锁屏背景兜底色（渐变覆盖其上）
-    static let deepBackground = Color(red: 0.02, green: 0.04, blue: 0.03)
+    static let deepBackground = V6Tokens.heroBackground
 
     /// todoCount 为可选字段，缺省时按有无下一件待办兜底为 1/0
     static func todoCount(_ state: BusinessActivityAttributes.ContentState) -> Int {
