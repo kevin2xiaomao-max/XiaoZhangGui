@@ -362,6 +362,48 @@ struct HomeView: View {
         .accessibilityIdentifier("v6.home.recordCTA")
     }
 
+    // MARK: - V3.9 · 统计 chips（待办 / 逾期 / 临期 / 配送,一眼看全）
+
+    private func statChipsRow(_ agg: HomeAggregates) -> some View {
+        HStack(spacing: 10) {
+            V39StatChip(
+                icon: "checklist",
+                title: "待办",
+                count: agg.todayTodoCount,
+                tint: V39Style.navy,
+                identifier: "v39.home.chips.todo",
+                hint: "打开今日待办",
+                onTap: { todoNavigation.request(.today); tab = .todo }
+            )
+            V39StatChip(
+                icon: "exclamationmark.circle.fill",
+                title: "逾期",
+                count: agg.overdueCount,
+                // V3.9.1 P1-4:颜色语义统一——逾期=红(警示),临期=橙(提示);旧代码恰好写反。
+                tint: V371.Colors.red,
+                identifier: "v39.home.chips.overdue",
+                hint: "打开逾期筛选",
+                onTap: { todoNavigation.request(.overdue); tab = .todo }
+            )
+            V39StatChip(
+                icon: "hourglass",
+                title: "临期",
+                count: agg.pendingExpiryCount,
+                tint: V371.Colors.orange,
+                identifier: V371AccessibilityID.homeExpiry,
+                onTap: { route = .expiry }
+            )
+            V39StatChip(
+                icon: "box.truck.fill",
+                title: "配送",
+                count: agg.deliveryCount,
+                tint: V5Tokens.infoInk,
+                identifier: V371AccessibilityID.homeCustomer,
+                onTap: { route = .customer }
+            )
+        }
+    }
+
     // MARK: - V3.9.2 PR-I · 掌柜晨报卡(开店前 30 秒总览)
 
     private func briefSection(_ agg: HomeAggregates) -> some View {
