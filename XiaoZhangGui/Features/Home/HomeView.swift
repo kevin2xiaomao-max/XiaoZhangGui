@@ -41,8 +41,6 @@ struct HomeView: View {
     // 「首页入口同样须等 Repository 成功」;toggleTodo 目前未被行内调用,
     // 但审计契约仍在,不得以「死代码」为由删除(2026-10-24 CI 红线教训)。
     @State private var stateActionError: String?
-    @State private var showWeatherSheet = false
-    @State private var weatherModel = WeatherViewModel()
     /// V3.9.2 PR-I:掌柜晨报(已读状态存 UserDefaults,跨天自动未读)。
     @State private var showMorningBrief = false
     @AppStorage(MorningBriefStore.readOnKey) private var morningBriefReadOn: String = ""
@@ -126,11 +124,6 @@ struct HomeView: View {
                 ProfileView(showVoice: $showVoice, showsVoiceButton: showsVoiceButton)
             }
         }
-        .sheet(isPresented: $showWeatherSheet) {
-            WeatherDetailSheet(model: weatherModel)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-        }
         .sheet(isPresented: $showMorningBrief) {
             MorningBriefSheet(
                 brief: MorningBriefBuilder.build(
@@ -178,7 +171,6 @@ struct HomeView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
-        .task { weatherModel.loadIfNeeded() }
     }
 
     // MARK: - Demo 提示条(V3.9.1 P1-12:演示数据不得被误认为真实经营数据)
@@ -224,7 +216,6 @@ struct HomeView: View {
             }
             Spacer(minLength: 12)
             HStack(spacing: 4) {
-                weatherButton
                 // V3.9.1 P1-6:首页顶部唯一的克制「记一笔」入口,复用 RootView 的
                 // showQuickRecord Binding(不恢复已删快捷行整排、不新增四宫格)。
                 headerAction(
@@ -259,24 +250,6 @@ struct HomeView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .accessibilityIdentifier(identifier)
-    }
-
-    private var weatherButton: some View {
-        Button { showWeatherSheet = true } label: {
-            HStack(spacing: 5) {
-                Image(systemName: weatherModel.snapshot?.symbolName ?? "cloud.sun")
-                    .font(.system(size: 15, weight: .medium))
-                if let weather = weatherModel.snapshot {
-                    Text("\(weather.roundedTemperature)°")
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
-                }
-            }
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 2)
-            .frame(minHeight: 44)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(weatherModel.snapshot.map { "\($0.city)，\($0.roundedTemperature)度" } ?? "天气")
     }
 
     // MARK: - V3.9 · 本月营业额玻璃大卡（含月目标进度环,替代 V3.8 深绿 Hero）

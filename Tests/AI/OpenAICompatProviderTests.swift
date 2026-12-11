@@ -82,10 +82,10 @@ final class OpenAICompatProviderTests: XCTestCase {
     // MARK: 文本响应
 
     func testPlainTextResponse() async throws {
-        let provider = makeProvider(ScriptedChatCompletion(.success(textResponse("今天天气不错"))))
-        let turn = try await provider.complete(baseRequest("广东天气怎么样"))
+        let provider = makeProvider(ScriptedChatCompletion(.success(textResponse("今天风景不错"))))
+        let turn = try await provider.complete(baseRequest("广东有什么好玩的"))
         guard case .text(let text) = turn else { return XCTFail("应为文本回复") }
-        XCTAssertEqual(text, "今天天气不错")
+        XCTAssertEqual(text, "今天风景不错")
     }
 
     // MARK: 工具调用解析

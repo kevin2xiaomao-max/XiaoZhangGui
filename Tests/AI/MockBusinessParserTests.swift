@@ -78,6 +78,6 @@ final class MockBusinessParserTests: XCTestCase {
     // MARK: 普通聊天不产出工具
 
     func testWorldChatProducesNoTool() {
-        XCTAssertNil(parse("广东天气怎么样"))
+        XCTAssertNil(parse("广东有什么好玩的"))
     }
 }

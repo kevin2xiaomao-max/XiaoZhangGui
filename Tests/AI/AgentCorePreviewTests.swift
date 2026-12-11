@@ -86,7 +86,7 @@ final class AgentCorePreviewTests: XCTestCase {
     //
     // AI REAL 起四范例为本地 0 Token 解析，不会调用 Provider；
     // Provider 故障用普通世界知识问题（worldChat 必须上云）验证。
-    // 注意：天气类问题自 P0-1 起改为本地固定回复（无天气工具），不再上云。
+    // 注意：实时外部信息类问题没有对应工具，本地直接明确告知，不再上云。
     func testProviderFailureKeepsUserTextAndShowsError() async {
         let failing = ScriptedAIProvider(id: "broken", [.failure(ProviderFailure.timeout)])
         let (agent, _, _, _) = AITestFactory.preview(provider: failing)

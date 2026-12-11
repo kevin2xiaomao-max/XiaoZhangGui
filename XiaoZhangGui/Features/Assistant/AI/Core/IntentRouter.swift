@@ -17,8 +17,6 @@ enum IntentKind: Equatable, Sendable {
     case businessQuery(BusinessRecordKind)
     /// 普通聊天 / 世界知识（不带经营数据）
     case worldChat
-    /// 实时外部信息查询（天气等）：本版本没有对应工具，本地直接明确告知（0 Token）
-    case weatherQuery
     /// 店内商品 READ，不生成 ActionCard
     case goodsQuery(String)
     /// AI 2.0 店铺经营分析。除 advice 外均本地 0-token 回答。
@@ -47,24 +45,13 @@ struct IntentRouter {
         // P0-1 / P0-4：先判「问」再判「记」——出现疑问词时不能仅因时间词就落 CREATE
         "什么", "怎么", "为什么", "哪", "吗", "呢", "查"
     ]
-    /// 实时天气类外部信息（本版本没有天气工具，命中即明确告知，绝不出待办 / 备忘卡）
-    private static let weatherKeywords = [
-        "天气", "天气预报", "气温", "多少度", "几度",
-        "下雨", "会下雨", "降雨", "降水", "台风", "冷不冷", "热不热"
-    ]
-    /// 命中天气词的同时若出现这些 CREATE 词，仍按经营记录处理（如「提醒我看天气」）
-    private static let createCueWords = ["记一下", "记录", "备忘", "备注", "提醒", "待办", "记得"]
 
     func classify(_ raw: String, now: Date = Date()) -> IntentKind {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return .worldChat }
 
-        // 0) 实时外部信息查询（天气）优先于一切 CREATE：
-        //    「明天恩平什么天气啊，帮我查下」是 READ，不是「明天 + 新建待办」。
-        if isWeatherQuery(text) { return .weatherQuery }
-
-        // V3.9.3 F · 全局搜索触发句（「搜索…」「查找…」）优先于经营洞察与查询聚合，
-        // 但不优先于天气；触发句本身不含写动作词时才进搜索。
+        // V3.9.3 F · 全局搜索触发句（「搜索…」「查找…」）优先于经营洞察与查询聚合；
+        // 触发句本身不含写动作词时才进搜索。
         if GlobalSearchEngine.isGlobalSearch(text) { return .globalSearch(text) }
 
         if let insight = classifyBusinessInsight(text) { return .businessInsight(insight) }
@@ -178,14 +165,6 @@ struct IntentRouter {
         return hasAction || (timeMarkers.contains(where: { text.contains($0) }) && text.count > 2)
     }
 
-    /// 天气等实时外部查询：含天气类词，且不是「记/提醒/备忘」式 CREATE。
-    /// 「明天恩平什么天气啊，帮我查下」→ true；「提醒我明天看天气」→ false。
-    private func isWeatherQuery(_ text: String) -> Bool {
-        guard Self.weatherKeywords.contains(where: { text.contains($0) }) else { return false }
-        if Self.createCueWords.contains(where: { text.contains($0) }) { return false }
-        return true
-    }
-
     private func isGoodsQuery(_ text: String) -> Bool {
         // 解释 / 定义类问题讨论经营概念，不是在查询店内某个商品。
         // 先排除这些知识问法，避免“什么是毛利率”等问题被“毛利” marker 截走。
@@ -194,7 +173,7 @@ struct IntentRouter {
 
         let markers = ["多少钱", "进价", "售价", "库存", "毛利", "有没有", "还有多少"]
         guard markers.contains(where: { text.contains($0) }) else { return false }
-        let nonGoodsPhrases = ["天气", "配送", "送货", "待办", "备忘", "临期", "过期", "明显下降", "什么问题"]
+        let nonGoodsPhrases = ["配送", "送货", "待办", "备忘", "临期", "过期", "明显下降", "什么问题"]
         return !nonGoodsPhrases.contains(where: { text.contains($0) })
     }
 

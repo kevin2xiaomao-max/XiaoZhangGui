@@ -16,7 +16,6 @@ struct AI20RegressionCase: Identifiable, Sendable {
 
 enum AI20RegressionCorpus {
     static let cases: [AI20RegressionCase] = [
-        .init(id: "weather-tomorrow", utterance: "明天恩平天气怎么样", currentFinalBehavior: "weatherQuery 进入固定未接入天气回复", v34TargetBehavior: "WeatherSkill 读取天气 forecast/cache 并回答明天预报", currentTestCoverage: "WeatherAPIProvider 与天气拒答有覆盖", gap: "缺 forecast 对话技能与明天语义"),
         .init(id: "goods-price", utterance: "百威多少钱一箱", currentFinalBehavior: "进入 worldChat/远程回答，Goods 不参与查询", v34TargetBehavior: "本地匹配 Goods 并回答售价/单位信息", currentTestCoverage: "无 GoodsLookupSkill 语料覆盖", gap: "缺商品查询路由与单位字段"),
         .init(id: "goods-cost", utterance: "百威进价多少", currentFinalBehavior: "不会读取 Goods.purchasePrice", v34TargetBehavior: "本地返回进价，缺失时明确说明", currentTestCoverage: "Goods 模型字段有业务 UI 覆盖", gap: "缺 AI 查询接线"),
         .init(id: "goods-stock", utterance: "百威还有多少库存", currentFinalBehavior: "不会读取 Goods.stock", v34TargetBehavior: "本地返回库存并提示低库存状态", currentTestCoverage: "无 AI 商品库存覆盖", gap: "缺 Goods READ Skill"),

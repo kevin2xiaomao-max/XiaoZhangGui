@@ -62,8 +62,6 @@ final class AIConversationViewModel {
             processingLabel = "正在读取店铺数据"
         case .goodsQuery:
             processingLabel = "正在查询商品"
-        case .weatherQuery:
-            processingLabel = "正在查询天气"
         default:
             processingLabel = "正在思考"
         }
