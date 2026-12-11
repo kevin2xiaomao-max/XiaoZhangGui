@@ -162,6 +162,13 @@ struct IntentRouter {
         let timeOnly = ["今天", "明天", "后天", "下午3点", "上午3点", "晚上8点"].contains(text.trimmingCharacters(in: .whitespacesAndNewlines))
         // 时间词本身不是写入意图；但“明天下两箱可乐”仍有明确事项内容。
         if timeOnly { return false }
+        // 描述/评价类闲聊（如「今天风景不错」）不是待办：无动作词且带
+        // 评价性收尾时不生成待办草稿（PR #8 验证发现的真实误判）。
+        let descriptiveMarkers = ["不错", "很好", "真好", "挺好", "很热", "很冷",
+                                  "真美", "好看", "舒服", "开心"]
+        if !hasAction && descriptiveMarkers.contains(where: { text.contains($0) }) {
+            return false
+        }
         return hasAction || (timeMarkers.contains(where: { text.contains($0) }) && text.count > 2)
     }
 
