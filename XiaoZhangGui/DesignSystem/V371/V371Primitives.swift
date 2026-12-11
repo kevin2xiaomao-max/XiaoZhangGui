@@ -82,7 +82,11 @@ struct GroupSurface<Content: View>: View {
         VStack(spacing: 0) { content }
             .background(
                 RoundedRectangle(cornerRadius: V371.Radius.group, style: .continuous)
-                    .fill(V371.Colors.group)
+                    .fill(V6Tokens.surface)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: V371.Radius.group, style: .continuous)
+                            .strokeBorder(V6Tokens.hairline, lineWidth: 1)
+                    )
             )
     }
 }
@@ -131,7 +135,7 @@ struct WorkRow<Trailing: View>: View {
     let action: (() -> Void)?
     let trailing: Trailing
 
-    init(icon: String, iconColor: Color = V371.Colors.blue,
+    init(icon: String, iconColor: Color = V6Tokens.tertiaryInk,
          title: String, subtitle: String? = nil,
          subtitleFont: Font? = nil,
          action: (() -> Void)? = nil,
@@ -206,7 +210,7 @@ struct TimedRow<Trailing: View>: View {
     let trailing: Trailing
 
     init(time: String, title: String, subtitle: String? = nil,
-         accent: Color = V371.Colors.blue,
+         accent: Color = V6Tokens.accent,
          action: (() -> Void)? = nil,
          @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
         self.time = time
@@ -280,7 +284,7 @@ struct StatusBadge: View {
     let text: String
     let color: Color
 
-    init(_ text: String, color: Color = V371.Colors.blue) {
+    init(_ text: String, color: Color = V6Tokens.tertiaryInk) {
         self.text = text
         self.color = color
     }
@@ -391,7 +395,7 @@ struct EmptyState: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 10)
-                        .background(V371.Colors.blue, in: Capsule(style: .continuous))
+                        .background(V6Tokens.primaryButton, in: Capsule(style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 4)
@@ -479,7 +483,11 @@ struct AICommandEntry: View {
             .frame(minHeight: 52)
             .background(
                 RoundedRectangle(cornerRadius: V371.Radius.group, style: .continuous)
-                    .fill(V371.Colors.group)
+                    .fill(V6Tokens.surface)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: V371.Radius.group, style: .continuous)
+                            .strokeBorder(V6Tokens.hairline, lineWidth: 1)
+                    )
             )
             .contentShape(Rectangle())
         }

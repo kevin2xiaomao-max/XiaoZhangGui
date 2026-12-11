@@ -34,7 +34,7 @@ final class V39HomeContractTests: XCTestCase {
         XCTAssertFalse(home.contains("V39SourceBar("), "收入来源已移经营页，首页不得复活")
         // Quiet Atlas（2026-12-03 用户批准改版）：首页画布迁移至 QA 画布
         //（Native 暖白/深黑 + 顶部雾气），替代 V3.9 渐变画布。
-        XCTAssertTrue(home.contains(".qaCanvas()"), "首页画布必须使用 Quiet Atlas 画布(改版定稿)")
+        XCTAssertTrue(home.contains(".v6Canvas()"), "首页画布必须使用 V6 画布（视觉整改 P1-2）")
         // 既有契约不回退；快捷行已按用户 10-23 硬决定删除、V3.9 对齐 RC edb991d 承接删除，
         // 快捷记录入口改由 RootView 呈现 QuickRecordSheet，不依赖首页快捷行。
         XCTAssertFalse(home.contains("V38HomeQuickMenu"), "首页快捷行已删除，不得复活（对齐 RC edb991d）")
