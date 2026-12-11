@@ -179,12 +179,12 @@ struct MemoView: View {
         }
     }
 
-    /// 左侧色条语义（MemoSearch.accentIndex）：蓝 / 橙 / 黄。
+    /// 左侧色条统一中性 ink3（视觉整改 P1-5，哈希仅决定位置不决定颜色）。
     private func memoAccent(_ memo: Memo) -> Color {
         switch MemoSearch.accentIndex(for: memo) {
-        case 0: return V371.Colors.blue
-        case 1: return V371.Colors.orange
-        default: return V371.Colors.yellow
+        case 0: return V6Tokens.ink3
+        case 1: return V6Tokens.ink3
+        default: return V6Tokens.ink3
         }
     }
 
@@ -197,7 +197,7 @@ struct MemoView: View {
             ("冰柜右边声音有点大", "观察两天，不行就联系维修", "8月28日 22:40"),
             ("泳装供应商可以退两件", "周一联系", "8月28日 18:15"),
         ]
-        let tones: [Color] = [V371.Colors.blue, V371.Colors.orange, V371.Colors.yellow]
+        let tones: [Color] = [V6Tokens.ink3, V6Tokens.ink3, V6Tokens.ink3]
         return VStack(alignment: .leading, spacing: 10) {
             SectionHeader("记录")
             GroupSurface {
@@ -235,9 +235,9 @@ struct MemoCard: View {
 
     private var accentColor: Color {
         switch MemoSearch.accentIndex(for: memo) {
-        case 0: return V371.Colors.blue
-        case 1: return V371.Colors.orange
-        default: return V371.Colors.yellow
+        case 0: return V6Tokens.ink3
+        case 1: return V6Tokens.ink3
+        default: return V6Tokens.ink3
         }
     }
 

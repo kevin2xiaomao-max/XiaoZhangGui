@@ -460,7 +460,7 @@ struct MorningBriefSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(brief.greeting)
                 .font(.headline)
-                .foregroundStyle(V39Style.navy)
+                .foregroundStyle(V6Tokens.ink)
             Text(brief.headlineText)
                 // V5 第 2 批分诊：同晨报卡，金额领衔的数据标题走系统数字轨。
                 .font(V5Tokens.figureAmount(.title3, weight: .bold))

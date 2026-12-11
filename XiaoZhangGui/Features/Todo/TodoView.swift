@@ -670,7 +670,7 @@ private struct RecordEditorSheet: View {
                         TextField("记下这件事", text: $content, axis: .vertical)
                             .font(V371.Typography.rowTitle)
                             .foregroundStyle(V371.Colors.textPrimary)
-                            .tint(V371.Colors.blue)
+                            .tint(V6Tokens.accent)
                             .lineLimit(4...8)
                             .padding(.horizontal, V371.Space.rowPadding)
                             .padding(.vertical, 12)
@@ -728,7 +728,7 @@ private struct RecordEditorSheet: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(
-                        canSave ? V371.Colors.blue : V371.Colors.gray.opacity(0.35),
+                        canSave ? V6Tokens.primaryButton : V371.Colors.gray.opacity(0.35),
                         in: RoundedRectangle(cornerRadius: V371.Radius.control, style: .continuous)
                     )
                     .contentShape(Rectangle())

@@ -236,7 +236,7 @@ struct ScheduleView: View {
                 time: Fmt.time(event.date),
                 title: eventTitle(event),
                 subtitle: eventSubtitle(event),
-                accent: todo.isCompleted ? V371.Colors.gray : V371.Colors.blue,
+                accent: todo.isCompleted ? V371.Colors.gray : V6Tokens.accent,
                 action: { toggleTodo(todo) }
             ) {
                 scheduleToggleIcon(for: todo)
@@ -247,7 +247,7 @@ struct ScheduleView: View {
                 time: Fmt.time(date),
                 title: eventTitle(event),
                 subtitle: eventSubtitle(event),
-                accent: V371.Colors.blue,
+                accent: V6Tokens.tertiaryInk,
                 action: { showCustomer = true }
             ) {
                 V371Chevron()
@@ -330,7 +330,7 @@ struct ScheduleView: View {
     private func allDayTodoRow(_ todo: Todo) -> some View {
         WorkRow(
             icon: todo.isCompleted ? "checkmark.circle.fill" : "circle",
-            iconColor: todo.isCompleted ? V371.Colors.green : V371.Colors.blue,
+            iconColor: todo.isCompleted ? V371.Colors.green : V6Tokens.accent,
             title: DisplayText.visible(todo.title, fallback: "待办事项"),
             subtitle: (todo.priority >= TodoPriority.high.rawValue && !todo.isCompleted) ? "高优先级" : nil,
             action: { toggleTodo(todo) }
@@ -344,7 +344,7 @@ struct ScheduleView: View {
         let done = request.statusEnum == .done
         return WorkRow(
             icon: done ? "checkmark.circle.fill" : "box.truck.fill",
-            iconColor: done ? V371.Colors.green : V371.Colors.blue,
+            iconColor: done ? V371.Colors.green : V6Tokens.tertiaryInk,
             title: request.displayTitle,
             subtitle: request.displaySubtitle.isEmpty ? "客户配送" : request.displaySubtitle,
             action: { showCustomer = true }
@@ -588,8 +588,8 @@ struct ScheduleView: View {
                         .foregroundStyle(isToday ? V6Tokens.goldInk : (isSelected ? V6Tokens.ink : V6Tokens.secondaryInk))
                 }
                 HStack(spacing: 2) {
-                    if flags.hasRevenue { ScheduleEventDot(color: V371.Colors.green) }
-                    if flags.hasTodo { ScheduleEventDot(color: V371.Colors.blue) }
+                    if flags.hasRevenue { ScheduleEventDot(color: V6Tokens.ink) }
+                    if flags.hasTodo { ScheduleEventDot(color: V6Tokens.accent) }
                     if flags.hasExpiry { ScheduleEventDot(color: V371.Colors.orange) }
                     if flags.hasCustomer { ScheduleEventDot(color: V371.Colors.gray) }
                     if flags.hasMemo { ScheduleEventDot(color: V6Tokens.tertiaryInk) }
@@ -723,11 +723,11 @@ struct ScheduleView: View {
         var items: [ScheduleDetailItem] = []
         if !dayData.revenues.isEmpty || !dayData.expenses.isEmpty {
             items.append(ScheduleDetailItem(
-                dotColor: V371.Colors.green,
+                dotColor: V6Tokens.ink,
                 label: "营业额 / 收支",
                 sublabel: "收入 \(dayData.revenues.count) 笔 · 支出 \(dayData.expenses.count) 笔",
                 rightText: "¥\(Fmt.groupedInt(dayData.revenueTotal))",
-                rightColor: V371.Colors.blue
+                rightColor: V6Tokens.ink
             ))
         }
         if !dayData.todos.isEmpty {
@@ -735,7 +735,7 @@ struct ScheduleView: View {
                 // P1-3：nil / 00:00 → 全天，不出现 00:00
                 "\(DayTimeLabel.label(todo.dueDate, unscheduledText: "全天")) \(todo.title)"
             }.joined(separator: " · ")
-            items.append(ScheduleDetailItem(dotColor: V371.Colors.blue, label: "待办事项", sublabel: summary, rightText: "", rightColor: V6Tokens.ink))
+            items.append(ScheduleDetailItem(dotColor: V6Tokens.accent, label: "待办事项", sublabel: summary, rightText: "", rightColor: V6Tokens.ink))
         }
         if !dayData.memos.isEmpty {
             let summary = dayData.memos.prefix(2).map(\.title).joined(separator: " · ")

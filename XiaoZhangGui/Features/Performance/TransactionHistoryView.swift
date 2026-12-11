@@ -51,10 +51,10 @@ private struct TransactionHistoryRow: View {
         HStack(spacing: 12) {
             Image(systemName: record.kind == .income ? "arrow.down.left" : "arrow.up.right")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(record.kind == .income ? V371.Colors.blue : V371.Colors.red)
+                .foregroundStyle(V6Tokens.tertiaryInk)
                 .frame(width: 36, height: 36)
                 .background(
-                    V371.Colors.tinted(record.kind == .income ? V371.Colors.blue : V371.Colors.red),
+                    V6Tokens.well,
                     in: Circle()
                 )
                 .accessibilityHidden(true)

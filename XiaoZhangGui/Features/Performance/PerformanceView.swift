@@ -875,7 +875,7 @@ private struct PerformanceRecordRow: View {
 
             Text(record.kind == .income ? "+\(Fmt.money(record.amount))" : "-\(Fmt.money(record.amount))")
                 .font(V6Tokens.figureAmount(.body))
-                .foregroundStyle(record.kind == .income ? V371.Colors.blue : V371.Colors.red)
+                .foregroundStyle(V6Tokens.ink)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -908,7 +908,7 @@ private struct PerformanceRecordRow: View {
 
     private var iconColor: Color {
         if record.source == "扫呗" { return V371.Colors.gray }
-        return record.kind == .income ? V371.Colors.blue : V371.Colors.red
+        return V6Tokens.tertiaryInk
     }
 }
 

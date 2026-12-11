@@ -370,7 +370,7 @@ struct HomeView: View {
                 icon: "checklist",
                 title: "待办",
                 count: agg.todayTodoCount,
-                tint: V39Style.navy,
+                tint: V6Tokens.ink2,
                 identifier: "v39.home.chips.todo",
                 hint: "打开今日待办",
                 onTap: { todoNavigation.request(.today); tab = .todo }
@@ -397,7 +397,7 @@ struct HomeView: View {
                 icon: "box.truck.fill",
                 title: "配送",
                 count: agg.deliveryCount,
-                tint: V5Tokens.infoInk,
+                tint: V6Tokens.tertiaryInk,
                 identifier: V371AccessibilityID.homeCustomer,
                 onTap: { route = .customer }
             )
@@ -541,7 +541,7 @@ struct HomeView: View {
         switch tone {
         case .urgent: return V371.Colors.red
         case .warning: return V371.Colors.orange
-        case .accent: return V371.Colors.blue
+        case .accent: return V6Tokens.accent
         case .normal: return V371.Colors.gray
         }
     }
