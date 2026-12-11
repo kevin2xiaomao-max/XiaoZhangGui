@@ -44,6 +44,8 @@ struct HomeView: View {
     /// V3.9.2 PR-I:掌柜晨报(已读状态存 UserDefaults,跨天自动未读)。
     @State private var showMorningBrief = false
     @AppStorage(MorningBriefStore.readOnKey) private var morningBriefReadOn: String = ""
+    /// V6 首页重建：周胶囊柱/日期条带选中日（默认今日，自然日口径不变）。
+    @State private var selectedDay: Date = Calendar.current.startOfDay(for: Date())
 
     // V3.8 PR-D C3：展示型大数字随系统动态字体档位缩放（基准确认默认视觉不变）。
     @ScaledMetric(relativeTo: .largeTitle) private var heroAmountSize: CGFloat = 54
@@ -84,22 +86,25 @@ struct HomeView: View {
     var body: some View {
         let agg = aggregates
         return ScrollView {
-            // V3.9 高级质感版式:日期 → 玻璃Hero(目标环) → 统计chips → 趋势/来源
-            // → AI 胶囊 → 今日事项。信息密度一屏补齐(用户定稿方向)。
-            VStack(alignment: .leading, spacing: 18) {
+            // V6 首页重建（2026-12-10 批准原型）：顶栏 → Revenue Hero（第一焦点）
+            // → 周胶囊柱+日期条带 → 今日事项 → 记一笔 CTA → 统计 chips
+            // → 掌柜晨报 → 问小掌柜。晨报与 AI 入口保留（原型未展示不等于删除，
+            // 收至首屏之后降低密度）；趋势卡由周胶囊柱承接，收入来源在经营页。
+            VStack(alignment: .leading, spacing: 20) {
                 if demo.isEnabled {
                     demoBanner
                 }
                 dateHeader
-                heroCard(agg)
+                revenueHero(agg)
+                weekSection(agg)
+                mattersSection(agg)
+                recordCTA
                 statChipsRow(agg)
-                trendAndSourceSection(agg)
                 briefSection(agg)
                 aiSection
-                mattersSection(agg)
                 V371ScrollEndMarker(identifier: V371AccessibilityID.scrollEndHome)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
             .padding(.top, 10)
             .padding(.bottom, 24)
         }
@@ -252,75 +257,94 @@ struct HomeView: View {
         .accessibilityIdentifier(identifier)
     }
 
-    // MARK: - V3.9 · 本月营业额玻璃大卡（含月目标进度环,替代 V3.8 深绿 Hero）
+    // MARK: - V6 · Revenue Hero（第一视觉焦点，选中日营业额）
 
-    private func heroCard(_ agg: HomeAggregates) -> some View {
-        V39HeroCard(
-            monthRevenue: agg.monthRevenue,
-            monthGoal: agg.monthGoal,
-            todayRevenue: agg.todayRevenue,
-            changePercent: agg.changePercent,
-            heroAmountSize: heroAmountSize,
-            onTap: { route = .performance }
+    private func selectedIndex(_ agg: HomeAggregates) -> Int {
+        agg.trendPoints.firstIndex {
+            Calendar.current.isDate($0.date, inSameDayAs: selectedDay)
+        } ?? max(agg.trendPoints.count - 1, 0)
+    }
+
+    private func revenueHero(_ agg: HomeAggregates) -> some View {
+        let index = selectedIndex(agg)
+        let point = agg.trendPoints.indices.contains(index) ? agg.trendPoints[index] : nil
+        let amount = point?.value ?? agg.todayRevenue
+        let count = agg.trendCounts.indices.contains(index) ? agg.trendCounts[index] : 0
+        let previous = index > 0 ? agg.trendPoints[index - 1].value : nil
+        let delta = previous.flatMap { $0 > 0 ? (amount - $0) / $0 * 100 : nil }
+        let isToday = Calendar.current.isDateInToday(selectedDay)
+        return Button { route = .performance } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(isToday ? "今日营业额" : "\(WeekCapsuleBars.dayLabel(selectedDay))营业额")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(V6Tokens.ink2)
+                Text("¥\(WeekCapsuleBars.fullAmount(amount))")
+                    .font(.system(size: heroAmountSize, weight: .semibold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(V6Tokens.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                HStack(spacing: 10) {
+                    if let delta {
+                        Label(String(format: "%@%.1f%%", delta >= 0 ? "+" : "", delta),
+                              systemImage: delta >= 0 ? "arrow.up.right" : "arrow.down.right")
+                            .font(.footnote.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(delta >= 0 ? V6Tokens.accent : V371.Colors.red)
+                    }
+                    Text("\(count) 笔收入")
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(V6Tokens.ink2)
+                    Text("本月 ¥\(WeekCapsuleBars.fullAmount(agg.monthRevenue))")
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(V6Tokens.ink2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(isToday ? "今日" : WeekCapsuleBars.dayLabel(selectedDay))营业额 \(WeekCapsuleBars.fullAmount(amount)) 元，\(count) 笔收入")
+        .accessibilityHint("打开经营页")
+        .accessibilityIdentifier("v38.home.hero")
+    }
+
+    // MARK: - V6 · 周胶囊柱 + 日期条带（批 A 组件）
+
+    private func weekSection(_ agg: HomeAggregates) -> some View {
+        VStack(spacing: 12) {
+            WeekCapsuleBars(points: agg.trendPoints, selectedDate: selectedDay) { date in
+                selectedDay = Calendar.current.startOfDay(for: date)
+            }
+            DateStrip(dates: agg.trendPoints.map(\.date), selectedDate: selectedDay) { date in
+                selectedDay = Calendar.current.startOfDay(for: date)
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(V6Tokens.surface)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(V6Tokens.hairline, lineWidth: 1)
         )
     }
 
-    // MARK: - V3.9 · 统计 chips（待办 / 逾期 / 临期 / 配送,一眼看全）
+    // MARK: - V6 · 记一笔主 CTA（复用 RootView showQuickRecord）
 
-    private func statChipsRow(_ agg: HomeAggregates) -> some View {
-        HStack(spacing: 10) {
-            V39StatChip(
-                icon: "checklist",
-                title: "待办",
-                count: agg.todayTodoCount,
-                tint: V39Style.navy,
-                identifier: "v39.home.chips.todo",
-                hint: "打开今日待办",
-                onTap: { todoNavigation.request(.today); tab = .todo }
-            )
-            V39StatChip(
-                icon: "exclamationmark.circle.fill",
-                title: "逾期",
-                count: agg.overdueCount,
-                // V3.9.1 P1-4:颜色语义统一——逾期=红(警示),临期=橙(提示);旧代码恰好写反。
-                tint: V371.Colors.red,
-                identifier: "v39.home.chips.overdue",
-                hint: "打开逾期筛选",
-                onTap: { todoNavigation.request(.overdue); tab = .todo }
-            )
-            V39StatChip(
-                icon: "hourglass",
-                title: "临期",
-                count: agg.pendingExpiryCount,
-                tint: V371.Colors.orange,
-                identifier: V371AccessibilityID.homeExpiry,
-                onTap: { route = .expiry }
-            )
-            V39StatChip(
-                icon: "box.truck.fill",
-                title: "配送",
-                count: agg.deliveryCount,
-                tint: V5Tokens.infoInk,
-                identifier: V371AccessibilityID.homeCustomer,
-                onTap: { route = .customer }
-            )
+    private var recordCTA: some View {
+        Button { showQuickRecord = true } label: {
+            Label("记一笔", systemImage: "plus")
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 52)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(V6Tokens.primaryButton)
+                )
         }
-    }
-
-    // MARK: - V3.9 · 近7日趋势 + 本月收入来源（玻璃数据卡）
-
-    private func trendAndSourceSection(_ agg: HomeAggregates) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            V39TrendCard(
-                points: agg.trendPoints,
-                heroAmountSize: heroAmountSize,
-                onTap: { route = .performance }
-            )
-            V39SourceBar(
-                summaries: agg.sourceSummaries,
-                onTap: { route = .performance }
-            )
-        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("v6.home.recordCTA")
     }
 
     // MARK: - V3.9.2 PR-I · 掌柜晨报卡(开店前 30 秒总览)

@@ -21,11 +21,17 @@ final class V39HomeContractTests: XCTestCase {
 
     func testHomeUsesV39SectionsAndKeepsContracts() throws {
         let home = try source("XiaoZhangGui/Features/Home/HomeView.swift")
-        // V3.9 新区块就位。
-        XCTAssertTrue(home.contains("V39HeroCard("), "首页必须使用 V3.9 玻璃 Hero 卡")
+        // V6 首页重建（2026-12-10 用户批准原型、2026-12-11 裁决启动）：
+        // Revenue Hero 第一焦点 + 周胶囊柱/日期条带承接原趋势卡，
+        // 收入来源移至经营页；断言强度与原 V3.9 结构契约等同，不降级。
+        XCTAssertTrue(home.contains("revenueHero(agg)"), "首页必须有 Revenue Hero 第一焦点")
+        XCTAssertTrue(home.contains("WeekCapsuleBars("), "首页必须有周胶囊柱")
+        XCTAssertTrue(home.contains("DateStrip("), "首页必须有日期条带")
         XCTAssertTrue(home.contains("V39StatChip("), "首页必须有统计 chips 行(信息密度)")
-        XCTAssertTrue(home.contains("V39TrendCard("), "首页必须有近7日趋势卡")
-        XCTAssertTrue(home.contains("V39SourceBar("), "首页必须有收入来源占比条")
+        XCTAssertTrue(home.contains("recordCTA"), "首页必须有记一笔主 CTA")
+        XCTAssertTrue(home.contains("briefSection(agg)"), "掌柜晨报必须保留")
+        XCTAssertFalse(home.contains("V39TrendCard("), "趋势卡已由周胶囊柱承接，不得复活")
+        XCTAssertFalse(home.contains("V39SourceBar("), "收入来源已移经营页，首页不得复活")
         // Quiet Atlas（2026-12-03 用户批准改版）：首页画布迁移至 QA 画布
         //（Native 暖白/深黑 + 顶部雾气），替代 V3.9 渐变画布。
         XCTAssertTrue(home.contains(".qaCanvas()"), "首页画布必须使用 Quiet Atlas 画布(改版定稿)")
@@ -37,21 +43,18 @@ final class V39HomeContractTests: XCTestCase {
     }
 
     func testV39SectionsKeepPinnedIdentifiersAndGlassDegradation() throws {
-        let sections = try source("XiaoZhangGui/Features/Home/V39/V39HomeSections.swift")
-        // Hero 标识符契约:V38HomeRebuildUITests 依赖。
-        XCTAssertTrue(sections.contains("\"v38.home.hero\""), "Hero 卡必须保留 v38.home.hero 标识符")
-        // 新区块标识符：趋势/来源在 V39HomeSections；chips 行在 HomeView，且为逐项标识
-        //（容器标识会遮蔽子元素 AX 查询，iOS 27 实证，故不设容器标识，逐项标识即契约）。
-        for id in ["v39.home.trend", "v39.home.source"] {
-            XCTAssertTrue(sections.contains(id), "V3.9 新区块标识符缺失:\(id)")
-        }
         let home = try source("XiaoZhangGui/Features/Home/HomeView.swift")
+        // V6 Hero 标识符契约:V38HomeRebuildUITests 依赖，沿用 v38.home.hero。
+        XCTAssertTrue(home.contains("\"v38.home.hero\""), "Hero 必须保留 v38.home.hero 标识符")
+        XCTAssertTrue(home.contains("v6.home.recordCTA"), "记一笔 CTA 标识缺失")
+        XCTAssertTrue(home.contains("heroAmountSize"), "Hero 大数字必须由 @ScaledMetric 随动")
         XCTAssertTrue(home.contains("v39.home.chips.todo"), "chips 待办标识缺失")
         XCTAssertTrue(home.contains("v39.home.chips.overdue"), "chips 逾期标识缺失")
-        // 玻璃三档降级必须复用 V38HomeGlassSurface,不得裸用材质。
-        XCTAssertTrue(sections.contains("V38HomeGlassSurface"), "玻璃卡必须复用三档降级表面(RT 安全)")
-        // 展示型大数字仍走调用点缩放字号(动态字体契约)。
-        XCTAssertTrue(sections.contains("heroAmountSize"), "Hero 大数字必须由调用点 @ScaledMetric 随动")
+        // 周胶囊柱/日期条带标识符契约（逐项标识，容器不设标识防遮蔽子元素）。
+        let weekBars = try source("XiaoZhangGui/Features/Home/V6/WeekCapsuleBars.swift")
+        XCTAssertTrue(weekBars.contains("v6.home.weekbar."), "周胶囊柱标识缺失")
+        XCTAssertTrue(weekBars.contains("v6.home.datestrip."), "日期条带标识缺失")
+        XCTAssertTrue(weekBars.contains("V6Tokens"), "周视图色值必须取 V6Tokens 单源")
     }
 
     func testV39StyleTokensExist() throws {

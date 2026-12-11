@@ -24,6 +24,8 @@ struct HomeAggregates {
     let monthGoal: Double
     let changePercent: Double?
     let trendPoints: [TrendPoint]
+    /// 与 trendPoints 逐日对齐的收入记录笔数（V6 首页 Hero 单量，同一遍历产出）。
+    let trendCounts: [Int]
     let sourceSummaries: [IncomeSourceSummary]
     let todayTodoCount: Int
     let overdueCount: Int
@@ -49,6 +51,7 @@ struct HomeAggregates {
         var yesterdayRevenue = 0.0
         var monthRevenue = 0.0
         var trendByDay: [Date: Double] = [:]
+        var trendCountByDay: [Date: Int] = [:]
         var sourceByKind: [IncomeSource: Double] = [:]
         var sourceTotal = 0.0
         // 近 7 日桶(今日起往前 6 天),键为当日 0 点。
@@ -73,6 +76,7 @@ struct HomeAggregates {
             let dayStart = cal.startOfDay(for: date)
             if trendByDay[dayStart] != nil {
                 trendByDay[dayStart, default: 0] += performance.amount
+                trendCountByDay[dayStart, default: 0] += 1
             }
         }
         let trendPoints = trendDays.enumerated().map { index, day in
@@ -112,6 +116,7 @@ struct HomeAggregates {
             monthGoal: monthGoal,
             changePercent: yesterdayRevenue > 0 ? (todayRevenue - yesterdayRevenue) / yesterdayRevenue * 100 : nil,
             trendPoints: trendPoints,
+            trendCounts: trendDays.map { trendCountByDay[$0] ?? 0 },
             sourceSummaries: sourceSummaries,
             todayTodoCount: todayTodoCount,
             overdueCount: overdueCount,
