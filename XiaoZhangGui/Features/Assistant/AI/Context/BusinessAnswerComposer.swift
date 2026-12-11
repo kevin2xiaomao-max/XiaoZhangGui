@@ -16,6 +16,8 @@ enum BusinessAnswerComposer {
             return extremesAnswer(pack: pack)
         case .sourceShare:
             return sourceShareAnswer(pack: pack)
+        case .grossMargin:
+            return grossMarginAnswer(pack: pack)
         default:
             break
         }
@@ -54,6 +56,8 @@ enum BusinessAnswerComposer {
             return extremesAnswer(pack: pack)
         case .sourceShare:
             return sourceShareAnswer(pack: pack)
+        case .grossMargin:
+            return grossMarginAnswer(pack: pack)
         case .period(let period):
             guard let summary = pack.periodSummaries.first(where: { $0.period == period }) else {
                 return "该时间范围暂无营业额记录。"
@@ -267,4 +271,20 @@ enum BusinessAnswerComposer {
         let text = formatter.string(from: NSNumber(value: value)) ?? String(format: "%.2f", value)
         return "¥\(text)"
     }
+    /// V6 毛利 B 案：店铺毛利本地回答（结论先行、口径随行，0 Token）。
+    static func grossMarginAnswer(pack: GroundingPack) -> String {
+        guard let margin = pack.grossMargin else {
+            return "毛利统计尚未启用或暂无数据。记支出时确认成本类/经营类后，可在经营页查看毛利分析。"
+        }
+        let rate = margin.grossMarginRate.map { String(format: "%.1f%%", $0 * 100) } ?? "—"
+        var text = "本月毛利 \(money(margin.grossMargin))，毛利率 \(rate)（收入 \(money(margin.revenue)) − 成本类支出 \(money(margin.costExpense))，按期间进货成本估算）；同期经营净额 \(money(margin.net))。"
+        if margin.sampleDays < 8 {
+            text += "样本积累中 \(margin.sampleDays)/8 天，暂不下结论。"
+        }
+        if margin.unclassifiedExpense > 0 {
+            text += "另有未分类支出 \(money(margin.unclassifiedExpense)) 未计入成本，毛利可能偏高。"
+        }
+        return text
+    }
+
 }

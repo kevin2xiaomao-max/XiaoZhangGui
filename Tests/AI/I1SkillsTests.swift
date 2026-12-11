@@ -5,13 +5,13 @@ final class I1SkillsTests: XCTestCase {
     func testGoodsLookupReturnsLocalPriceAndMarginWithoutActionCard() {
         let goods = [GoodsSummary(name: "百威", purchasePrice: 8, salePrice: 12, stock: 9, minStock: 3)]
         let result = GoodsLookupSkill.lookup("百威多少钱一箱", in: goods)
-        XCTAssertEqual(result, .reply("百威：售价 ¥12，进价 ¥8，毛利 ¥4，毛利率 33.3%。"))
+        XCTAssertEqual(result, .reply("百威：售价 ¥12，进价 ¥8，单品毛利 ¥4，单品毛利率 33.3%。"))
     }
 
     func testGoodsLookupMatchesExactProductNameInsideQuestion() {
         let goods = [GoodsSummary(name: "百威啤酒", purchasePrice: 8, salePrice: 12, stock: 9, minStock: 3)]
         let result = GoodsLookupSkill.lookup("百威啤酒多少钱", in: goods)
-        XCTAssertEqual(result, .reply("百威啤酒：售价 ¥12，进价 ¥8，毛利 ¥4，毛利率 33.3%。"))
+        XCTAssertEqual(result, .reply("百威啤酒：售价 ¥12，进价 ¥8，单品毛利 ¥4，单品毛利率 33.3%。"))
     }
 
     func testGoodsLookupMatchesShortPrefixAgainstRelatedProducts() {
@@ -34,7 +34,7 @@ final class I1SkillsTests: XCTestCase {
     func testGoodsLookupReturnsStockAndMarginForLocalProduct() {
         let goods = [GoodsSummary(name: "百威啤酒", purchasePrice: 8, salePrice: 12, stock: 2, minStock: 3)]
         XCTAssertEqual(GoodsLookupSkill.lookup("百威啤酒还有多少库存", in: goods), .reply("百威啤酒：库存 2，库存偏低。"))
-        XCTAssertEqual(GoodsLookupSkill.lookup("百威啤酒毛利多少", in: goods), .reply("百威啤酒：毛利 ¥4，毛利率 33.3%。"))
+        XCTAssertEqual(GoodsLookupSkill.lookup("百威啤酒毛利多少", in: goods), .reply("百威啤酒：单品毛利 ¥4，单品毛利率 33.3%。"))
     }
 
     func testGoodsLookupRequiresChoiceForMultipleMatches() {

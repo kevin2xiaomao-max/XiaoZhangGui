@@ -145,11 +145,30 @@ final class RepositoryBusinessContextReader: BusinessContextProviding {
                 expiryTitles: Array(expiryTitles), goods: goods, localSummary: localSummary,
                 periodSummaries: periodSummaries,
                 expenseTotals: expenseTotals,
-                sourceShares: sourceShares
+                sourceShares: sourceShares,
+                grossMargin: Self.grossMarginProjection(performances: revenues, expenses: expenses, now: now, calendar: calendar)
             )
         } catch {
             return .empty
         }
+    }
+
+    /// V6 毛利 B 案：本月店铺毛利投影（与经营页同一聚合口径；未启用为 nil）。
+    static func grossMarginProjection(
+        performances: [Performance], expenses: [Expense],
+        now: Date, calendar: Calendar
+    ) -> GrossMarginProjection? {
+        guard let enabledDay = AppSettings.shared.grossMarginEnabledDay else { return nil }
+        let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: now)) ?? now
+        let summary = GrossMarginAggregation.summary(
+            performances: performances, expenses: expenses,
+            range: (monthStart, now), enabledDay: enabledDay, calendar: calendar)
+        return GrossMarginProjection(
+            revenue: summary.revenue,
+            costExpense: summary.costExpense,
+            operatingExpense: summary.operatingExpense,
+            unclassifiedExpense: summary.unclassifiedExpense,
+            sampleDays: summary.sampleDays)
     }
 
     /// V3.9.3 F · 全局只读搜索：全量 fetch 后 Swift 侧过滤（与本 Reader 既有约定一致，

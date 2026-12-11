@@ -210,6 +210,19 @@ struct IntentRouter {
     }
 
     private func classifyBusinessInsight(_ text: String) -> BusinessInsightKind? {
+        // V6 毛利 B 案：店铺毛利分流。带时段/店铺词或裸问 → 店铺毛利；
+        // 含具体商品名（无时段/店铺词）维持单品查询；解释类维持 worldChat。
+        if text.contains("毛利"),
+           !["什么是", "是什么", "是什么意思", "怎么计算", "如何计算", "怎么提高", "如何提高"]
+               .contains(where: { text.contains($0) }) {
+            let shopWords = ["本月", "这个月", "上月", "最近", "近30天", "本年", "今年",
+                             "店里", "经营", "整体", "店铺", "生意"]
+            let bareAsk = ["毛利多少", "毛利率多少", "毛利怎么样", "毛利率怎么样"]
+                .contains(where: { text.contains($0) })
+            if shopWords.contains(where: { text.contains($0) }) || bareAsk {
+                return .grossMargin
+            }
+        }
         // V3.9.3 · 极值 / 占比问法优先于时段解析，避免「本周最高营业日」被时段吞掉。
         if (text.contains("最高") || text.contains("最低")),
            ["营业", "生意", "收入", "营收"].contains(where: { text.contains($0) }) {

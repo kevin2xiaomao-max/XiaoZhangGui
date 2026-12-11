@@ -70,6 +70,8 @@ struct GroundingPack: Equatable, Sendable {
     var expenseTotals: [BusinessPeriod: Double] = [:]
     /// V3.9.3 · 本月收入来源占比（仅金额 > 0 的来源）。
     var sourceShares: [SourceShareSummary] = []
+    /// V6 毛利 B 案：本月店铺毛利投影（本地聚合，未启用为 nil，不进云端载荷）。
+    var grossMargin: GrossMarginProjection? = nil
 
     static let empty = GroundingPack(
         todayRevenue: nil, yesterdayRevenue: nil, sevenDayRevenue: [],
@@ -97,6 +99,20 @@ enum BusinessInsightKind: Equatable, Sendable {
     /// V3.9.3 · 本月收入来源占比（只用 sourceShares 的已知事实）。
     case sourceShare
     case period(BusinessPeriod)
+    /// V6 毛利 B 案：店铺毛利（收入 − 成本类支出，本月口径）。
+    case grossMargin
+}
+
+/// 店铺毛利最小投影（纯聚合值，无原始记录/备注）。
+struct GrossMarginProjection: Equatable, Sendable {
+    var revenue: Double
+    var costExpense: Double
+    var operatingExpense: Double
+    var unclassifiedExpense: Double
+    var sampleDays: Int
+    var grossMargin: Double { revenue - costExpense }
+    var net: Double { revenue - costExpense - operatingExpense - unclassifiedExpense }
+    var grossMarginRate: Double? { revenue > 0 ? grossMargin / revenue : nil }
 }
 
 protocol BusinessContextProviding: Sendable {

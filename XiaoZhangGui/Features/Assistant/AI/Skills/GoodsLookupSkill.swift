@@ -33,15 +33,15 @@ enum GoodsLookupSkill {
             return .reply("\(item.name)：售价 ¥\(money(item.salePrice))。")
         }
         if asksMargin {
-            guard item.purchasePrice > 0, item.salePrice > 0 else { return .reply("\(item.name)：暂时无法计算毛利，请先补齐进价和售价。") }
-            return .reply("\(item.name)：毛利 ¥\(money(item.salePrice - item.purchasePrice))，毛利率 \(percent((item.salePrice - item.purchasePrice) / item.salePrice))。")
+            guard item.purchasePrice > 0, item.salePrice > 0 else { return .reply("\(item.name)：暂时无法计算单品毛利，请先补齐进价和售价。") }
+            return .reply("\(item.name)：单品毛利 ¥\(money(item.salePrice - item.purchasePrice))，单品毛利率 \(percent((item.salePrice - item.purchasePrice) / item.salePrice))。")
         }
 
         var parts = ["售价 ¥\(money(item.salePrice))"]
         if item.purchasePrice > 0 { parts.append("进价 ¥\(money(item.purchasePrice))") }
         if item.purchasePrice > 0, item.salePrice > 0 {
-            parts.append("毛利 ¥\(money(item.salePrice - item.purchasePrice))")
-            parts.append("毛利率 \(percent((item.salePrice - item.purchasePrice) / item.salePrice))")
+            parts.append("单品毛利 ¥\(money(item.salePrice - item.purchasePrice))")
+            parts.append("单品毛利率 \(percent((item.salePrice - item.purchasePrice) / item.salePrice))")
         }
         return .reply("\(item.name)：" + parts.joined(separator: "，") + "。")
     }
