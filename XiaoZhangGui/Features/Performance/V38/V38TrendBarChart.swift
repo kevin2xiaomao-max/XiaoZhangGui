@@ -190,7 +190,8 @@ struct V38TrendBarChart: View {
                 if let label = value.as(String.self), axisLabelValues.contains(label) {
                     AxisValueLabel()
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        // V6.1 B3：轴标签中性 ink2（.secondary 在图表 tint 下呈绿，截图实证）。
+                        .foregroundStyle(V6Tokens.ink2)
                 }
             }
         }
@@ -217,12 +218,11 @@ struct V38TrendBarChart: View {
         }
     }
 
-    /// 选中反馈：选中柱保持实色，其余柱淡化（Light/Dark 均可辨认）。
+    /// V6.1 B3 绿预算：仅选中柱（未选中时为最后一柱）accent，其余中性
+    /// tertiaryInk，避免整图大面积绿；选中反馈仍可辨认。
     private func barColor(for point: TrendPoint) -> Color {
-        guard let selected = selectedPoint, selected.label != point.label else {
-            return V38PerformanceStyle.accent
-        }
-        return V38PerformanceStyle.accent.opacity(0.3)
+        let emphasizedLabel = selectedPoint?.label ?? points.last?.label
+        return point.label == emphasizedLabel ? V6Tokens.accent : V6Tokens.tertiaryInk
     }
 
     private var accessibilitySummary: String {
