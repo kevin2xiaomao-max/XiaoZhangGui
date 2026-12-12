@@ -194,11 +194,11 @@ struct CustomerView: View {
     private func swipeActions(for request: CustomerRequest) -> [CustomerSwipeAction] {
         switch request.statusEnum {
         case .pending:
-            return [CustomerSwipeAction(title: "开始配送", systemName: "bicycle", tint: V5Tokens.passportTealTop) {
+            return [CustomerSwipeAction(title: "开始配送", systemName: "bicycle", tint: V6Tokens.accent) {
                 advance(request)
             }]
         case .delivering:
-            return [CustomerSwipeAction(title: "完成", systemName: "checkmark", tint: V5Tokens.passportTealTop) {
+            return [CustomerSwipeAction(title: "完成", systemName: "checkmark", tint: V6Tokens.accent) {
                 advance(request)
             }]
         case .done:
@@ -231,7 +231,7 @@ private struct CustomerWorkRow: View {
     private var statusColor: Color {
         switch status {
         case .pending: return V5Tokens.warningInk
-        case .delivering: return V5Tokens.passportTealTop
+        case .delivering: return V6Tokens.accent
         case .done: return V5Tokens.greenInk
         }
     }
@@ -263,9 +263,9 @@ private struct CustomerWorkRow: View {
                     Button(action: onAdvance) {
                         Image(systemName: status == .pending ? "bicycle" : "checkmark")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(V5Tokens.passportTealTop)
+                            .foregroundStyle(V6Tokens.accent)
                             .frame(width: 44, height: 44)
-                            .background(V5Tokens.passportTealTop.opacity(0.12), in: Circle())
+                            .background(V6Tokens.accent.opacity(0.12), in: Circle())
                             .contentShape(Circle())
                     }
                     .buttonStyle(V5DeliveryAdvanceButtonStyle())

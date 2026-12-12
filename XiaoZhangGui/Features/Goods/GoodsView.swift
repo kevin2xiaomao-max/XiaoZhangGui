@@ -104,7 +104,7 @@ struct GoodsView: View {
             TextField("搜索商品 / 条码", text: $query)
                 .font(V371.Typography.rowTitle)
                 .foregroundStyle(V371.Colors.textPrimary)
-                .tint(V371.Colors.blue)
+                .tint(V6Tokens.accent)
                 .submitLabel(.search)
             if !query.isEmpty {
                 Button {
@@ -141,7 +141,7 @@ struct GoodsView: View {
             }
         }
         .pickerStyle(.segmented)
-        .tint(V371.Colors.blue)
+        .tint(V6Tokens.accent)
         .accessibilityLabel("商品分类筛选")
     }
 
@@ -155,7 +155,7 @@ struct GoodsView: View {
 
     private var statSection: some View {
         HStack(spacing: 0) {
-            statCell(label: "全部商品", count: allGoods.count, color: V371.Colors.blue)
+            statCell(label: "全部商品", count: allGoods.count, color: V6Tokens.tertiaryInk)
             statVDivider
             statCell(label: "库存不足", count: GoodsStats.lowStock(allGoods), color: V5Tokens.warningInk)
             statVDivider
@@ -274,7 +274,7 @@ struct GoodsView: View {
         switch state {
         case .expired: return V371.Colors.red
         case .expiringSoon, .lowStock: return V5Tokens.warningInk
-        case .normal: return V371.Colors.blue
+        case .normal: return V6Tokens.tertiaryInk
         }
     }
 
@@ -304,7 +304,7 @@ struct GoodsView: View {
                     let tone: Color = item.2 == "高优先级" ? V371.Colors.red : V5Tokens.warningInk
                     WorkRow(
                         icon: "shippingbox",
-                        iconColor: item.2.isEmpty ? V371.Colors.blue : tone,
+                        iconColor: item.2.isEmpty ? V6Tokens.tertiaryInk : tone,
                         title: item.0,
                         subtitle: item.1
                     ) {

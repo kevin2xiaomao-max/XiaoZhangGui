@@ -143,7 +143,8 @@ struct XiaoZhangGuiApp: App {
                 .modelContainer(UITestMode.isEnabled ? container : (demo.isEnabled ? DemoCatalog.container : container))
                 .environment(settings)
                 .environment(themeStore)
-                .tint(V32.brand)
+                // 视觉整改 D-1：默认主题走品牌绿，自选主题保留其 accent（仿 TabBar 先例）。
+                .tint(themeStore.accentTheme == .default ? V6Tokens.accent : themeStore.accentPalette.accent)
                 .preferredColorScheme(V391ScreenshotOptions.colorScheme ?? settings.colorScheme)
                 .task {
                     NotificationManager.requestAuthorization()

@@ -108,7 +108,7 @@ struct SaobeiImportSheet: View {
             GroupSurface {
                 WorkRow(
                     icon: "square.and.arrow.down",
-                    iconColor: V371.Colors.blue,
+                    iconColor: V6Tokens.tertiaryInk,
                     title: "选择扫呗导出文件",
                     action: { showPicker = true },
                     trailing: { V371Chevron() }
@@ -118,9 +118,9 @@ struct SaobeiImportSheet: View {
                     HStack(spacing: 12) {
                         Image(systemName: "text.viewfinder")
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(V371.Colors.blue)
+                            .foregroundStyle(V6Tokens.accent)
                             .frame(width: 36, height: 36)
-                            .background(V371.Colors.tinted(V371.Colors.blue), in: Circle())
+                            .background(V6Tokens.accentWash, in: Circle())
                             .accessibilityHidden(true)
                         Text("从扫呗截图识别预览")
                             .font(V371.Typography.rowTitle)
@@ -144,7 +144,7 @@ struct SaobeiImportSheet: View {
                     V371Divider()
                     HStack(spacing: 10) {
                         ProgressView()
-                            .tint(V371.Colors.blue)
+                            .tint(V6Tokens.accent)
                         Text("正在本地识别截图…")
                             .font(V371.Typography.rowTitle)
                             .foregroundStyle(V371.Colors.textSecondary)
@@ -165,7 +165,7 @@ struct SaobeiImportSheet: View {
                 } label: {
                     Label("查看扫呗 Demo 预览", systemImage: "sparkles")
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(V371.Colors.blue)
+                        .foregroundStyle(V6Tokens.accent)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -182,7 +182,7 @@ struct SaobeiImportSheet: View {
         GroupSurface {
             HStack(spacing: 10) {
                 ProgressView()
-                    .tint(V371.Colors.blue)
+                    .tint(V6Tokens.accent)
                 Text("正在解析…")
                     .font(V371.Typography.rowTitle)
                     .foregroundStyle(V371.Colors.textSecondary)
@@ -258,7 +258,7 @@ struct SaobeiImportSheet: View {
             Spacer(minLength: 12)
             Text(value)
                 .font(valueFont)
-                .foregroundStyle(highlight ? V371.Colors.blue : V371.Colors.textPrimary)
+                .foregroundStyle(highlight ? V6Tokens.accent : V371.Colors.textPrimary)
                 .multilineTextAlignment(.trailing)
         }
         .padding(.horizontal, V371.Space.rowPadding)
@@ -331,7 +331,7 @@ struct SaobeiImportSheet: View {
                     V371Divider(leading: 0)
                     Label("Demo 导入完成，真实数据未发生变化", systemImage: "checkmark.shield")
                         .font(V371.Typography.rowSubtitle)
-                        .foregroundStyle(V371.Colors.blue)
+                        .foregroundStyle(V6Tokens.accent)
                         .padding(.horizontal, V371.Space.rowPadding)
                         .padding(.vertical, 12)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -353,7 +353,7 @@ struct SaobeiImportSheet: View {
                 .font(.headline)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, minHeight: 52)
-                .background(V371.Colors.blue, in: Capsule(style: .continuous))
+                .background(V6Tokens.primaryButton, in: Capsule(style: .continuous))
                 .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(V5ImportConfirmButtonStyle())
