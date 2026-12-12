@@ -86,8 +86,11 @@ final class V392UIPerformanceContractTests: XCTestCase {
         let editor = try source("XiaoZhangGui/Features/Todo/TodoEditorSheet.swift")
         XCTAssertTrue(editor.contains("填写标题后即可保存。"), "待办编辑置灰需给出原因")
 
+        // V6.1 B2 同步（V61-021）：TodoView 内从未被触发的 RecordEditorSheet
+        // （随手记）已退役删除，快速添加无置灰保存态；「置灰需给出原因」由
+        // 上方 TodoEditorSheet 断言继续把守，断言强度不降。
         let todo = try source("XiaoZhangGui/Features/Todo/TodoView.swift")
-        XCTAssertTrue(todo.contains("填写内容后即可保存"), "随手记置灰需给出原因")
+        XCTAssertFalse(todo.contains("RecordEditorSheet"), "已退役的随手记 Sheet 不得回归")
 
         let home = try source("XiaoZhangGui/Features/Home/HomeView.swift")
         XCTAssertTrue(home.contains(".accessibilityIdentifier(\"v39.demo.banner\")"), "演示横幅标识保留")

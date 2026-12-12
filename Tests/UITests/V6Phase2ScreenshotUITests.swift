@@ -4,7 +4,7 @@ import XCTest
 /// 截图以 XCTAttachment 留在 xcresult（沿 V391ScreenshotUITests 既有机制）。
 /// 覆盖：待办（浅/深）、日历周条（浅/深；V6 批 3 月视图已删）。深色走生产主题路径
 /// （`v391-force-dark` 启动参数，不写 UserDefaults）。
-/// 用例同时断言两页关键元素仍在（页面根标识、待办进度区、日历周条导航）。
+/// 用例同时断言两页关键元素仍在（页面根标识、待办概览句、日历周条导航）。
 final class V6Phase2ScreenshotUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -59,8 +59,8 @@ final class V6Phase2ScreenshotUITests: XCTestCase {
     func testV6TodoCalendarLight() {
         waitFor("screen.home")
         goTab("待办", screen: "screen.todo")
-        // 待办页关键元素：进度区仍在（V6 令牌迁移后业务结构不变）。
-        waitFor("v38.todo.progress")
+        // 待办页关键元素：概览句仍在（V6.1 B2 顶部重组后，V61-013）。
+        waitFor("v61.todo.overview")
         shot("v6-todo-light")
         goTab("日历", screen: "screen.calendar")
         // 日历页关键元素：周条导航仍在（V6 批 3 月视图删除后承接日期选择）。
@@ -111,7 +111,7 @@ final class V6Phase2ScreenshotUITests: XCTestCase {
         relaunch(extraArgs: ["v391-force-dark"])
         waitFor("screen.home")
         goTab("待办", screen: "screen.todo")
-        waitFor("v38.todo.progress")
+        waitFor("v61.todo.overview")
         shot("v6-todo-dark")
         goTab("日历", screen: "screen.calendar")
         waitFor("v6.schedule.nextWeek")

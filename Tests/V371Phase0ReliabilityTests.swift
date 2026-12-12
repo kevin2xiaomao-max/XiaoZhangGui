@@ -47,11 +47,9 @@ final class V371Phase0ReliabilityTests: XCTestCase {
                 "try? GoodsRepository(context: context).delete",
                 "商品未删除，请重试"
             ),
-            (
-                "XiaoZhangGui/Features/Todo/TodoView.swift",
-                "try? MemoRepository(context: context).add",
-                "记录未保存，请重试"
-            ),
+            // V6.1 B2 同步（V61-021/D-5）：TodoView 内 RecordEditorSheet 已退役，
+            // 备忘新建走 MemoView → MemoEditorSheet（FlowConsistencyTests 把守
+            // 其「保存失败」可见性）；待办自身失败可见性由回执测试把守。
         ]
 
         for expectation in expectations {

@@ -17,19 +17,12 @@ enum V38TodoStyle {
     /// Hero 深墨绿（与 Home 同一来源，Todo 仅用于进度强调，不铺满屏）。
     static var heroBackground: Color { V38HomeStyle.heroBackground }
 
-    /// Quiet Atlas：分节标题改用 QA 字阶（17 semibold，Editorial 分节）。
-    /// V6 Phase 2 第 1 批：令牌源收编至 `V6Tokens.sectionHead`（逐值平移同值）。
-    static let sectionTitle: Font = V6Tokens.sectionHead
-    /// 进度大数字：Native 中等字重等宽（代衬线粗体）。
-    /// V6 Phase 2 第 1 批：令牌源收编至 `V6Tokens.figure`（逐值平移同值）。
-    static let statNumber: Font = V6Tokens.figure(size: 32).monospacedDigit()
-    /// 进度标签。
-    static let statLabel: Font = .footnote
+    // V6.1 B2：统计三联大数字/进度条已删除（V61-013），statNumber/statLabel 退役。
 
     /// V38 分组圆角（02 文档：20pt）。
     static let groupRadius: CGFloat = 20
-    /// 待办行最小高度（02 文档：行高 ≥60pt）。
-    static let rowMinHeight: CGFloat = 68
+    /// 待办行最小高度（02 文档：行高 ≥60pt；V6.1 B2 由 68 收紧至 60 提密度，V61-018）。
+    static let rowMinHeight: CGFloat = 60
     /// 复选框命中区（≥44pt）。
     static let toggleHitSize: CGFloat = 44
     /// 行内文字起始偏移（命中区 44 + 间距 12），分割线与之对齐。
@@ -38,34 +31,11 @@ enum V38TodoStyle {
 
 /// V3.8 Todo 无障碍标识（V371 既有标识保持不变，此处只补 R2 新增元素）。
 enum V38TodoAccessibilityID {
-    /// 顶部进度区容器。
-    static let progress = "v38.todo.progress"
+    // V6.1 B2：顶部进度区已改为概览句，标识迁移为 v61.todo.overview（V61-013）。
     /// 失败行内「重试」按钮（与 alert 的 reliability.retry 区分，避免 firstMatch 混淆）。
     static let inlineRetry = "v38.todo.retry"
     /// 失败行内「放弃」按钮。
     static let inlineDismiss = "v38.todo.dismissFailure"
-}
-
-/// V3.8 Todo Section 标题行（与 `V38HomeSectionHeader` 同规格，功能域本地化命名）。
-struct V38TodoSectionHeader: View {
-    let title: String
-    var trailing: String? = nil
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(title)
-                .font(V38TodoStyle.sectionTitle)
-                .foregroundStyle(.primary)
-            Spacer()
-            if let trailing {
-                Text(trailing)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(title)
-    }
 }
 
 /// 失败抖动（规格 §2：6pt ×2）。

@@ -1,9 +1,12 @@
 import SwiftUI
 
-// MARK: - 待办编辑 Sheet：原生 Form（V371 换肤）
+// MARK: - 待办编辑 Sheet：原生 Form
 //
 // 业务语义保持 V3.6 原样：标题必填校验、截止时间开关、优先级、图片、
-// try/catch 保存 + 失败可见可重试。只做 presentation 迁移。
+// try/catch 保存 + 失败可见可重试。
+// V6.1 B2（V61-017/021）：新建标题自动聚焦（少一步）；待办页「+」入口预填
+// 选中日且默认开启截止（defaultHasDue，快速添加默认今天见 TodoView D-6）；
+// 时间区加今天/明天/下周快捷 chip；旧令牌残留收编 V6Tokens。
 
 struct TodoEditorSheet: View {
     @Environment(\.modelContext) private var context
@@ -13,6 +16,9 @@ struct TodoEditorSheet: View {
     /// V3.8 P1-B1：新建时的预填日期（日历页「+」带入当前选中日）。
     /// 默认 nil = 既有行为（默认今天 09:00）；编辑已有待办时忽略。
     var initialDate: Date? = nil
+    /// V6.1 B2：新建时是否默认开启截止时间（待办页「+」带入选中日时为 true；
+    /// 其它入口保持既有默认关闭，不改变其新建语义）。
+    var defaultHasDue: Bool = false
 
     @State private var title = ""
     @State private var detail = ""
@@ -22,6 +28,9 @@ struct TodoEditorSheet: View {
     @State private var imageData: Data?
     @State private var tagsText = ""
     @State private var isInitialized = false
+    /// 新建时的初始截止开关态（脏判定基准，避免预填默认被误判为用户修改）。
+    @State private var initialHasDue = false
+    @FocusState private var titleFocused: Bool
     @State private var saveError: String?
     @State private var showDiscardAlert = false
 
@@ -33,7 +42,8 @@ struct TodoEditorSheet: View {
                 || (hasDue && todo.dueDate != nil && dueDate != todo.dueDate!)
                 || priority != todo.priorityLevel || imageData != todo.imageData
         }
-        return !title.isEmpty || !detail.isEmpty || hasDue || imageData != nil
+        return !title.isEmpty || !detail.isEmpty || hasDue != initialHasDue
+            || imageData != nil || !tagsText.isEmpty
     }
 
     private func cancelTapped() {
@@ -49,6 +59,8 @@ struct TodoEditorSheet: View {
             Form {
                 Section {
                     TextField("要做什么？", text: $title)
+                        .focused($titleFocused)
+                        .submitLabel(.done)
                     TextField("补充说明（可选）", text: $detail, axis: .vertical)
                         .lineLimit(3...6)
                 } header: {
@@ -63,6 +75,11 @@ struct TodoEditorSheet: View {
                     Toggle("设置截止时间", isOn: $hasDue)
                     if hasDue {
                         DatePicker("截止", selection: $dueDate, displayedComponents: [.date, .hourAndMinute])
+                        HStack(spacing: 8) {
+                            quickDateChip("今天", offsetDays: 0)
+                            quickDateChip("明天", offsetDays: 1)
+                            quickDateChip("下周", offsetDays: 7)
+                        }
                     }
                 }
                 Section("优先级") {
@@ -112,6 +129,32 @@ struct TodoEditorSheet: View {
         } message: { Text(saveError ?? "请稍后重试") }
     }
 
+    /// 快捷改期 chip：保留当前时分，只换日期。
+    private func quickDateChip(_ title: String, offsetDays: Int) -> some View {
+        let cal = Calendar.current
+        let targetDay = cal.date(byAdding: .day, value: offsetDays, to: Date().startOfDay)
+            ?? Date().startOfDay
+        let selected = dueDate.isSameDay(as: targetDay)
+        return Button {
+            let time = cal.dateComponents([.hour, .minute], from: dueDate)
+            dueDate = cal.date(bySettingHour: time.hour ?? 9, minute: time.minute ?? 0,
+                               second: 0, of: targetDay) ?? targetDay
+            Haptic.light()
+        } label: {
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(selected ? V6Tokens.canvas : V6Tokens.ink2)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 36)
+                .background(Capsule().fill(selected ? V6Tokens.ink : V6Tokens.well))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("截止\(title)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     private func initializeIfNeeded() {
         guard !isInitialized else { return }
         isInitialized = true
@@ -119,6 +162,10 @@ struct TodoEditorSheet: View {
             // 新建：默认 09:00；日历页入口带入选中日（V3.8 P1-B1）。
             let base = initialDate ?? Date()
             dueDate = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: base) ?? base
+            hasDue = defaultHasDue
+            initialHasDue = defaultHasDue
+            // V6.1 B2：新建自动聚焦标题，键盘直接可打（少一步）。
+            DispatchQueue.main.async { titleFocused = true }
             return
         }
         title = todo.title

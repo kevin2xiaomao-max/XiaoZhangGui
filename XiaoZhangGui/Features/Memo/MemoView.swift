@@ -7,6 +7,8 @@ import SwiftData
 // 色条语义色（蓝/橙/黄）与共享组件不在本批迁移面。
 //
 // 不使用双列 Card Wall。删除保持确认流程（confirmationDialog + 删除失败 alert）。
+// V6.1 B2（D-5/V61-022）：待办页备忘 Tab 移除，MemoCard 双列网格组件退役删除
+// （删除前已确认仅 TodoView 一处引用）；备忘业务/数据不动，入口为待办页导航栏图标。
 
 struct MemoView: View {
     @Environment(\.modelContext) private var context
@@ -223,76 +225,5 @@ struct MemoView: View {
 
     private func delete(_ memo: Memo) {
         deletingMemo = memo
-    }
-}
-
-// MARK: - 备忘行（Todo 页复用；V371 视觉语言）
-
-struct MemoCard: View {
-    let memo: Memo
-    var onEdit: () -> Void
-    var onDelete: () -> Void
-
-    private var accentColor: Color {
-        switch MemoSearch.accentIndex(for: memo) {
-        case 0: return V6Tokens.ink3
-        case 1: return V6Tokens.ink3
-        default: return V6Tokens.ink3
-        }
-    }
-
-    var body: some View {
-        Button(action: onEdit) {
-            VStack(alignment: .leading, spacing: 8) {
-                if memo.imageData != nil {
-                    ImageThumb(imageData: memo.imageData, size: 120)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 120)
-                }
-                HStack(alignment: .top, spacing: 8) {
-                    RoundedRectangle(cornerRadius: 2, style: .continuous)
-                        .fill(accentColor)
-                        .frame(width: 3, height: 16)
-                        .padding(.top, 2)
-                        .accessibilityHidden(true)
-                    Text(memo.title.isEmpty ? "无标题" : memo.title)
-                        .font(V371.Typography.rowTitle)
-                        .foregroundStyle(V6Tokens.ink)
-                        .lineLimit(2)
-                }
-                if !memo.content.isEmpty {
-                    Text(memo.content)
-                        // V5 第 5 批裁决：备忘正文（阅读文本）走衬线阅读轨，
-                        // 与列表行正文预览同一单源（V5Tokens.serifReading）。
-                        .font(V5Tokens.serifReading(.footnote))
-                        .foregroundStyle(V6Tokens.secondaryInk)
-                        .lineLimit(3)
-                }
-                HStack {
-                    Text("更新于 " + Fmt.memoTime(memo.updatedAt))
-                        .font(V371.Typography.time)
-                        .foregroundStyle(V6Tokens.tertiaryInk)
-                    Spacer(minLength: 8)
-                    Button { onDelete() } label: {
-                        Image(systemName: "trash")
-                            .font(.system(size: 15))
-                            .foregroundStyle(V6Tokens.tertiaryInk)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("删除备忘")
-                }
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: V6Tokens.Radius.panelTile, style: .continuous)
-                    .fill(V6Tokens.surface)
-            )
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(memo.title.isEmpty ? "无标题备忘" : memo.title)
     }
 }

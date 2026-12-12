@@ -8,7 +8,7 @@ import XCTest
 /// 锁定三件事（源码审计 + 解析色比较，同 V392ScheduleContractTests 模式）：
 /// 1. 两页页面级令牌源已收编 V6Tokens：画布走 `v6Canvas()`（V6Tokens 画布），
 ///    ScheduleView 内不再残留 `V5Tokens.` / `.qaCanvas()` 引用，
-///    TodoView 内不再残留 `V5Tokens.` 引用（同文件 RecordEditorSheet 的
+///    TodoView 内不再残留 `V5Tokens.` 引用（V6.1 B2 已删同文件 RecordEditorSheet；原
 ///    qaCanvas 不在本批迁移面，不作断言）；
 /// 2. 页面风格层转发值不变：`V38TodoStyle.businessGreen` 与
 ///    `V38ScheduleStyle.accent` 解析色与 `V6Tokens.accent` 逐值一致
@@ -110,7 +110,10 @@ final class V6Phase2TokenMigrationTests: XCTestCase {
         let todo = try source("XiaoZhangGui/Features/Todo/TodoView.swift")
         let schedule = try source("XiaoZhangGui/Features/Schedule/ScheduleView.swift")
         XCTAssertTrue(todo.contains("V371AccessibilityID.screenTodo"), "待办页根标识不得丢失")
-        XCTAssertTrue(todo.contains("V38TodoAccessibilityID.progress"), "待办进度区标识不得丢失")
+        // V6.1 B2 同步（V61-013）：统计三联+进度条删除，顶部改为概览句，
+        // 标识由 v38.todo.progress 迁移为 v61.todo.overview；「顶部关键标识
+        // 不得丢失」的断言意图与强度不变。
+        XCTAssertTrue(todo.contains("v61.todo.overview"), "待办概览句标识不得丢失")
         XCTAssertTrue(schedule.contains("V371AccessibilityID.screenCalendar"), "日历页根标识不得丢失")
         XCTAssertTrue(schedule.contains("v6.schedule.prevWeek"), "周条导航标识不得丢失（V6 批 3 月视图删除后承接日期选择）")
     }

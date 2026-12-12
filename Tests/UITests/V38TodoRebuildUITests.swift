@@ -4,7 +4,7 @@ import XCTest
 /// V3.8 重建 R2 · Todo 生产级交互 UI 测试。
 ///
 /// 在真实生产 App（`--ui-testing`，种子内存库）验证规格 §2 / G4 / G5：
-/// - V3.8 Editorial Todo 渲染（进度头 + 平面列表 + 种子待办）
+/// - V6.1 B2 Todo 渲染（概览句 + 周条带 + 平面列表 + 种子待办）
 /// - 勾选成功：回执后完成态出现，行移出今日并进入「已完成」
 /// - 勾选失败（注入）：**无成功态闪现**——行仍在今日、开关值="保存失败，可重试"、
 ///   行内重试出现；行内重试成功后才完成
@@ -66,7 +66,13 @@ final class V38TodoRebuildUITests: XCTestCase {
 
     func testTodoScreenRendersV38ProgressAndSeedRow() {
         openTodoTab()
-        XCTAssertTrue(element("v38.todo.progress").waitForExistence(timeout: 5), "进度头未渲染")
+        // V6.1 B2 同步（V61-013）：统计三联+进度条删除，顶部为概览句；
+        // 周条带/快速添加/备忘独立入口为新结构关键元素（D-5/D-6）。
+        XCTAssertTrue(element("v61.todo.overview").waitForExistence(timeout: 5), "概览句未渲染")
+        XCTAssertTrue(element("v61.todo.nextWeek").exists, "周条带下一周未渲染")
+        XCTAssertTrue(element("v61.todo.quickAdd").exists, "快速添加栏未渲染")
+        XCTAssertTrue(element("v61.todo.memo").exists, "备忘录独立入口未渲染（D-5）")
+        XCTAssertFalse(app.buttons["备忘"].exists, "备忘 Tab 应已移除（D-5）")
         XCTAssertTrue(app.staticTexts[seedTitle].waitForExistence(timeout: 5), "种子待办未渲染")
         XCTAssertTrue(element("todo.toggle").exists, "复选框未渲染")
         XCTAssertEqual(element("todo.toggle").value as? String, "未完成", "初始状态应为未完成")
@@ -86,8 +92,9 @@ final class V38TodoRebuildUITests: XCTestCase {
         doneSegment.tap()
         XCTAssertTrue(
             app.staticTexts[seedTitle].waitForExistence(timeout: 5),
-            "已完成 tab 应出现该待办"
+            "已完成范围应出现该待办"
         )
+        attachScreenshot(app.screenshot(), named: "v61-todo-done")
     }
 
     func testCompletedTodoCanBeReopenedFromDoneTab() {
@@ -97,7 +104,8 @@ final class V38TodoRebuildUITests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "已完成")
         toggle.tap()
         XCTAssertTrue(waitUntil(timeout: 8) { !self.element("todo.toggle").exists })
-        app.buttons["今天"].tap()
+        // V6.1 B2 同步：五段胶囊已删除（V61-013），撤销后经「全部」范围核对。
+        app.buttons["全部"].tap()
         XCTAssertTrue(app.staticTexts[seedTitle].waitForExistence(timeout: 5))
         XCTAssertEqual(element("todo.toggle").value as? String, "未完成", "防止移出行的旧事件不能阻止已完成页正常撤销")
     }
@@ -169,6 +177,56 @@ final class V38TodoRebuildUITests: XCTestCase {
             app.staticTexts.matching(NSPredicate(format: "label == %@", seedTitle)).count, 1,
             "已完成中应恰好一条（无重复完成/状态错乱）"
         )
+    }
+
+    // MARK: - V6.1 B2：未来日期 / 编辑 / 备忘入口 / 快速添加
+
+    func testB2FutureDayEditorMemoEntryAndQuickAdd() {
+        openTodoTab()
+        XCTAssertTrue(app.staticTexts[seedTitle].waitForExistence(timeout: 5))
+
+        // 周条带下一周（未来日期，D-6）：该日无待办 → 空状态 + 添加按钮。
+        element("v61.todo.nextWeek").tap()
+        XCTAssertTrue(
+            app.staticTexts["这一天暂无待办"].waitForExistence(timeout: 5),
+            "未来日期空状态未出现"
+        )
+        XCTAssertTrue(element("v61.todo.emptyAdd").exists, "空状态添加按钮未出现")
+        attachScreenshot(app.screenshot(), named: "v61-todo-future-empty")
+
+        // 回到今天，种子待办恢复可见。
+        element("v61.todo.backToToday").tap()
+        XCTAssertTrue(app.staticTexts[seedTitle].waitForExistence(timeout: 5))
+
+        // 完整编辑（+ 入口，预填选中日）：打开后取消，不落数据。
+        element("v61.todo.add").tap()
+        XCTAssertTrue(app.navigationBars["新增待办"].waitForExistence(timeout: 5),
+                      "新增待办编辑器未出现")
+        attachScreenshot(app.screenshot(), named: "v61-todo-editor")
+        app.buttons["取消"].tap()
+        XCTAssertTrue(app.staticTexts[seedTitle].waitForExistence(timeout: 5))
+
+        // 备忘录独立入口（D-5）：进入备忘页后返回，待办数据不受影响。
+        element("v61.todo.memo").tap()
+        XCTAssertTrue(element("screen.memo").waitForExistence(timeout: 5), "备忘页未出现")
+        attachScreenshot(app.screenshot(), named: "v61-todo-memo-entry")
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(app.staticTexts[seedTitle].waitForExistence(timeout: 5))
+
+        // 快速添加（D-6 默认今天）：输入 → 添加 → 今天列表出现。
+        let field = element("v61.todo.quickAdd")
+        field.tap()
+        field.typeText("B2 快速添加")
+        let submit = element("v61.todo.quickAddSubmit")
+        XCTAssertTrue(submit.waitForExistence(timeout: 5), "快速添加提交按钮未出现")
+        submit.tap()
+        XCTAssertTrue(
+            app.staticTexts["B2 快速添加"].waitForExistence(timeout: 5),
+            "快速添加的待办未出现在今天列表"
+        )
+        attachScreenshot(app.screenshot(), named: "v61-todo-quickadd")
     }
 
     // MARK: - Light/Dark 截图（CI 产物）
