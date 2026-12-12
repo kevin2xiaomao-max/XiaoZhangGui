@@ -83,7 +83,7 @@ struct MemoView: View {
     private var searchField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 16, weight: .medium))
+                .font(.callout.weight(.medium))
                 .foregroundStyle(V6Tokens.tertiaryInk)
                 .accessibilityHidden(true)
             TextField("搜索记录…", text: $searchQuery)
@@ -97,7 +97,7 @@ struct MemoView: View {
                     searchQuery = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 16))
+                        .font(.callout)
                         .foregroundStyle(V6Tokens.tertiaryInk)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -143,7 +143,7 @@ struct MemoView: View {
             SectionHeader("记录") {
                 Text("\(filtered.count)")
                     .font(V371.Typography.badge)
-                    .foregroundStyle(V6Tokens.tertiaryInk)
+                    .foregroundStyle(V6Tokens.ink2)
             }
             GroupSurface {
                 ForEach(Array(filtered.enumerated()), id: \.element.persistentModelID) { index, memo in
@@ -157,38 +157,25 @@ struct MemoView: View {
     private func memoRow(_ memo: Memo) -> some View {
         WorkRow(
             icon: memo.imageData == nil ? "note.text" : "photo",
-            iconColor: memoAccent(memo),
+            iconColor: V6Tokens.ink2,
             title: memo.title.isEmpty ? "无标题" : memo.title,
             subtitle: memo.content.isEmpty ? nil : memo.content,
             // V5 第 5 批裁决：备忘正文属阅读文本，走衬线阅读轨（详见进度文件）。
             subtitleFont: V5Tokens.serifReading(.footnote),
             action: { editingMemo = memo }
         ) {
-            HStack(spacing: 2) {
-                Text("更新于 " + Fmt.memoTime(memo.updatedAt))
-                    .font(V371.Typography.time)
-                    .foregroundStyle(V6Tokens.tertiaryInk)
-                Button { delete(memo) } label: {
-                    Image(systemName: "trash")
-                        .font(.system(size: 15))
-                        .foregroundStyle(V6Tokens.tertiaryInk)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("删除备忘")
-            }
+            // V6.1 B3（V61-037）：删除不再逐行常驻 trash，移入长按菜单（确认流程不变）。
+            Text("更新于 " + Fmt.memoTime(memo.updatedAt))
+                .font(V371.Typography.time)
+                .foregroundStyle(V6Tokens.ink2)
+        }
+        .contextMenu {
+            Button { editingMemo = memo } label: { Label("编辑", systemImage: "pencil") }
+            Button(role: .destructive) { delete(memo) } label: { Label("删除备忘", systemImage: "trash") }
         }
     }
 
-    /// 左侧色条统一中性 ink3（视觉整改 P1-5，哈希仅决定位置不决定颜色）。
-    private func memoAccent(_ memo: Memo) -> Color {
-        switch MemoSearch.accentIndex(for: memo) {
-        case 0: return V6Tokens.ink3
-        case 1: return V6Tokens.ink3
-        default: return V6Tokens.ink3
-        }
-    }
+    // V6.1 B3（V61-036）：memoAccent 三分支死代码已删除，辨识靠标题/时间层级。
 
     // MARK: Mock 预览（仅 Preview / UI 验收进程）
 
@@ -199,7 +186,7 @@ struct MemoView: View {
             ("冰柜右边声音有点大", "观察两天，不行就联系维修", "8月28日 22:40"),
             ("泳装供应商可以退两件", "周一联系", "8月28日 18:15"),
         ]
-        let tones: [Color] = [V6Tokens.ink3, V6Tokens.ink3, V6Tokens.ink3]
+        let tones: [Color] = [V6Tokens.ink2]
         return VStack(alignment: .leading, spacing: 10) {
             SectionHeader("记录")
             GroupSurface {

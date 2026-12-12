@@ -78,7 +78,7 @@ struct VoiceView: View {
                 dismiss()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(V371.Colors.textSecondary)
                     .frame(width: 44, height: 44)
                     .background(Circle().fill(V371.Colors.groupSecondary))
@@ -97,7 +97,7 @@ struct VoiceView: View {
         let tint: Color
         if vm.didSave {
             text = "已记录"
-            tint = V371.Colors.green
+            tint = V6Tokens.accent
         } else if case .error = vm.phase {
             text = "出错了，点击重试"
             tint = V371.Colors.red
@@ -235,17 +235,18 @@ struct VoiceView: View {
                         ProgressView().tint(.white)
                     } else {
                         Image(systemName: icon)
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.callout.weight(.semibold))
                     }
                 }
                 Text(title)
                     .font(.body.weight(.semibold))
             }
-            .foregroundStyle(.white)
+            // V6.1 B3（V61-054）：禁用态中性 well + ink2，白字只压主按钮实心底。
+            .foregroundStyle(enabled ? .white : V6Tokens.ink2)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(
                 Capsule(style: .continuous)
-                    .fill(enabled ? tint : V371.Colors.gray.opacity(0.4))
+                    .fill(enabled ? tint : V6Tokens.well)
             )
         }
         .buttonStyle(.plain)

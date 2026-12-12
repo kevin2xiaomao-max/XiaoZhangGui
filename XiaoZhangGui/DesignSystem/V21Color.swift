@@ -35,16 +35,7 @@ extension UIColor {
 }
 
 enum V21 {
-    static let brandGreen = Color(hex: 0x1FA971)
-    static let brandGreenSoft = Color(hex: 0x1FA971)
-    static let brandGreenDeep = Color(hex: 0x168B68)
-    static let warning = Color(hex: 0xFF9F0A)
-    static let danger = Color(hex: 0xE5484D)
-    static let info = Color(hex: 0x0A84FF)
-
-    static var brandGreenGradient: LinearGradient {
-        LinearGradient(colors: [Color(hex: 0x2FBF71), Color(hex: 0x168B68)], startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
+    // V6.1 B3：brandGreen/warning/danger/info 死定义已删除（零引用；语义色走 V6Tokens）。
 
     static let background = Color.v21Dynamic(light: 0xFAF9F6, dark: 0x0B0B0D) // V6.1 统一画布
     static let backgroundSecondary = Color.v21Dynamic(light: 0xF0EFE9, dark: 0x232326)

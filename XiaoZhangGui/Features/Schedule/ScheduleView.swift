@@ -5,7 +5,7 @@ import SwiftUI
 //
 // 结构（MD §7 + `Docs/V38-Page-Motion-Spec.md` §3）：
 // - 顶部 editorial 日期标题 + 周条日期选择（状态点 + 今日 ink 圆/选中 accent 环）
-// - 当日事件/全天事项平面列表（细分割线）+ 当日详情 + 当日经营摘要
+// - 当日事件/全天事项平面列表（细分割线）+ 当日经营摘要
 //   （数据口径不变）
 //
 // 数据复用 CalendarAgenda + ScheduleAgenda；计算语义零改动（§15 受保护核心）。
@@ -116,7 +116,7 @@ struct ScheduleView: View {
                 weekSection
                 timelineSection
                 allDaySection
-                dayDetailSection
+                // V6.1 B3（V61-033）：「当日详情」计数重复层已删除，当日时间/全天为唯一清单。
                 summarySection
                 V371ScrollEndMarker(identifier: V371AccessibilityID.scrollEndCalendar)
             }
@@ -150,7 +150,7 @@ struct ScheduleView: View {
                     showNewTodo = true
                 } label: {
                     Image(systemName: "plus")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.callout.weight(.semibold))
                         .foregroundStyle(V6Tokens.ink)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -235,7 +235,7 @@ struct ScheduleView: View {
                 time: Fmt.time(event.date),
                 title: eventTitle(event),
                 subtitle: eventSubtitle(event),
-                accent: todo.isCompleted ? V371.Colors.gray : V6Tokens.accent,
+                accent: todo.isCompleted ? V371.Colors.gray : V6Tokens.ink2,
                 action: { toggleTodo(todo) }
             ) {
                 scheduleToggleIcon(for: todo)
@@ -329,7 +329,7 @@ struct ScheduleView: View {
     private func allDayTodoRow(_ todo: Todo) -> some View {
         WorkRow(
             icon: todo.isCompleted ? "checkmark.circle.fill" : "circle",
-            iconColor: todo.isCompleted ? V371.Colors.green : V6Tokens.accent,
+            iconColor: todo.isCompleted ? V6Tokens.accent : V6Tokens.ink2,
             title: DisplayText.visible(todo.title, fallback: "待办事项"),
             subtitle: (todo.priority >= TodoPriority.high.rawValue && !todo.isCompleted) ? "高优先级" : nil,
             action: { toggleTodo(todo) }
@@ -343,7 +343,7 @@ struct ScheduleView: View {
         let done = request.statusEnum == .done
         return WorkRow(
             icon: done ? "checkmark.circle.fill" : "box.truck.fill",
-            iconColor: done ? V371.Colors.green : V6Tokens.tertiaryInk,
+            iconColor: done ? V6Tokens.accent : V6Tokens.tertiaryInk,
             title: request.displayTitle,
             subtitle: request.displaySubtitle.isEmpty ? "客户配送" : request.displaySubtitle,
             action: { showCustomer = true }
@@ -372,7 +372,7 @@ struct ScheduleView: View {
         return VStack(spacing: 0) {
             WorkRow(
                 icon: "hourglass",
-                iconColor: V371.Colors.orange,
+                iconColor: V6Tokens.warningInk,
                 title: "\(DisplayText.visible(item.name, fallback: "临期商品")) × \(item.quantity)",
                 subtitle: expiryHint(days),
                 action: {
@@ -382,7 +382,7 @@ struct ScheduleView: View {
                 }
             ) {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(V6Tokens.tertiaryInk)
                     .rotationEffect(.degrees(isExpanded ? 90 : 0))
                     .frame(width: 44, height: 44)
@@ -519,7 +519,7 @@ struct ScheduleView: View {
             action()
         } label: {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.footnote.weight(.semibold))
                 .foregroundStyle(V6Tokens.secondaryInk)
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(V6Tokens.well))
@@ -583,8 +583,8 @@ struct ScheduleView: View {
                 HStack(spacing: 2) {
                     if flags.hasRevenue { ScheduleEventDot(color: V6Tokens.ink) }
                     if flags.hasTodo { ScheduleEventDot(color: V6Tokens.accent) }
-                    if flags.hasExpiry { ScheduleEventDot(color: V371.Colors.orange) }
-                    if flags.hasCustomer { ScheduleEventDot(color: V371.Colors.gray) }
+                    if flags.hasExpiry { ScheduleEventDot(color: V6Tokens.warningInk) }
+                    if flags.hasCustomer { ScheduleEventDot(color: V6Tokens.ink2) }
                     if flags.hasMemo { ScheduleEventDot(color: V6Tokens.tertiaryInk) }
                 }
                 .frame(height: 4)
@@ -674,16 +674,16 @@ struct ScheduleView: View {
                     .controlSize(.small)
             } else if case .idle(let isDone) = togglePhase, isDone {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(V371.Colors.green)
+                    .font(.title2.weight(.medium))
+                    .foregroundStyle(V6Tokens.accent)
             } else {
                 Image(systemName: "circle")
-                    .font(.system(size: 22, weight: .medium))
+                    .font(.title2.weight(.medium))
                     .foregroundStyle(V6Tokens.tertiaryInk)
             }
             if case .failed = togglePhase {
                 Circle()
-                    .fill(V371.Colors.red)
+                    .fill(V6Tokens.dangerText)
                     .frame(width: 10, height: 10)
                     .offset(x: 13, y: -13)
             }
@@ -710,102 +710,7 @@ struct ScheduleView: View {
         return "\(dateText)\(todayText)，\(flags.accessibilitySummary)"
     }
 
-    // MARK: - 当日详情（去玻璃卡，保留行 + hairline）
-
-    private var detailItems: [ScheduleDetailItem] {
-        var items: [ScheduleDetailItem] = []
-        if !dayData.revenues.isEmpty || !dayData.expenses.isEmpty {
-            items.append(ScheduleDetailItem(
-                dotColor: V6Tokens.ink,
-                label: "营业额 / 收支",
-                sublabel: "收入 \(dayData.revenues.count) 笔 · 支出 \(dayData.expenses.count) 笔",
-                rightText: "¥\(Fmt.groupedInt(dayData.revenueTotal))",
-                rightColor: V6Tokens.ink
-            ))
-        }
-        if !dayData.todos.isEmpty {
-            let summary = dayData.todos.prefix(2).map { todo in
-                // P1-3：nil / 00:00 → 全天，不出现 00:00
-                "\(DayTimeLabel.label(todo.dueDate, unscheduledText: "全天")) \(todo.title)"
-            }.joined(separator: " · ")
-            items.append(ScheduleDetailItem(dotColor: V6Tokens.accent, label: "待办事项", sublabel: summary, rightText: "", rightColor: V6Tokens.ink))
-        }
-        if !dayData.memos.isEmpty {
-            let summary = dayData.memos.prefix(2).map(\.title).joined(separator: " · ")
-            items.append(ScheduleDetailItem(dotColor: V6Tokens.tertiaryInk, label: "记录", sublabel: summary, rightText: "", rightColor: V6Tokens.ink))
-        }
-        if !dayData.expiry.isEmpty {
-            let summary = dayData.expiry.prefix(2).map { "\($0.name) ×\($0.quantity)" }.joined(separator: " · ")
-            items.append(ScheduleDetailItem(dotColor: V371.Colors.orange, label: "临期提醒", sublabel: summary, rightText: "", rightColor: V6Tokens.ink))
-        }
-        if !dayData.customers.isEmpty {
-            let summary = dayData.customers.prefix(2).map { request in
-                let info = CustomerDeliveryStorage.decode(request.customer)
-                // P1-2：只表达配送时间，不与状态冲突
-                let time = info.deliveryTime.map(Fmt.time) ?? "未设配送时间"
-                let address = DisplayText.visible(request.roomOrAddress, fallback: DisplayText.visible(info.legacyCustomer ?? "", fallback: "客户配送"))
-                return "\(time) \(address)"
-            }.joined(separator: " · ")
-            items.append(ScheduleDetailItem(dotColor: V371.Colors.gray, label: "客户需求", sublabel: summary, rightText: "", rightColor: V6Tokens.ink))
-        }
-        return items
-    }
-
-    private var dayDetailSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeader("当日详情")
-            ScheduleCardSurface {
-                dayDetail
-            }
-        }
-    }
-
-    private var dayDetail: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("\(calendar.component(.month, from: selectedDate))月\(calendar.component(.day, from: selectedDate))日 · \(scheduleWeekdayText(selectedDate))")
-                .font(V371.Typography.rowTitle)
-                .foregroundStyle(V6Tokens.ink)
-                .padding(.horizontal, V6Tokens.Space.panelGap)
-                .padding(.vertical, 12)
-
-            if detailItems.isEmpty {
-                Text("当天暂无经营记录")
-                    .font(V371.Typography.rowSubtitle)
-                    .foregroundStyle(V6Tokens.tertiaryInk)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, V6Tokens.Space.panelGap)
-                    .padding(.bottom, 14)
-            } else {
-                ForEach(Array(detailItems.enumerated()), id: \.offset) { index, item in
-                    if index > 0 { V371Divider(leading: V6Tokens.Space.panelGap) }
-                    HStack(spacing: 10) {
-                        Circle()
-                            .fill(item.dotColor)
-                            .frame(width: 8, height: 8)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.label)
-                                .font(V371.Typography.rowTitle)
-                                .foregroundStyle(V6Tokens.ink)
-                            Text(item.sublabel)
-                                .font(V371.Typography.rowSubtitle)
-                                .foregroundStyle(V6Tokens.tertiaryInk)
-                                .lineLimit(1)
-                        }
-                        Spacer(minLength: 8)
-                        if !item.rightText.isEmpty {
-                            Text(item.rightText)
-                                .font(V371.Typography.rowTitle)
-                                .foregroundStyle(item.rightColor)
-                        }
-                    }
-                    .padding(.horizontal, V6Tokens.Space.panelGap)
-                    .padding(.vertical, 12)
-                    .frame(minHeight: 44)
-                }
-            }
-        }
-    }
+    // MARK: - 日期文案
 
     private func scheduleWeekdayText(_ date: Date) -> String {
         let symbols = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"]
@@ -826,7 +731,7 @@ struct ScheduleView: View {
             ScheduleCardSurface {
                 WorkRow(
                     icon: "chart.bar.fill",
-                    iconColor: V371.Colors.green,
+                    iconColor: V6Tokens.ink2,
                     title: "收支概览",
                     subtitle: "收入 ¥\(Fmt.groupedAmount(summaryData.revenue)) · 支出 ¥\(Fmt.groupedAmount(summaryData.expense))",
                     action: { showPerformance = true }
@@ -875,16 +780,6 @@ private struct ScheduleEventDot: View {
     var body: some View {
         Circle().fill(color).frame(width: 4, height: 4)
     }
-}
-
-// MARK: - 当日详情行模型
-
-private struct ScheduleDetailItem {
-    let dotColor: Color
-    let label: String
-    let sublabel: String
-    let rightText: String
-    let rightColor: Color
 }
 
 // MARK: - V6 日程页卡片面（表面 + hairline 描边 + 面板阴影，拉开层次）

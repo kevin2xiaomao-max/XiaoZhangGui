@@ -52,8 +52,8 @@ struct DailyReportSheet: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(V6Tokens.paperAdaptive, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
+        .background(V6Tokens.paperAdaptive, in: RoundedRectangle(cornerRadius: V6Tokens.Radius.tile))
+        .overlay(RoundedRectangle(cornerRadius: V6Tokens.Radius.tile).strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("今日营业额\(Fmt.money(report.todayRevenue))，\(report.changeText)")
     }

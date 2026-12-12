@@ -123,9 +123,9 @@ enum CustomerStatus: String, CaseIterable, Identifiable {
 
     var color: Color {
         switch self {
-        case .pending: return V21.warning
-        case .delivering: return V21.info
-        case .done: return V21.brandGreen
+        case .pending: return V6Tokens.warningInk
+        case .delivering: return V6Tokens.ink2
+        case .done: return V6Tokens.accent
         }
     }
 

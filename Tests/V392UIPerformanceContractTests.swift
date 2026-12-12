@@ -101,7 +101,9 @@ final class V392UIPerformanceContractTests: XCTestCase {
     }
 
     func testSheetsAllowGrowingForDynamicType() throws {
+        // V6.1 B3：子页拆至 ProfileSheets.swift，两文件一并核查（强度不降）。
         let profile = try source("XiaoZhangGui/Features/Profile/ProfileView.swift")
+            + source("XiaoZhangGui/Features/Profile/ProfileSheets.swift")
         XCTAssertFalse(
             profile.contains(".presentationDetents([.medium])"),
             "只给 medium 的弹层在大字号下会截断内容,必须允许展开到 large"

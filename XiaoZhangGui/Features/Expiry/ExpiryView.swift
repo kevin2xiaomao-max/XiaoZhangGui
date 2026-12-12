@@ -193,7 +193,7 @@ private struct ExpiryWorkRow: View {
                     Button(action: onToggleReturn) {
                         Label(item.status == .returned ? "恢复" : "退货",
                               systemImage: item.status == .returned ? "arrow.counterclockwise" : "arrow.uturn.left")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.footnote.weight(.semibold))
                             .foregroundStyle(V5Tokens.warningInk)
                             .padding(.horizontal, 8)
                             .frame(minWidth: 44, minHeight: 44)
@@ -204,7 +204,7 @@ private struct ExpiryWorkRow: View {
                     .accessibilityIdentifier(V371AccessibilityID.expiryToggleReturn)
                     Button(action: onDelete) {
                         Image(systemName: "trash")
-                            .font(.system(size: 14, weight: .medium))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(V371.Colors.textTertiary)
                             .frame(width: 44, height: 44)
                     }

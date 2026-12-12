@@ -117,11 +117,11 @@ struct DateStrip: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                     .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: V6Tokens.Radius.tile, style: .continuous)
                             .fill(background(isSelected: isSelected))
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: V6Tokens.Radius.tile, style: .continuous)
                             .strokeBorder(
                                 isToday && !isSelected ? V6Tokens.accent : V6Tokens.hairline,
                                 lineWidth: isToday && !isSelected ? 1.5 : 1

@@ -4,7 +4,7 @@ import UIKit
 /// V4.0 Fusion 设计 Token。
 /// 来源：design/v40-fusion/01-design-system.md §1/§9 + 04-swiftui-spec.md §2。
 /// 落入仓库时：放 DesignSystem/ 下独立文件，逐页替换调用点，并跑全量 CI 验证；
-/// 不得全局查找替换 businessGreen / heroGold（见 TOKEN-MAP）。
+/// V6.1 B3 后仅保留中性表面/语义/主按钮转发存量引用。
 enum V400Tokens {
     private static func adaptive(light: UIColor, dark: UIColor) -> Color {
         Color(UIColor { trait in
@@ -19,19 +19,9 @@ enum V400Tokens {
 
     // 日历金体系已删除（V6.1 D-9 并入中性 + accent）。
 
-    // MARK: - 品牌绿（分流使用，禁混用）
-    /// 图表 / 选中 / 图形专用 #1FA971。禁大面积、禁正文、禁浅底按钮。
-    static let brandGreen = Color(hex: 0x1FA971)
-    /// 绿色文本：Light #146B52 / Dark #2FBF71。
-    static var greenInk: Color {
-        adaptive(light: hex(0x146B52), dark: hex(0x2FBF71))
-    }
+    // V6.1 B3：brandGreen/greenInk 已退役（accent 单源 V6Tokens）。
     /// 主按钮实心底 #146B52（白字 6.45:1），Light/Dark 同值。
     static let primaryButton = Color(hex: 0x146B52)
-    /// 大面积绿唯一合法形态：brandGreen 10%（Light）/ 14%（Dark）底 + 绿描边。
-    static var greenTint: Color {
-        adaptive(light: hex(0x1FA971).withAlphaComponent(0.10), dark: hex(0x1FA971).withAlphaComponent(0.14))
-    }
 
     /// Hero 面 V6.1 D-4 中性化（与 V6Tokens.heroBackground/heroInk 同值）：
     /// 白 / #17171A 底 + ink 字，禁深绿铺底。

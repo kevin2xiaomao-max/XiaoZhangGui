@@ -8,7 +8,7 @@ import XCTest
 /// 锁定 V6 视觉地基的关键值（依据 V6-PLAN.md 第五节与立项修订口径）：
 /// - 画布：Light 暖白 #FAF9F6 / Dark 深黑 #0B0B0D；
 /// - accent 与品牌绿单源逐值一致（Light #146B52 / Dark #2FBF71，
-///   与 QuietAtlasTokens.accent、V400Tokens.greenInk 三方对齐）；
+///   与 QuietAtlasTokens.accent 对齐）；
 /// - Dark 层级面为中性深灰阶（V6.1 D-1 去墨绿）、Light 为暖白浅灰阶；
 /// - 圆角 / 间距 / 动效时长与 V5 现行规范逐值平移（与 QuietAtlasTokens /
 ///   V5Motion 对齐）。
@@ -47,12 +47,10 @@ final class V6TokensContractTests: XCTestCase {
             XCTAssertEqual(resolved(V6Tokens.accent, style),
                            resolved(QuietAtlasTokens.accent, style),
                            "V6 accent 与 QuietAtlasTokens.accent 逐值一致（品牌绿单源）")
+            // V6.1 B3：greenInk/brandGreen 已退役，accent 为唯一品牌强调单源。
             XCTAssertEqual(resolved(V6Tokens.accent, style),
-                           resolved(V400Tokens.greenInk, style),
-                           "V6 accent 与 V400Tokens.greenInk 逐值一致（品牌绿单源）")
-            XCTAssertEqual(resolved(V6Tokens.greenInk, style),
-                           resolved(V6Tokens.accent, style),
-                           "V6 greenInk 与 accent 同值同源")
+                           resolved(V5Tokens.accent, style),
+                           "V6 accent 与 V5Tokens.accent 逐值一致（品牌绿单源）")
         }
         // primaryButton 经 Color(hex:) 构造（extended sRGB），与字面 UIColor 的
         // 对象相等比较存在已知的色彩空间身份陷阱（CI 实测：分量打印完全相同仍判不等，

@@ -166,7 +166,7 @@ struct RootView: View {
     }
 
     /// V5 Phase 3 第 1 批（用户裁决 A 案）：底栏 tint 默认走品牌绿单源
-    /// （`V5Tokens.accent`，现值 greenInk Light #146B52 / Dark #2FBF71）；
+    /// （`V5Tokens.accent`，现值 Light #146B52 / Dark #2FBF71）；
     /// 用户自选 AccentTheme（≠ 出厂默认）时沿用其主题调色板 accent，
     /// 自选覆盖权完整保留。ThemeStore 的存储键与主题档位零改动。
     private var tabBarTint: Color {

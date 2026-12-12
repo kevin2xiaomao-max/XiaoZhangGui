@@ -68,7 +68,7 @@ final class V392ScheduleContractTests: XCTestCase {
         // 状态色语义:收入 ink 点/待办 accent 点仍在（状态语义色保留）。
         XCTAssertTrue(schedule.contains("ScheduleEventDot(color: V6Tokens.ink)"))
         XCTAssertTrue(schedule.contains("ScheduleEventDot(color: V6Tokens.accent)"))
-        XCTAssertTrue(schedule.contains("ScheduleEventDot(color: V371.Colors.orange)"))
+        XCTAssertTrue(schedule.contains("ScheduleEventDot(color: V6Tokens.warningInk)"), "临期点 warningInk 语义色（V61-034）")
     }
 
     func testTodayMarkerUsesFixedPairForContrast() throws {

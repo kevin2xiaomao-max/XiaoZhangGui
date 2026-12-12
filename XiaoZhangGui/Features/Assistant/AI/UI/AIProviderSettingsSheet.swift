@@ -71,7 +71,7 @@ struct AIProviderSettingsSheet: View {
                 SectionHeader("搜索 Provider") {
                     Text(searchConfigurationStatus)
                         .font(.caption)
-                        .foregroundStyle(searchConfigurationStatus == "已配置" ? V6Tokens.greenInk : V371.Colors.textTertiary)
+                        .foregroundStyle(searchConfigurationStatus == "已配置" ? V6Tokens.ink2 : V371.Colors.textTertiary)
                 }
                 Picker("搜索 Provider", selection: $draft.searchProviderSelection) {
                     ForEach(SearchProviderSelection.allCases, id: \.self) { provider in
@@ -325,7 +325,7 @@ struct AIProviderSettingsSheet: View {
                             .foregroundStyle(V371.Colors.textPrimary)
                         Spacer()
                         Image(systemName: "chevron.up.chevron.down")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.caption2.weight(.semibold))
                             .foregroundStyle(V371.Colors.textTertiary)
                     }
                 }
@@ -457,7 +457,7 @@ struct AIProviderSettingsSheet: View {
     /// 只有真实测试成功才允许绿色：测试中 / 未验证是中性灰，失败 / 未配置是琥珀。
     private var connectionBadgeColor: Color {
         switch tester.status {
-        case .success: return V371.Colors.green
+        case .success: return V6Tokens.accent
         case .testing, .unverified: return V371.Colors.gray
         case .notConfigured, .failure: return V371.Colors.orange
         }

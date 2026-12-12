@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - 商品页（V371：grouped list；库存概览 + 分组行）
+// MARK: - 商品页（grouped list；概览 + 分组行；V6 不扩库存功能，既有字段兼容保留）
 //
 // 保留 V3.6 全部功能：搜索、分类筛选、四格统计、新增/编辑/删除。不新增复杂商品管理。
 
@@ -79,7 +79,7 @@ struct GoodsView: View {
             }
             .accessibilityIdentifier("goods.delete.cancel")
         } message: {
-            Text("删除后无法恢复；库存、价格与临期信息将一并移除。")
+            Text("删除后无法恢复；商品信息将一并移除。")
         }
         .alert("删除失败", isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })) {
             Button("重试") {
@@ -98,7 +98,7 @@ struct GoodsView: View {
     private var searchField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 16, weight: .medium))
+                .font(.callout.weight(.medium))
                 .foregroundStyle(V371.Colors.textTertiary)
                 .accessibilityHidden(true)
             TextField("搜索商品 / 条码", text: $query)
@@ -112,7 +112,7 @@ struct GoodsView: View {
                     query = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 16))
+                        .font(.callout)
                         .foregroundStyle(V371.Colors.textTertiary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -151,7 +151,7 @@ struct GoodsView: View {
         }
     }
 
-    // MARK: 库存概览
+    // MARK: 商品概览（计数口径为商品自身，与经营营业额不重复，V61-044 核查）
 
     private var statSection: some View {
         HStack(spacing: 0) {
@@ -218,7 +218,7 @@ struct GoodsView: View {
             Button { editingGoods = goods } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "shippingbox")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.callout.weight(.semibold))
                         .foregroundStyle(tone)
                         .frame(width: 36, height: 36)
                         .background(V371.Colors.tinted(tone), in: Circle())
@@ -254,7 +254,7 @@ struct GoodsView: View {
                 }
                 Button { pendingDeleteGoods = goods } label: {
                     Image(systemName: "trash")
-                        .font(.system(size: 15))
+                        .font(.subheadline)
                         .foregroundStyle(V371.Colors.textTertiary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())

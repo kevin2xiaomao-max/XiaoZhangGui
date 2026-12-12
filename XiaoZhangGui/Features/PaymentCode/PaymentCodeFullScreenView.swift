@@ -77,7 +77,7 @@ struct PaymentCodeFullScreenView: View {
                     dismiss()
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 30))
+                        .font(.largeTitle)
                         .foregroundStyle(.white.opacity(0.85))
                         .symbolRenderingMode(.hierarchical)
                         .frame(width: 44, height: 44)
@@ -138,13 +138,13 @@ struct PaymentCodeFullScreenView: View {
                     .overlay {
                         VStack(spacing: 10) {
                             Image(systemName: "photo.badge.exclamationmark")
-                                .font(.system(size: 34))
+                                .font(.largeTitle)
                                 .foregroundStyle(.white.opacity(0.7))
                             Text("图片不可用")
-                                .font(.system(size: 14, weight: .medium))
+                                .font(.subheadline.weight(.medium))
                                 .foregroundStyle(.white.opacity(0.7))
                             Text("可返回列表后重新替换该收款码图片")
-                                .font(.system(size: 12))
+                                .font(.caption)
                                 .foregroundStyle(.white.opacity(0.45))
                         }
                     }

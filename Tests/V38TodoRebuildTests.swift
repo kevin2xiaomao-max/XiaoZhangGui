@@ -151,9 +151,8 @@ final class V38TodoRebuildTests: XCTestCase {
         XCTAssertEqual(V38TodoStyle.groupRadius, 20, "Group radius 20pt")
         for style in [UIUserInterfaceStyle.light, .dark] {
             let traits = UITraitCollection(userInterfaceStyle: style)
-            // Quiet Atlas（2026-12-03 用户批准改版）：待办强调统一为唯一系统蓝，
-            // businessGreen 的单源改为 QuietAtlasTokens.accent（名称保留兼容调用点）。
-            XCTAssertEqual(UIColor(V38TodoStyle.businessGreen).resolvedColor(with: traits),
+            // V6.1 B3：businessGreen 转发已退役，待办强调直引 V6Tokens.accent。
+            XCTAssertEqual(UIColor(V6Tokens.accent).resolvedColor(with: traits),
                            UIColor(QuietAtlasTokens.accent).resolvedColor(with: traits),
                            "进度文字使用 Quiet Atlas 唯一品牌绿（双主题）；比较解析色而非动态 provider 身份")
         }

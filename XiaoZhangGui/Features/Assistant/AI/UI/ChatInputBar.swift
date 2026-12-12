@@ -31,7 +31,7 @@ struct ChatInputBar: View {
                     Button(action: onFile) { Label("选择文件", systemImage: "doc") }
                 } label: {
                     Image(systemName: "plus")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(V6Tokens.ink2)
                         .frame(width: 44, height: 44)
                         .contentShape(Circle())
@@ -41,10 +41,10 @@ struct ChatInputBar: View {
 
                 Button(action: onVoice) {
                     Image(systemName: "mic.fill")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(voiceAvailable ? V6Tokens.accent : V371.Colors.textTertiary)
+                        .font(.headline.weight(.semibold))
+                        .foregroundStyle(voiceAvailable ? V6Tokens.ink2 : V371.Colors.textTertiary)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(V6Tokens.accentWash))
+                        .background(Circle().fill(V6Tokens.well))
                 }
                 .buttonStyle(.plain)
                 .disabled(!voiceAvailable)
@@ -76,7 +76,7 @@ struct ChatInputBar: View {
 
                 Button(action: sendAndDismiss) {
                     Image(systemName: "arrow.up")
-                        .font(.system(size: 16, weight: .heavy))
+                        .font(.callout.weight(.heavy))
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
                         .background(

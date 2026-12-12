@@ -10,14 +10,14 @@ struct V400VoiceOrb: View {
         ZStack {
             ForEach([1.2, 1.62, 2.1], id: \.self) { scale in
                 Circle()
-                    .strokeBorder(V400Tokens.brandGreen.opacity(0.35), lineWidth: 1)
+                    .strokeBorder(V6Tokens.accent.opacity(0.35), lineWidth: 1)
                     .frame(width: size * scale, height: size * scale)
             }
             Circle()
                 .fill(RadialGradient(
                     stops: [
                         .init(color: Color(red: 63 / 255, green: 201 / 255, blue: 138 / 255), location: 0),
-                        .init(color: V400Tokens.brandGreen, location: 0.52),
+                        .init(color: V6Tokens.accent, location: 0.52),
                         .init(color: V400Tokens.primaryButton, location: 1)
                     ],
                     center: UnitPoint(x: 0.34, y: 0.28),
@@ -30,7 +30,7 @@ struct V400VoiceOrb: View {
                 .foregroundStyle(.white)
             if isListening {
                 Circle()
-                    .strokeBorder(V400Tokens.greenInk, lineWidth: 2)
+                    .strokeBorder(V6Tokens.accent, lineWidth: 2)
                     .frame(width: size + 12, height: size + 12)
             }
         }

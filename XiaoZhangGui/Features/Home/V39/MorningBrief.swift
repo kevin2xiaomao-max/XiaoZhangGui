@@ -344,15 +344,15 @@ struct MorningBriefCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Image(systemName: "sun.horizon.fill")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(V5Tokens.greenInk)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(V6Tokens.ink2)
                         Text(brief.greeting)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.primary)
                         if !isRead {
-                            // 未读金点(直径 7pt,非交互、不进无障碍树——状态由 label 播报)。
+                            // 未读 accent 点(直径 7pt,非交互、不进无障碍树——状态由 label 播报)。
                             Circle()
-                                .fill(V5Tokens.brandGreen)
+                                .fill(V6Tokens.accent)
                                 .frame(width: 7, height: 7)
                                 .accessibilityHidden(true)
                         }
@@ -365,7 +365,7 @@ struct MorningBriefCard: View {
                         // V5 第 2 批分诊：headlineText 以「昨日营业额 ¥X」金额领衔，
                         // 属数据标题而非阅读文本，走系统数字轨（原 Georgia 衬线）。
                         .font(V5Tokens.figureAmount(.headline))
-                        .foregroundStyle(V5Tokens.greenInk)
+                        .foregroundStyle(V6Tokens.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     // 概览行:待办/逾期/临期/配送,口径与首页 chips 一字不差。
@@ -464,7 +464,7 @@ struct MorningBriefSheet: View {
             Text(brief.headlineText)
                 // V5 第 2 批分诊：同晨报卡，金额领衔的数据标题走系统数字轨。
                 .font(V5Tokens.figureAmount(.title3, weight: .bold))
-                .foregroundStyle(V5Tokens.greenInk)
+                .foregroundStyle(V6Tokens.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text("数据由账本当场计算,口径与首页一致")
@@ -481,7 +481,7 @@ struct MorningBriefSheet: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "circle.fill")
                         .font(.system(size: 5))
-                        .foregroundStyle(V5Tokens.greenInk)
+                        .foregroundStyle(V6Tokens.ink3)
                         .padding(.top, 5)
                         .accessibilityHidden(true)
                     Text(item)
@@ -571,7 +571,7 @@ struct MorningBriefSheet: View {
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.primary.opacity(0.08))
                         Capsule()
-                            .fill(V5Tokens.brandGreen)
+                            .fill(V6Tokens.accent)
                             .frame(width: max(proxy.size.width * brief.monthProgress, brief.monthGoal > 0 ? 4 : 0))
                     }
                 }
@@ -587,7 +587,7 @@ struct MorningBriefSheet: View {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "sparkles")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(V5Tokens.greenInk)
+                    .foregroundStyle(V6Tokens.ink2)
                     .padding(.top, 2)
                     .accessibilityHidden(true)
                 Text(brief.advice)

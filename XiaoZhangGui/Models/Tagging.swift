@@ -33,7 +33,7 @@ enum Tagging {
 
     static func color(for tag: String) -> Color {
         let palette: [Color] = [
-            V6Tokens.greenInk,
+            V6Tokens.accent,
             V6Tokens.dangerText,
             Color(hex: 0xB7791F),
             Color(hex: 0x5B6ABF),

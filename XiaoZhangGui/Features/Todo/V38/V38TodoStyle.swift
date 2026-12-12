@@ -4,16 +4,11 @@ import SwiftUI
 ///
 /// 依据 `02_设计与交互升级说明.md` §正确的视觉 DNA，并与 R1 Home 对齐：
 /// - Canvas Light 暖白 / Dark 墨绿黑（复用 `V371.Colors.canvas`）
-/// - Accent 低饱和经营绿（与 `V400Tokens.greenInk` 同一色值，单一来源）
+/// - Accent 品牌强调（V6Tokens.accent 单源）
 /// - Page 16pt，Section 24pt，Group radius 20pt，行高 ≥60pt，触点 ≥44pt
 /// - 统计数字 SF Rounded 等宽；不引入第三方字体
 enum V38TodoStyle {
-    /// Quiet Atlas：待办强调统一为唯一品牌绿（进度 / 筛选 / 完成标记同一来源）。
-    /// V5 Phase 3 第 3 批：单源收编为 `V5Tokens.accent`（转发 Quiet Atlas accent，
-    /// 值不变）；名称保留 businessGreen 以兼容既有调用点，勿按名误读。
-    /// V6 Phase 2 第 1 批：令牌源再收编至 `V6Tokens.accent`（与品牌绿定案逐值
-    /// 一致，Light #146B52 / Dark #2FBF71），值不变。
-    static var businessGreen: Color { V6Tokens.accent }
+    // V6.1 B3：businessGreen 兼容转发已退役（零生产调用点，强调色直引 V6Tokens.accent）。
     /// Hero 深墨绿（与 Home 同一来源，Todo 仅用于进度强调，不铺满屏）。
     static var heroBackground: Color { V38HomeStyle.heroBackground }
 

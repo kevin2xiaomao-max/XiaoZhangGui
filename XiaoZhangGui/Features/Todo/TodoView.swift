@@ -193,7 +193,7 @@ struct TodoView: View {
                 // D-5：备忘录独立易发现入口（业务/数据不动）。
                 Button { showMemo = true } label: {
                     Image(systemName: "note.text")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.callout.weight(.medium))
                         .foregroundStyle(V6Tokens.ink)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -203,7 +203,7 @@ struct TodoView: View {
                 .accessibilityIdentifier("v61.todo.memo")
                 Button { showNewEditor = true } label: {
                     Image(systemName: "plus")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.callout.weight(.semibold))
                         .foregroundStyle(V6Tokens.ink)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -380,7 +380,7 @@ struct TodoView: View {
             action()
         } label: {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.footnote.weight(.semibold))
                 .foregroundStyle(V6Tokens.secondaryInk)
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(V6Tokens.well))
@@ -582,7 +582,7 @@ struct TodoView: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: "tag")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.footnote.weight(.semibold))
                 Text(selectedTag ?? "标签")
                     .font(.footnote.weight(.semibold))
                     .lineLimit(1)
@@ -693,7 +693,7 @@ struct TodoView: View {
                     .monospacedDigit()
                     .foregroundStyle(V6Tokens.tertiaryInk)
                 Image(systemName: doneExpanded ? "chevron.down" : "chevron.right")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(V6Tokens.tertiaryInk)
                 Spacer(minLength: 8)
             }
@@ -717,7 +717,7 @@ struct TodoView: View {
         let copy = emptyCopy
         return VStack(spacing: 10) {
             Image(systemName: "checkmark.circle")
-                .font(.system(size: 34, weight: .regular))
+                .font(.largeTitle.weight(.regular))
                 .foregroundStyle(V6Tokens.ink3)
                 .accessibilityHidden(true)
             Text(copy.title)
@@ -864,7 +864,7 @@ struct TodoView: View {
     private var quickAddBar: some View {
         HStack(spacing: 10) {
             Image(systemName: "plus.circle")
-                .font(.system(size: 20, weight: .regular))
+                .font(.title3.weight(.regular))
                 .foregroundStyle(V6Tokens.tertiaryInk)
                 .accessibilityHidden(true)
             TextField(quickAddPlaceholder, text: $quickAddText)
@@ -1168,7 +1168,7 @@ private struct TodoListRow: View {
                 HStack(spacing: 3) {
                     if let icon = item.icon {
                         Image(systemName: icon)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.caption2.weight(.semibold))
                     }
                     Text(item.text)
                         .lineLimit(1)
@@ -1214,11 +1214,11 @@ private struct TodoListRow: View {
                         .controlSize(.small)
                 } else if showsChecked {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 24, weight: .medium))
+                        .font(.title2.weight(.medium))
                         .foregroundStyle(V6Tokens.accent)
                 } else {
                     Image(systemName: "circle")
-                        .font(.system(size: 24, weight: .regular))
+                        .font(.title2.weight(.regular))
                         .foregroundStyle(V6Tokens.ink3)
                 }
                 if isFailed {

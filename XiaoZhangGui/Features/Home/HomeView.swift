@@ -88,7 +88,8 @@ struct HomeView: View {
         let agg = aggregates
         return ScrollView {
             // V6 首页重建（2026-12-10 批准原型）：顶栏 → Revenue Hero（第一焦点）
-            // → 周胶囊柱+日期条带 → 今日事项 → 记一笔 CTA → 统计 chips
+            // → 周胶囊柱+日期条带 → 今日事项（V6.1 B3 V61-031：统计 chips
+            // 并入事项区，不再独立成段与 Hero/事项重复）→ 记一笔 CTA
             // → 掌柜晨报 → 问小掌柜。晨报与 AI 入口保留（原型未展示不等于删除，
             // 收至首屏之后降低密度）；趋势卡由周胶囊柱承接，收入来源在经营页。
             VStack(alignment: .leading, spacing: 20) {
@@ -100,7 +101,6 @@ struct HomeView: View {
                 weekSection(agg)
                 mattersSection(agg)
                 recordCTA
-                statChipsRow(agg)
                 briefSection(agg)
                 aiSection
                 V371ScrollEndMarker(identifier: V371AccessibilityID.scrollEndHome)
@@ -194,7 +194,7 @@ struct HomeView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+        .background(RoundedRectangle(cornerRadius: V6Tokens.Radius.chip, style: .continuous)
             .fill(V371.Colors.orange.opacity(0.15)))
         .accessibilityIdentifier("v39.demo.banner")
         // 无障碍：原先在整条横幅上盖 label，会把「退出演示」按钮的语义一起吞掉；
@@ -248,7 +248,7 @@ struct HomeView: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.callout.weight(.semibold))
                 .foregroundStyle(.primary)
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
@@ -336,11 +336,11 @@ struct HomeView: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            RoundedRectangle(cornerRadius: V6Tokens.Radius.card, style: .continuous)
                 .fill(V6Tokens.surface)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            RoundedRectangle(cornerRadius: V6Tokens.Radius.card, style: .continuous)
                 .strokeBorder(V6Tokens.hairline, lineWidth: 1)
         )
     }
@@ -355,7 +355,7 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 52)
                 .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: V6Tokens.Radius.card, style: .continuous)
                         .fill(V6Tokens.primaryButton)
                 )
         }
@@ -381,7 +381,7 @@ struct HomeView: View {
                 title: "逾期",
                 count: agg.overdueCount,
                 // V3.9.1 P1-4:颜色语义统一——逾期=红(警示),临期=橙(提示);旧代码恰好写反。
-                tint: V371.Colors.red,
+                tint: agg.overdueCount > 0 ? V6Tokens.dangerText : V6Tokens.ink2,
                 identifier: "v39.home.chips.overdue",
                 hint: "打开逾期筛选",
                 onTap: { todoNavigation.request(.overdue); tab = .todo }
@@ -390,7 +390,7 @@ struct HomeView: View {
                 icon: "hourglass",
                 title: "临期",
                 count: agg.pendingExpiryCount,
-                tint: V371.Colors.orange,
+                tint: agg.pendingExpiryCount > 0 ? V6Tokens.warningInk : V6Tokens.ink2,
                 identifier: V371AccessibilityID.homeExpiry,
                 onTap: { route = .expiry }
             )
@@ -398,7 +398,7 @@ struct HomeView: View {
                 icon: "box.truck.fill",
                 title: "配送",
                 count: agg.deliveryCount,
-                tint: V6Tokens.tertiaryInk,
+                tint: V6Tokens.ink2,
                 identifier: V371AccessibilityID.homeCustomer,
                 onTap: { route = .customer }
             )
@@ -481,7 +481,7 @@ struct HomeView: View {
                         Button { open(item.route) } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: itemIcon(item.tone))
-                                    .font(.system(size: 16, weight: .medium))
+                                    .font(.callout.weight(.medium))
                                     .foregroundStyle(toneAccent(item.tone))
                                     .frame(width: 32, height: 32)
                                     .background(toneAccent(item.tone).opacity(0.12), in: Circle())
@@ -504,7 +504,7 @@ struct HomeView: View {
                                         .foregroundStyle(.secondary)
                                 }
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.caption.weight(.semibold))
                                     .foregroundStyle(.tertiary)
                             }
                             .frame(minHeight: 60)
@@ -516,6 +516,8 @@ struct HomeView: View {
                     }
                 }
             }
+            // V6.1 B3（V61-031）：计数 chips 并入今日事项区（入口与标识不变）。
+            statChipsRow(agg)
         }
     }
 
@@ -540,10 +542,10 @@ struct HomeView: View {
 
     private func toneAccent(_ tone: HomeInboxItem.Tone) -> Color {
         switch tone {
-        case .urgent: return V371.Colors.red
-        case .warning: return V371.Colors.orange
-        case .accent: return V6Tokens.accent
-        case .normal: return V371.Colors.gray
+        case .urgent: return V6Tokens.dangerText
+        case .warning: return V6Tokens.warningInk
+        case .accent: return V6Tokens.ink2
+        case .normal: return V6Tokens.ink2
         }
     }
 

@@ -11,8 +11,8 @@ import WidgetKit
 // V6.1 B1（V61-005…009，D-2）：
 // - Medium 默认隐藏营业额（隐私口径与锁屏统一），左列改今日待办计数 +
 //   下一件事时间 + 配送/临期计数；snapshot 字段不变、不新增读取；
-// - 绿预算：Small 按 DESIGN §1 仅品牌行 accent 圆点 + 「问小掌柜」
-//   accent 图标两处小标记（去 sparkles 重复），无其他绿；
+// - 绿预算：V6.1 B3 收敛为每组件一处——Small 仅「问小掌柜」accent
+//   图标一处绿（品牌行圆点改中性 secondary），无其他绿；
 //   Medium 全中性（逾期 warningInk 语义色除外）；
 // - 勾选命中区 20 → 32pt；逾期色走 V6Tokens.warningInk；分隔中性；
 // - 背景中性 canvas（TodayStatsWidget containerBackground），文字
@@ -29,9 +29,8 @@ struct SmallWorkbenchView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 5) {
                 Circle()
-                    .fill(workbenchAccent)
+                    .fill(Color.secondary)
                     .frame(width: 5, height: 5)
-                    .widgetAccentable()
                 Text("你的小掌柜")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)

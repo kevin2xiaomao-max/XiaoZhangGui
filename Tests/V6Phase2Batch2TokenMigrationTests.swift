@@ -12,8 +12,7 @@ import XCTest
 ///    `V5Tokens.serifReading`（既定分诊决定，保留不强迁）；
 /// 2. 经营页风格层转发值不变：`V38PerformanceStyle.accent` 解析色与
 ///    `V6Tokens.accent` 逐值一致（品牌绿 Light #146B52 / Dark #2FBF71）；
-/// 3. 护照卡与品牌绿分流值锁定：passportNavyTop #1A1F6E /
-///    passportNavyBottom #2A1E8C / brandGreen #1FA971 / primaryButton #146B52
+/// 3. 主按钮/accentOnDark 值锁定（护照卡与 brandGreen 已于 V6.1 B3 退役）
 ///    在 V6Tokens 单源下逐值不变；
 /// 4. 两页关键无障碍标识保留（screen.memo / screen.business / 经营 Hero）。
 final class V6Phase2Batch2TokenMigrationTests: XCTestCase {
@@ -94,10 +93,10 @@ final class V6Phase2Batch2TokenMigrationTests: XCTestCase {
     // MARK: - 3. 护照卡 / 品牌绿分流值锁定
 
     func testPassportAndBrandValuesLockedInV6Tokens() {
-        assertComponents(V6Tokens.passportNavyTop, 0x1A1F6E, "passportNavyTop = 藏青 #1A1F6E")
-        assertComponents(V6Tokens.passportNavyBottom, 0x2A1E8C, "passportNavyBottom = 藏青 #2A1E8C")
-        assertComponents(V6Tokens.brandGreen, 0x1FA971, "brandGreen = 图形绿 #1FA971")
+        // V6.1 B3：护照卡藏青/brandGreen 已退役（死定义删除）；主按钮值锁定不变，
+        // accent 双主题值由 V6TokensContractTests 锁定。
         assertComponents(V6Tokens.primaryButton, 0x146B52, "primaryButton = 主按钮绿 #146B52")
+        assertComponents(V6Tokens.accentOnDark, 0x2FBF71, "accentOnDark = Dark accent #2FBF71")
     }
 
     // MARK: - 4. 关键标识保留

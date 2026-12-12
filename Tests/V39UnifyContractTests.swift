@@ -72,7 +72,8 @@ final class V39UnifyContractTests: XCTestCase {
         XCTAssertFalse(perf.contains("V39Palette.heroGradient"), "V4 不保留旧全色渐变")
         XCTAssertFalse(perf.contains("V39Palette.heroStroke"), "经营页不可使用日历金")
         XCTAssertTrue(perf.contains("\"v38.performance.hero\""), "Hero 无障碍标识符契约不变")
-        XCTAssertTrue(perf.contains("V6Tokens.greenInk"))
+        XCTAssertFalse(perf.contains("greenInk"), "经营页绿字已收编（V6.1 B3）")
+        XCTAssertFalse(perf.contains("brandGreen"), "经营页渠道色不与品牌绿混同（V61-041）")
         XCTAssertTrue(perf.contains("V6Tokens.dangerText"))
     }
 

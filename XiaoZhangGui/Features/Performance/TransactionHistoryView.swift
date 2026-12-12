@@ -50,7 +50,7 @@ private struct TransactionHistoryRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: record.kind == .income ? "arrow.down.left" : "arrow.up.right")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.callout.weight(.semibold))
                 .foregroundStyle(V6Tokens.tertiaryInk)
                 .frame(width: 36, height: 36)
                 .background(

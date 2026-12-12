@@ -34,14 +34,15 @@ struct V38ChipSelector<Option: Hashable & Identifiable>: View where Option.ID ==
                             .font(V38PerformanceStyle.chipLabel)
                             .lineLimit(1)
                             .fixedSize(horizontal: true, vertical: false)
-                            .foregroundStyle(isSelected ? V6Tokens.greenInk : .primary)
+                            .foregroundStyle(V6Tokens.ink)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 44)
                             .background {
                                 if isSelected {
                                     Capsule()
-                                        .fill(V6Tokens.greenTint)
-                                        .overlay(Capsule().strokeBorder(V6Tokens.brandGreen, lineWidth: 1))
+                                        // V6.1 B3（V61-041/067）：选中 accent 浅洗+accent 描边为唯一绿，命中区 44pt。
+                                        .fill(V6Tokens.accentWash)
+                                        .overlay(Capsule().strokeBorder(V6Tokens.accent, lineWidth: 1))
                                         .matchedGeometryEffect(id: "v38.chip.selection", in: chipNamespace)
                                 } else {
                                     Capsule()

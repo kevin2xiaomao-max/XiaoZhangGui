@@ -117,10 +117,10 @@ struct SaobeiImportSheet: View {
                 PhotosPicker(selection: $screenshotItem, matching: .images) {
                     HStack(spacing: 12) {
                         Image(systemName: "text.viewfinder")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(V6Tokens.accent)
+                            .font(.callout.weight(.semibold))
+                            .foregroundStyle(V6Tokens.ink2)
                             .frame(width: 36, height: 36)
-                            .background(V6Tokens.accentWash, in: Circle())
+                            .background(V6Tokens.well, in: Circle())
                             .accessibilityHidden(true)
                         Text("从扫呗截图识别预览")
                             .font(V371.Typography.rowTitle)
@@ -197,7 +197,7 @@ struct SaobeiImportSheet: View {
         GroupSurface {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.headline.weight(.semibold))
                     .foregroundStyle(V371.Colors.red)
                     .frame(width: 36, height: 36)
                     .background(V371.Colors.tinted(V371.Colors.red), in: Circle())

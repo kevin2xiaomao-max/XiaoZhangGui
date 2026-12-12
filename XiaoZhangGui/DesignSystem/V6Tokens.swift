@@ -10,7 +10,7 @@ import UIKit
 ///
 /// 值来源纪律（不凭空发明体系，全部有出处）：
 /// - 品牌绿 accent：Light #146B52 / Dark #2FBF71，与 `QuietAtlasTokens.accent`、
-///   `V400Tokens.greenInk` 逐值一致（V5 Phase 2 修正 1 定案，V6 沿用）；
+///   与品牌绿定案逐值一致（V5 Phase 2 修正 1 定案，V6 沿用）；
 ///   由契约测试 `V6TokensContractTests` 逐值锁定。
 /// - 画布：按 V6 计划第五节口径——Light 暖白 #FAF9F6（取代 QA 的 #F6F6F4，
 ///   向暖白方向微移一档）；Dark #0B0B0D（与 V5 画布深色同值，计划口径
@@ -22,7 +22,7 @@ import UIKit
 ///   mist #161618），亮度档位与原墨绿阶同级、仅去绿相。
 /// - 文本 ink 阶、语义色、圆角、间距、阴影/顶光边、字体轨：
 ///   逐值平移 QuietAtlasTokens / V400Tokens 现值。日历金体系已按 D-9
-///   删除（并入中性 + accent）；护照卡色保留定义供存量引用，B3+ 收编。
+///   删除（并入中性 + accent）；护照卡色已于 V6.1 B3 退役。
 /// - 动效：弹簧参数表继续用 `V5Motion`（六档定版值，本批不另立弹簧表）；
 ///   本层只承载时长令牌（quick 0.2 = QA motionQuick、fade 0.18 =
 ///   V5Motion.fade、reduceMotionFade 0.1 = V5Motion 的 RM 淡变时长，逐值平移）。
@@ -91,23 +91,12 @@ enum V6Tokens {
                  dark: hex(0x2FBF71).withAlphaComponent(0.16))
     }
 
-    // MARK: - 品牌绿分流（逐值平移 V400Tokens，禁混用纪律随出处）
-    /// 绿色文本，与 accent 同值同源（Light #146B52 / Dark #2FBF71）。
-    static var greenInk: Color { adaptive(light: hex(0x146B52), dark: hex(0x2FBF71)) }
-    /// 图表图形专用 #1FA971。V6.1：退出普通文字与小组件/LA 主体；
-    /// 禁大面积、禁正文、禁浅底按钮，存量引用 B3+ 逐页收编至 accent/中性。
-    static let brandGreen = Color(hex: 0x1FA971)
+    // V6.1 B3：greenInk/brandGreen/greenTint 已退役（存量引用收编至 accent/中性后零引用）。
     /// 恒深色面（锁屏 LA/灵动岛）上的 accent 固定值 = Dark accent #2FBF71，
     /// 不随系统深浅漂移（浅色 accent #146B52 压黑底对比不足）。
     static let accentOnDark = Color(hex: 0x2FBF71)
     /// 主按钮实心底 #146B52（白字 6.45:1），Light/Dark 同值。
     static let primaryButton = Color(hex: 0x146B52)
-    /// 大面积绿唯一合法形态：brandGreen 10%（Light）/ 14%（Dark）底。
-    static var greenTint: Color {
-        adaptive(light: hex(0x1FA971).withAlphaComponent(0.10),
-                 dark: hex(0x1FA971).withAlphaComponent(0.14))
-    }
-
     // MARK: - Hero 面（V6.1 D-4 中性化：经营头卡与 heroBackground 中性，
     // 不破坏 Revenue Hero 结构；底/字成对自适应，禁再压深绿底）
     /// 中性主体面：白 / #17171A（与 surface 同值，语义独立保留）。
@@ -115,21 +104,7 @@ enum V6Tokens {
     /// Hero 面上的主文字：ink 同值（#111113 / #F5F5F7）。
     static var heroInk: Color { adaptive(light: hex(0x111113), dark: hex(0xF5F5F7)) }
 
-    // MARK: - 护照卡渐变（逐值平移 QuietAtlasTokens，深浅两模不变色）
-    /// 主数据卡：今日营业额 / 经营报告头卡。
-    static let passportNavyTop = Color(hex: 0x1A1F6E)
-    static let passportNavyBottom = Color(hex: 0x2A1E8C)
-    /// 风险专用：临期 / 退货警示。禁止作装饰或普通数据卡。
-    static let passportCrimsonTop = Color(hex: 0xB3122E)
-    static let passportCrimsonBottom = Color(hex: 0x7E0C22)
-    /// 配送专用：客户需求 / 配送状态卡。
-    static let passportTealTop = Color(hex: 0x0E6B6B)
-    static let passportTealBottom = Color(hex: 0x0A4C57)
-    /// 护照卡上的文本层级（白 100 / 72 / 50）。
-    static let passportInk = Color.white
-    static let passportInk2 = Color.white.opacity(0.72)
-    static let passportInk3 = Color.white.opacity(0.50)
-    static let passportHairline = Color.white.opacity(0.22)
+    // V6.1 B3：护照卡渐变色已退役（QAPassportCard 死组件删除后零引用）。
 
     // 日历金体系已删除（V6.1 D-9：并入中性 + accent，不留独立金色体系；
     // 今日 = ink 实心、选中 = accent 环、操作 = ink，见 ScheduleView）。

@@ -118,12 +118,13 @@ struct MonthlyReportCard: View {
         self.width = width
     }
 
-    /// Fusion 来源图例：深绿、品牌绿、灰；同时保留来源文字与百分比。
+    /// V6.1 B3（V61-041）：渠道色中性阶（ink/tertiaryInk/ink3）+ 来源文字与
+    /// 百分比区分，不与品牌绿混同；绿只作 accent，不作渠道标识。
     static func sourceColor(for source: IncomeSource) -> Color {
         switch source {
-        case .store: return V5Tokens.greenInk
-        case .meituan: return V5Tokens.brandGreen
-        case .other: return V5Tokens.tertiaryInk
+        case .store: return V6Tokens.ink
+        case .meituan: return V6Tokens.tertiaryInk
+        case .other: return V6Tokens.ink3
         }
     }
 
@@ -157,7 +158,7 @@ struct MonthlyReportCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("掌柜的月报")
                         .font(.system(.title3, design: .rounded).weight(.bold))
-                        .foregroundStyle(V5Tokens.greenInk)
+                        .foregroundStyle(V6Tokens.ink)
                     Text(report.monthLabel)
                         .font(.subheadline)
                         .foregroundStyle(V5Tokens.tertiaryInk)
@@ -166,11 +167,12 @@ struct MonthlyReportCard: View {
                 if let change = report.revenueChangePercent {
                     Text("\(change >= 0 ? "↑" : "↓")\(String(format: "%.1f", abs(change)))% \(report.comparisonLabel)")
                         .font(.caption.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(change >= 0 ? V5Tokens.greenInk : V5Tokens.dangerText)
+                        // V6.1 B3（V61-030/039）：金额涨跌中性，方向由箭头+说明表达，禁红绿。
+                        .foregroundStyle(V6Tokens.ink2)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(
-                            (change >= 0 ? V5Tokens.greenInk : V5Tokens.dangerText).opacity(0.04)
+                            V6Tokens.well
                         ))
                         .accessibilityLabel("\(report.comparisonLabel)\(change >= 0 ? "上涨" : "下降")\(String(format: "%.1f", abs(change)))%,对比区间\(report.previousPeriodLabel)")
                 }
@@ -212,7 +214,7 @@ struct MonthlyReportCard: View {
                         ForEach(report.trendPoints) { point in
                             let isLast = point.id == (report.trendPoints.last?.id ?? -1)
                             RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                .fill(isLast ? V5Tokens.greenInk : V5Tokens.greenTint)
+                                .fill(isLast ? V6Tokens.accent : V6Tokens.well)
                                 .frame(width: 22, height: max(CGFloat(point.value / maxValue) * 52, 4))
                                 .frame(maxWidth: .infinity, alignment: .bottom)
                         }
@@ -275,7 +277,7 @@ struct MonthlyReportCard: View {
                 }
                 Text("你的小掌柜")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(V5Tokens.greenInk)
+                    .foregroundStyle(V6Tokens.ink2)
             }
             .font(.footnote)
             .foregroundStyle(V5Tokens.tertiaryInk)
@@ -284,9 +286,9 @@ struct MonthlyReportCard: View {
         .padding(24)
         .frame(width: width, alignment: .leading)
         .background(V5Tokens.paperAdaptive)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: V6Tokens.Radius.panelTile, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: V6Tokens.Radius.panelTile, style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
         )
     }

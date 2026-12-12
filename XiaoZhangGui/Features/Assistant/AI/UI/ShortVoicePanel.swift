@@ -69,7 +69,7 @@ struct ShortVoicePanel: View {
                     onCancel()
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(V371.Colors.textSecondary)
                         .frame(width: 52, height: 52)
                         .background(Circle().fill(V371.Colors.groupSecondary))
@@ -82,7 +82,7 @@ struct ShortVoicePanel: View {
                     onStop()
                 } label: {
                     Image(systemName: "stop.fill")
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.title2.weight(.bold))
                         .foregroundStyle(.white)
                         .frame(width: 66, height: 66)
                         .background(Circle().fill(V6Tokens.primaryButton))
@@ -98,7 +98,7 @@ struct ShortVoicePanel: View {
     private func failureContent(_ message: String) -> some View {
         VStack(spacing: 14) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 26, weight: .semibold))
+                .font(.title.weight(.semibold))
                 .foregroundStyle(V371.Colors.orange)
                 .frame(width: 56, height: 56)
                 .background(V371.Colors.tinted(V371.Colors.orange), in: Circle())
@@ -124,7 +124,7 @@ struct ShortVoicePanel: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(
                             Capsule(style: .continuous)
-                                .fill(V6Tokens.accentWash)
+                                .fill(V6Tokens.well)
                         )
                 }
                 .buttonStyle(.plain)

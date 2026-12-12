@@ -180,7 +180,7 @@ private struct PaymentCodeRow: View {
                     }
                     Spacer(minLength: 8)
                     Image(systemName: "arrow.up.left.and.down.right.magnifyingglass")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(V371.Colors.textTertiary)
                         .accessibilityHidden(true)
                 }
@@ -203,7 +203,7 @@ private struct PaymentCodeRow: View {
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
-                    .font(.system(size: 20))
+                    .font(.title3)
                     .foregroundStyle(V371.Colors.textTertiary)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
@@ -225,7 +225,7 @@ private struct PaymentCodeRow: View {
                 ZStack {
                     V371.Colors.groupSecondary
                     Image(systemName: code.kind.iconName)
-                        .font(.system(size: 18))
+                        .font(.headline)
                         .foregroundStyle(V371.Colors.textTertiary)
                 }
             }
@@ -292,7 +292,7 @@ private struct PaymentCodeEditorSheet: View {
                         if !name.isEmpty {
                             Button { name = "" } label: {
                                 Image(systemName: "xmark.circle.fill")
-                                    .font(.system(size: 15))
+                                    .font(.subheadline)
                                     .foregroundStyle(V371.Colors.textTertiary)
                             }
                             .buttonStyle(.plain)
@@ -361,7 +361,7 @@ private struct PaymentCodeEditorSheet: View {
             } else {
                 VStack(spacing: 8) {
                     Image(systemName: "qrcode")
-                        .font(.system(size: 36))
+                        .font(.largeTitle)
                         .foregroundStyle(V371.Colors.textTertiary)
                         .accessibilityHidden(true)
                     Text("未选择图片")
@@ -388,7 +388,7 @@ private struct PaymentCodeEditorSheet: View {
                 } label: {
                     VStack(spacing: 6) {
                         Image(systemName: kind.iconName)
-                            .font(.system(size: 18, weight: .semibold))
+                            .font(.headline.weight(.semibold))
                         Text(kind.displayName)
                             .font(V371.Typography.badge)
                             .lineLimit(1)

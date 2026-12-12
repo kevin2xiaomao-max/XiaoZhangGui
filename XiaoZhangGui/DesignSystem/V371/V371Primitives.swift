@@ -63,7 +63,7 @@ struct HeroMetric<Info: View>: View {
     }
 
     private var heroBackground: some View {
-        RoundedRectangle(cornerRadius: V371.Radius.hero, style: .continuous)
+        RoundedRectangle(cornerRadius: V6Tokens.Radius.panelHero, style: .continuous)
             .fill(V5Tokens.heroBackground)
     }
 
@@ -81,10 +81,10 @@ struct GroupSurface<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) { content }
             .background(
-                RoundedRectangle(cornerRadius: V371.Radius.group, style: .continuous)
+                RoundedRectangle(cornerRadius: V6Tokens.Radius.panelTile, style: .continuous)
                     .fill(V6Tokens.surface)
                     .overlay(
-                        RoundedRectangle(cornerRadius: V371.Radius.group, style: .continuous)
+                        RoundedRectangle(cornerRadius: V6Tokens.Radius.panelTile, style: .continuous)
                             .strokeBorder(V6Tokens.hairline, lineWidth: 1)
                     )
             )
@@ -369,7 +369,7 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 34, weight: .regular))
+                .font(.largeTitle)
                 .foregroundStyle(V371.Colors.textTertiary)
                 .padding(.bottom, 2)
                 .accessibilityHidden(true)
@@ -391,7 +391,7 @@ struct EmptyState: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
+                        .frame(minHeight: 44)
                         .background(V6Tokens.primaryButton, in: Capsule(style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -479,10 +479,10 @@ struct AICommandEntry: View {
             .padding(.vertical, 14)
             .frame(minHeight: 52)
             .background(
-                RoundedRectangle(cornerRadius: V371.Radius.group, style: .continuous)
+                RoundedRectangle(cornerRadius: V6Tokens.Radius.panelTile, style: .continuous)
                     .fill(V6Tokens.surface)
                     .overlay(
-                        RoundedRectangle(cornerRadius: V371.Radius.group, style: .continuous)
+                        RoundedRectangle(cornerRadius: V6Tokens.Radius.panelTile, style: .continuous)
                             .strokeBorder(V6Tokens.hairline, lineWidth: 1)
                     )
             )

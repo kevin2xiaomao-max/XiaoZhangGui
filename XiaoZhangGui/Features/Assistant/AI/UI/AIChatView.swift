@@ -252,7 +252,7 @@ struct AIChatView: View {
             HStack(spacing: 8) {
                 StatusBadge(
                     model.isRemoteConfigured ? "Key 已保存" : "本地模式",
-                    color: model.isRemoteConfigured ? V371.Colors.green : V371.Colors.gray
+                    color: model.isRemoteConfigured ? V6Tokens.accent : V371.Colors.gray
                 )
                 if DemoMode.shared.isEnabled {
                     StatusBadge("演示模式", color: V371.Colors.orange)

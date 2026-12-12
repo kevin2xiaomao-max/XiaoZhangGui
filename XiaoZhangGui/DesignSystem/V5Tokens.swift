@@ -16,10 +16,9 @@ import UIKit
 /// - 文本：`ink` / `ink2` / `ink3` → `QuietAtlasTokens` 同名属性。
 /// - 品牌强调：`accent` / `accentWash` → `QuietAtlasTokens` 同名属性
 ///   （现值 = 品牌绿 Light #146B52 / Dark #2FBF71，Phase 2 修正 1 定案）。
-/// - 品牌绿分流：`greenInk`（绿字）/ `brandGreen`（图形专用）/ `primaryButton`（主按钮实心底）/
-///   `greenTint`（大面积绿唯一合法形态）→ `V400Tokens` 同名属性，禁混用纪律随出处注释。
+/// - 主按钮：`primaryButton` → `V400Tokens` 同名属性（绿字/图形绿分流已于 V6.1 B3 退役）。
 /// - Hero 面（V6.1 D-4 中性化）：`heroBackground` / `heroInk` → `V400Tokens` 同名属性。
-/// - 护照卡：`passport*` → `QuietAtlasTokens` 同名属性（藏青数据区 / 绯红风险 / 青配送）。
+/// - 护照卡色已于 V6.1 B3 退役。
 /// - 日历金已按 V6.1 D-9 删除（并入中性 + accent），本层不再转发。
 /// - 信息/警示/危险语义：`infoInk` / `warningInk` → `V400Tokens`；`dangerText` → `V400Tokens`；
 ///   `errorInk` / `successInk` → `QuietAtlasTokens`。
@@ -59,27 +58,14 @@ enum V5Tokens {
     static var accent: Color { QuietAtlasTokens.accent }
     static var accentWash: Color { QuietAtlasTokens.accentWash }
 
-    // MARK: - 品牌绿分流（V400Tokens，禁混用）
-    static var greenInk: Color { V400Tokens.greenInk }
-    static var brandGreen: Color { V400Tokens.brandGreen }
+    // V6.1 B3：greenInk/brandGreen/greenTint 转发已退役。
     static var primaryButton: Color { V400Tokens.primaryButton }
-    static var greenTint: Color { V400Tokens.greenTint }
 
     // MARK: - Hero 面中性（V400Tokens，D-4）
     static var heroBackground: Color { V400Tokens.heroBackground }
     static var heroInk: Color { V400Tokens.heroInk }
 
-    // MARK: - 护照卡（QuietAtlasTokens）
-    static var passportNavyTop: Color { QuietAtlasTokens.passportNavyTop }
-    static var passportNavyBottom: Color { QuietAtlasTokens.passportNavyBottom }
-    static var passportCrimsonTop: Color { QuietAtlasTokens.passportCrimsonTop }
-    static var passportCrimsonBottom: Color { QuietAtlasTokens.passportCrimsonBottom }
-    static var passportTealTop: Color { QuietAtlasTokens.passportTealTop }
-    static var passportTealBottom: Color { QuietAtlasTokens.passportTealBottom }
-    static var passportInk: Color { QuietAtlasTokens.passportInk }
-    static var passportInk2: Color { QuietAtlasTokens.passportInk2 }
-    static var passportInk3: Color { QuietAtlasTokens.passportInk3 }
-    static var passportHairline: Color { QuietAtlasTokens.passportHairline }
+    // V6.1 B3：护照卡转发已退役。
 
     // MARK: - 信息 / 警示 / 危险语义
     static var infoInk: Color { V400Tokens.infoInk }

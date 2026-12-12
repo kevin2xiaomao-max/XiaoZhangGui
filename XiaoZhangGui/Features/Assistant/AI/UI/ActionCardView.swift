@@ -45,7 +45,7 @@ struct ActionCardView: View {
                         .font(.subheadline)
                         .frame(minHeight: 44)
                 }
-                .foregroundStyle(V5Tokens.greenInk)
+                .foregroundStyle(V6Tokens.ink2)
                 .accessibilityIdentifier("ai.action-card.details")
             }
             if !isCollapsed {
@@ -81,7 +81,7 @@ struct ActionCardView: View {
     private var header: some View {
         HStack(spacing: 10) {
             Image(systemName: Self.icon(for: proposal.call.name))
-                .font(.system(size: 16, weight: .semibold))
+                .font(.callout.weight(.semibold))
                 .foregroundStyle(toneColor)
                 .frame(width: 36, height: 36)
                 .background(V371.Colors.tinted(toneColor), in: Circle())
@@ -99,12 +99,12 @@ struct ActionCardView: View {
                 Text("已记")
                     .font(.caption.weight(.bold))
                     .tracking(1)
-                    .foregroundStyle(V5Tokens.greenInk)
+                    .foregroundStyle(V6Tokens.ink2)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .overlay(
                         RoundedRectangle(cornerRadius: 6)
-                            .strokeBorder(V5Tokens.brandGreen, lineWidth: 1.5)
+                            .strokeBorder(V6Tokens.hairline, lineWidth: 1)
                     )
                     .rotationEffect(.degrees(-8))
                     .accessibilityLabel("已记录，保存成功")
@@ -118,7 +118,7 @@ struct ActionCardView: View {
     private var toneColor: Color {
         switch proposal.status {
         case .failed: return V371.Colors.red
-        case .executed: return V371.Colors.green
+        case .executed: return V6Tokens.accent
         case .duplicate, .cancelled: return V371.Colors.gray
         default: return V6Tokens.tertiaryInk
         }
@@ -138,7 +138,7 @@ struct ActionCardView: View {
     private var statusBadgeColor: Color {
         switch proposal.status {
         case .failed: return V371.Colors.red
-        case .executed: return V371.Colors.green
+        case .executed: return V6Tokens.accent
         case .duplicate, .cancelled: return V371.Colors.gray
         case .confirmed: return V371.Colors.orange
         case .pending: return V6Tokens.tertiaryInk
@@ -172,7 +172,7 @@ struct ActionCardView: View {
     private var previewBanner: some View {
         HStack(spacing: 7) {
             Image(systemName: "eye")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.caption.weight(.semibold))
             Text("预览版：点击确认也不会真实保存，正式版才会写入")
                 .font(.caption)
             Spacer(minLength: 0)
@@ -197,8 +197,8 @@ struct ActionCardView: View {
     private func resultRow(_ text: String) -> some View {
         HStack(spacing: 7) {
             Image(systemName: proposal.status == .failed ? "exclamationmark.triangle" : "checkmark.circle.fill")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(proposal.status == .failed ? V371.Colors.red : V371.Colors.green)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(proposal.status == .failed ? V6Tokens.dangerText : V6Tokens.accent)
             Text(text)
                 .font(.subheadline)
                 .foregroundStyle(V371.Colors.textSecondary)

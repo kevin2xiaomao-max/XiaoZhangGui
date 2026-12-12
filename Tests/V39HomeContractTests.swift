@@ -58,12 +58,19 @@ final class V39HomeContractTests: XCTestCase {
     }
 
     func testV39StyleTokensExist() throws {
-        // V3.9 PR-F:颜色单源在 DesignSystem 层 V39Palette,Home 侧 V39Style 转发。
+        // V6.1 B3（V61-060）：香槟金/夜蓝/渐变死定义已删除，不得复活；
+        // V39Style 仅保留 clampedProgress 与 v39Canvas，V39Palette 仅 wcagContrast。
         let style = try source("XiaoZhangGui/Features/Home/V39/V39Style.swift")
-        XCTAssertTrue(style.contains("V39Palette.gold"), "V39Style 必须转发 V39Palette 单源色")
+        XCTAssertFalse(style.contains("V39Palette.gold"), "金色转发已退役")
+        XCTAssertTrue(style.contains("clampedProgress"), "进度夹取纯函数保留")
         let palette = try source("XiaoZhangGui/DesignSystem/V39/V39Palette.swift")
-        for token in ["static let gold", "heroGradient", "canvasGradientDark", "canvasGradientLight"] {
-            XCTAssertTrue(palette.contains(token), "V39Palette 令牌缺失:\(token)")
+        for token in ["static let gold", "heroGradient", "canvasGradientDark", "canvasGradientLight", "headerTick"] {
+            XCTAssertFalse(palette.contains(token), "V39Palette 死令牌不得复活:\(token)")
+        }
+        XCTAssertTrue(palette.contains("wcagContrast"), "WCAG 对比度纯函数保留")
+        let sections = try source("XiaoZhangGui/Features/Home/V39/V39HomeSections.swift")
+        for dead in ["struct V39HeroCard", "struct V39TrendCard", "struct V39SourceBar", "struct V39GoalRing"] {
+            XCTAssertFalse(sections.contains(dead), "死玻璃区块不得复活:\(dead)")
         }
     }
 

@@ -10,7 +10,7 @@ import UIKit
 ///
 /// 与来源的裁决差异（按用户视觉原则收窄，逐项注明）：
 /// 1. Native 的唯一强调色原为琥珀 #B4791F。V4.0 阶段 4 曾改用系统蓝 #0A84FF；
-///    V5 Phase 2 用户修正 1 定案：品牌强调恢复品牌绿，accent 改用 V400Tokens.greenInk
+///    V5 Phase 2 用户修正 1 定案：品牌强调恢复品牌绿，accent 改用品牌绿定案值
 ///    现值（Light #146B52 / Dark #2FBF71）；系统蓝只保留系统语义与原生控件着色，
 ///    不再作产品品牌强调色（信息语义蓝仍走 V400Tokens.infoInk，不经本 Token）。
 /// 2. Atlas 的卫星地图天幕不落地；护照卡的天幕语义改为首页 / 报告顶部的藏青数据区。
@@ -56,7 +56,7 @@ enum QuietAtlasTokens {
     static var ink2: Color { adaptive(light: hex(0x6E6E73), dark: hex(0x98989F)) }
     static var ink3: Color { adaptive(light: hex(0xB4B4B9), dark: hex(0x4A4A50)) }
 
-    // MARK: - 唯一强调色（V5 修正 1：品牌绿，色值与 V400Tokens.greenInk 同源）
+    // MARK: - 唯一强调色（V5 修正 1：品牌绿，与品牌绿定案同源）
     /// V6.1 预算：每屏最多一处主要强调、每组件最多一处。
     /// 禁正文、禁大数字、禁面板填充。
     static var accent: Color { adaptive(light: hex(0x146B52), dark: hex(0x2FBF71)) }
@@ -66,21 +66,7 @@ enum QuietAtlasTokens {
                  dark: hex(0x2FBF71).withAlphaComponent(0.16))
     }
 
-    // MARK: - 护照卡渐变（Atlas Visa，深浅两模不变色）
-    /// 主数据卡：今日营业额 / 经营报告头卡。
-    static let passportNavyTop = Color(hex: 0x1A1F6E)
-    static let passportNavyBottom = Color(hex: 0x2A1E8C)
-    /// 风险专用：临期 / 退货警示。禁止作装饰或普通数据卡。
-    static let passportCrimsonTop = Color(hex: 0xB3122E)
-    static let passportCrimsonBottom = Color(hex: 0x7E0C22)
-    /// 配送专用（Atlas Teal）：客户需求 / 配送状态卡。
-    static let passportTealTop = Color(hex: 0x0E6B6B)
-    static let passportTealBottom = Color(hex: 0x0A4C57)
-    /// 护照卡上的文本层级（白 100 / 72 / 50，源 Atlas §3）。
-    static let passportInk = Color.white
-    static let passportInk2 = Color.white.opacity(0.72)
-    static let passportInk3 = Color.white.opacity(0.50)
-    static let passportHairline = Color.white.opacity(0.22)
+    // V6.1 B3：护照卡渐变色已退役。
 
     // MARK: - 语义（Native §2：优先文字与字重，颜色只作小字 / 小字形）
     static let errorInk = Color(hex: 0xC2452D)

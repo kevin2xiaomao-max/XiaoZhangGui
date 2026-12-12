@@ -10,7 +10,7 @@ import XCTest
 ///    ScheduleView 内不再残留 `V5Tokens.` / `.qaCanvas()` 引用，
 ///    TodoView 内不再残留 `V5Tokens.` 引用（V6.1 B2 已删同文件 RecordEditorSheet；原
 ///    qaCanvas 不在本批迁移面，不作断言）；
-/// 2. 页面风格层转发值不变：`V38TodoStyle.businessGreen` 与
+/// 2. 页面风格层转发值不变：V6Tokens.accent 与
 ///    `V38ScheduleStyle.accent` 解析色与 `V6Tokens.accent` 逐值一致
 ///    （品牌绿 Light #146B52 / Dark #2FBF71）；
 /// 3. 日历中性 + accent（V6.1 D-9 金体系删除）：今日 ink 实心、
@@ -78,9 +78,10 @@ final class V6Phase2TokenMigrationTests: XCTestCase {
 
     func testStyleLayerForwardsToV6Accent() {
         for style in [UIUserInterfaceStyle.light, .dark] {
-            XCTAssertEqual(resolved(V38TodoStyle.businessGreen, style),
-                           resolved(V6Tokens.accent, style),
-                           "V38TodoStyle.businessGreen 须与 V6Tokens.accent 逐值一致")
+            // V6.1 B3：businessGreen 转发已退役，待办强调直引 V6Tokens.accent（值锁定不变）。
+            XCTAssertEqual(resolved(V6Tokens.accent, style),
+                           resolved(QuietAtlasTokens.accent, style),
+                           "V6Tokens.accent 须与品牌绿单源逐值一致")
             XCTAssertEqual(resolved(V38ScheduleStyle.accent, style),
                            resolved(V6Tokens.accent, style),
                            "V38ScheduleStyle.accent 须与 V6Tokens.accent 逐值一致")

@@ -170,10 +170,10 @@ struct QuickRecordSheet: View {
     private var micButton: some View {
         Button(action: startListening) {
             Image(systemName: "mic.fill")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.callout.weight(.semibold))
                 .foregroundStyle(V6Tokens.accent)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(V6Tokens.accentWash))
+                .background(Circle().fill(V6Tokens.well))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -185,11 +185,11 @@ struct QuickRecordSheet: View {
             HStack(alignment: .center, spacing: 12) {
                 ZStack {
                     Circle()
-                        .fill(V6Tokens.accentWash)
+                        .fill(V6Tokens.well)
                         .frame(width: 44, height: 44)
                     Image(systemName: voice.isListening ? "mic.fill" : "exclamationmark.triangle.fill")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(voice.isListening ? V6Tokens.accent : V371.Colors.orange)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(voice.isListening ? V6Tokens.accent : V6Tokens.warningInk)
                 }
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
@@ -210,7 +210,7 @@ struct QuickRecordSheet: View {
                             voice.stop()
                         } label: {
                             Image(systemName: "stop.fill")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.caption.weight(.semibold))
                                 .foregroundStyle(.white)
                                 .frame(width: 44, height: 44)
                                 .background(Circle().fill(V6Tokens.primaryButton))
@@ -221,7 +221,7 @@ struct QuickRecordSheet: View {
                             voice.cancel()
                         } label: {
                             Image(systemName: "xmark")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.caption.weight(.semibold))
                                 .foregroundStyle(V371.Colors.textSecondary)
                                 .frame(width: 44, height: 44)
                                 .background(Circle().fill(V371.Colors.groupSecondary))
@@ -298,7 +298,7 @@ struct QuickRecordSheet: View {
                         .font(V371.Typography.rowTitle)
                         .foregroundStyle(V371.Colors.textPrimary)
                     Image(systemName: "arrow.up.arrow.down")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(V371.Colors.textTertiary)
                 }
                 .frame(minHeight: 44)
@@ -344,7 +344,7 @@ struct QuickRecordSheet: View {
         if let savedMessage {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(V371.Colors.green)
+                    .foregroundStyle(V6Tokens.accent)
                 Text(savedMessage)
                     .font(V371.Typography.rowSubtitle)
                     .foregroundStyle(V371.Colors.textSecondary)
@@ -364,7 +364,7 @@ struct QuickRecordSheet: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.callout.weight(.semibold))
                 Text("确认保存")
                     .font(.headline)
             }

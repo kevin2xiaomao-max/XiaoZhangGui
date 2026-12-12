@@ -232,7 +232,7 @@ private struct CustomerWorkRow: View {
         switch status {
         case .pending: return V5Tokens.warningInk
         case .delivering: return V6Tokens.accent
-        case .done: return V5Tokens.greenInk
+        case .done: return V6Tokens.accent
         }
     }
 
@@ -262,7 +262,7 @@ private struct CustomerWorkRow: View {
                 if status != .done {
                     Button(action: onAdvance) {
                         Image(systemName: status == .pending ? "bicycle" : "checkmark")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.subheadline.weight(.semibold))
                             .foregroundStyle(V6Tokens.accent)
                             .frame(width: 44, height: 44)
                             .background(V6Tokens.accent.opacity(0.12), in: Circle())

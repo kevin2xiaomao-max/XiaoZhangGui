@@ -37,7 +37,7 @@ enum V371 {
         static var heroText: Color { .white }
         static var heroTextSecondary: Color { .white.opacity(0.82) }
 
-        // MARK: 彩色微状态（只用于 icon / badge / 小状态，不铺满屏）
+        // MARK: 语义微状态（V6.1 B3：值收编 V6Tokens accent/warningInk/dangerText/infoInk；只用于 icon/badge/小状态）
         static var blue: Color { Color(UIColor.v371Blue) }
         static var green: Color { Color(UIColor.v371Green) }
         static var orange: Color { Color(UIColor.v371Orange) }
@@ -208,40 +208,40 @@ private extension UIColor {
     static var v371Blue: UIColor {
         UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0.360, green: 0.620, blue: 1.000, alpha: 1.0)
-                : UIColor(red: 0.180, green: 0.460, blue: 0.960, alpha: 1.0)
+                ? UIColor(red: 64/255, green: 156/255, blue: 255/255, alpha: 1.0)
+                : UIColor(red: 8/255, green: 86/255, blue: 179/255, alpha: 1.0)
         }
     }
 
     static var v371Green: UIColor {
         UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0.300, green: 0.780, blue: 0.480, alpha: 1.0)
-                : UIColor(red: 0.130, green: 0.640, blue: 0.350, alpha: 1.0)
+                ? UIColor(red: 47/255, green: 191/255, blue: 113/255, alpha: 1.0)
+                : UIColor(red: 20/255, green: 107/255, blue: 82/255, alpha: 1.0)
         }
     }
 
     static var v371Orange: UIColor {
         UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(red: 1.000, green: 0.660, blue: 0.300, alpha: 1.0)
-                : UIColor(red: 0.910, green: 0.570, blue: 0.050, alpha: 1.0)
+                ? UIColor(red: 255/255, green: 179/255, blue: 64/255, alpha: 1.0)
+                : UIColor(red: 178/255, green: 80/255, blue: 0/255, alpha: 1.0)
         }
     }
 
     static var v371Red: UIColor {
         UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(red: 1.000, green: 0.420, blue: 0.420, alpha: 1.0)
-                : UIColor(red: 0.900, green: 0.280, blue: 0.300, alpha: 1.0)
+                ? UIColor(red: 255/255, green: 107/255, blue: 107/255, alpha: 1.0)
+                : UIColor(red: 208/255, green: 48/255, blue: 40/255, alpha: 1.0)
         }
     }
 
     static var v371Yellow: UIColor {
         UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(red: 1.000, green: 0.800, blue: 0.350, alpha: 1.0)
-                : UIColor(red: 0.790, green: 0.600, blue: 0.000, alpha: 1.0)
+                ? UIColor(red: 255/255, green: 179/255, blue: 64/255, alpha: 1.0)
+                : UIColor(red: 178/255, green: 80/255, blue: 0/255, alpha: 1.0)
         }
     }
 }

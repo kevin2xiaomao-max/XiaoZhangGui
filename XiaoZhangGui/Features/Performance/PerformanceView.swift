@@ -224,7 +224,7 @@ struct PerformanceView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+        .background(RoundedRectangle(cornerRadius: V6Tokens.Radius.chip, style: .continuous)
             .fill(V371.Colors.orange.opacity(0.15)))
         .accessibilityIdentifier("v39.demo.banner.business")
         .accessibilityLabel("演示数据，仅供演示，不会写入真实账本，可退出演示")
@@ -301,7 +301,7 @@ struct PerformanceView: View {
         if let change = header.changePercent {
             HStack(spacing: 4) {
                 Image(systemName: change >= 0 ? "arrow.up.right" : "arrow.down.right")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.caption2.weight(.bold))
                 Text("\(String(format: "%.1f", abs(change)))% 较昨日")
                     .font(V371.Typography.badge)
             }
@@ -439,9 +439,10 @@ struct PerformanceView: View {
 
     private func sourceColor(_ source: IncomeSource) -> Color {
         switch source {
-        case .store: return V6Tokens.greenInk
-        case .meituan: return V6Tokens.brandGreen
-        case .other: return V371.Colors.gray
+        // V6.1 B3（V61-041）：渠道色中性阶+标签区分，不与品牌绿混同。
+        case .store: return V6Tokens.ink
+        case .meituan: return V6Tokens.tertiaryInk
+        case .other: return V6Tokens.ink3
         }
     }
 
@@ -465,7 +466,7 @@ struct PerformanceView: View {
                         Spacer(minLength: 8)
                         Text("\(Int((goalProgress * 100).rounded()))%")
                             .font(V371.Typography.badge)
-                            .foregroundStyle(V6Tokens.greenInk)
+                            .foregroundStyle(V6Tokens.ink2)
                             .monospacedDigit()
                     }
                     GeometryReader { proxy in
@@ -578,7 +579,7 @@ struct PerformanceView: View {
                             Spacer(minLength: 8)
                             Text("\(Int((pace.usageRatio * 100).rounded()))%")
                                 .font(V371.Typography.badge)
-                                .foregroundStyle(pace.needsWarning ? V6Tokens.dangerText : V6Tokens.greenInk)
+                                .foregroundStyle(pace.needsWarning ? V6Tokens.dangerText : V6Tokens.ink2)
                                 .monospacedDigit()
                         }
                         GeometryReader { proxy in
@@ -769,7 +770,7 @@ struct PerformanceView: View {
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: checked ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(checked ? V6Tokens.greenInk : V6Tokens.tertiaryInk)
+                                    .foregroundStyle(checked ? V6Tokens.accent : V6Tokens.tertiaryInk)
                                     .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(item.channel.rawValue)
@@ -853,7 +854,7 @@ private struct PerformanceRecordRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: iconName)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.callout.weight(.semibold))
                 .foregroundStyle(iconColor)
                 .frame(width: 36, height: 36)
                 .background(V371.Colors.tinted(iconColor), in: Circle())
@@ -882,7 +883,7 @@ private struct PerformanceRecordRow: View {
                 .minimumScaleFactor(0.7)
             Button(action: onDelete) {
                 Image(systemName: "trash")
-                    .font(.system(size: 14))
+                    .font(.subheadline)
                     .foregroundStyle(V6Tokens.tertiaryInk)
                     // V3.8 P1-B2：删除命中区提到 44×44pt 最低触控标准（原 32×44 易误触漏触）。
                     .frame(width: 44, height: 44)

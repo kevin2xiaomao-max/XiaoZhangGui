@@ -82,9 +82,6 @@ private extension Date {
 private enum WidgetBrand {
     // V3.9.1 P1-13:旧海洋绿与 V3.9 视觉语言脱节,锁屏点改用固定色;
     // 不强迫用户自选主题色失效(Widget 底仍为系统材质,主题色只用于点缀)。
-    // V5 Phase 4：accent 值 #1FA971 与 V400Tokens.brandGreen（图形专用绿）
-    // 逐值一致，改走 V5Tokens 单源转发（值零变化）；warning/danger 为
-    // iOS 系统语义橙/红等值色，无品牌单源对应，保留字面量（Phase 4 盘点登记）。
     // V6.1：色值走 V6Tokens 单源（中性主体 + accent 一处）。
     static let accent = V6Tokens.accent
     static let warning = V6Tokens.warningInk

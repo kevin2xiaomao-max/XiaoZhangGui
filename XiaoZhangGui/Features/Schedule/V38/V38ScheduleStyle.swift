@@ -3,14 +3,11 @@ import SwiftUI
 /// V3.8 重建 R3 · 日历视觉 Tokens（生产）。
 ///
 /// 依据 `02_设计与交互升级说明.md` §正确的视觉 DNA，并与 R1 Home 保持统一：
-/// - Accent 低饱和经营绿直接复用 `V38HomeStyle.businessGreen`（不另建同名 token）
+/// - Accent 直引 V6Tokens.accent 单源
 /// - Canvas / 分组面继续使用 V371 语义色
 /// - 日期格：大日期数字、选中环克制清晰、今日实心圆
 enum V38ScheduleStyle {
-    /// 经营绿（与 Home 同一 Accent；V5 Phase 3 第 3 批合一后经
-    /// `V38HomeStyle.businessGreen` 转发品牌绿单源 `V5Tokens.accent`）。
-    /// V6 Phase 2 第 1 批：令牌源收编至 `V6Tokens.accent`（逐值一致），
-    /// 转发链缩短一层，值不变。
+    /// Accent 单源 V6Tokens.accent（逐值一致）。
     /// 注意：本属性在 ScheduleView 内已被 V392 契约明令禁用（金语言辖区），
     /// 保留定义仅为兼容既有引用面，页面不得新增消费。
     static var accent: Color { V6Tokens.accent }
