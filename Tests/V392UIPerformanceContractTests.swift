@@ -66,8 +66,9 @@ final class V392UIPerformanceContractTests: XCTestCase {
     }
 
     func testHeroCardHasHapticFeedback() throws {
-        let sections = try source("XiaoZhangGui/Features/Home/V39/V39HomeSections.swift")
-        XCTAssertTrue(sections.contains("Haptic.light()"), "首页最大点击区需要轻触觉反馈")
+        // V6.1 B3：死 Hero 卡删除后，Revenue Hero 在 HomeView，重钉同口径。
+        let sections = try source("XiaoZhangGui/Features/Home/HomeView.swift")
+        XCTAssertTrue(sections.contains("Haptic.light(); route = .performance"), "首页最大点击区需要轻触觉反馈")
         XCTAssertTrue(
             sections.contains(".accessibilityIdentifier(\"v38.home.hero\")"),
             "Hero 卡的 UI 测试标识不得改动"

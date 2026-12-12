@@ -274,7 +274,7 @@ struct HomeView: View {
         let previous = index > 0 ? agg.trendPoints[index - 1].value : nil
         let delta = previous.flatMap { $0 > 0 ? (amount - $0) / $0 * 100 : nil }
         let isToday = Calendar.current.isDateInToday(selectedDay)
-        return Button { route = .performance } label: {
+        return Button { Haptic.light(); route = .performance } label: {
             VStack(alignment: .leading, spacing: 6) {
                 Text(isToday ? "今日营业额" : "\(WeekCapsuleBars.dayLabel(selectedDay))营业额")
                     .font(.subheadline.weight(.medium))

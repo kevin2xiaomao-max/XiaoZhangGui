@@ -64,7 +64,9 @@ final class V371Phase0ReliabilityTests: XCTestCase {
         let home = try source("XiaoZhangGui/Features/Home/HomeView.swift")
         let aiCapsule = try source("XiaoZhangGui/Features/Home/V38/V38HomeAICapsule.swift")
         let business = try source("XiaoZhangGui/Features/Performance/PerformanceView.swift")
+        // V6.1 B3：子页拆至 ProfileSheets.swift，两文件一并核查标识。
         let profile = try source("XiaoZhangGui/Features/Profile/ProfileView.swift")
+            + source("XiaoZhangGui/Features/Profile/ProfileSheets.swift")
 
         // V3.8 重建：AI 入口生产化为 V38HomeAICapsule（v38.home.ai.* identifiers
         // 定义在组件文件中，HomeView 通过 V38HomeAICapsule 引用）。
