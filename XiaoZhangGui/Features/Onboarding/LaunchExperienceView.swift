@@ -1,18 +1,20 @@
 import SwiftUI
 
-// MARK: - V6 品牌启动体验（App Launch Experience）
+// MARK: - 品牌启动体验（App Launch Experience）
 //
-// 立项依据：V6-PLAN 第四节 10 条硬要求（2026-12-10 修订立项书）。
-// 实现纪律：
-// - 纯 View 层实现：无 IO、无数据查询、不触碰 SwiftData / Repository /
-//   AI 执行链；完成状态只写 AppSettings 的 UserDefaults 标记
-//   （`onboarding_completed`，沿用既有设置存储，不新立存储体系）。
-// - 冷启动不阻塞：本视图由 RootView 在首帧渲染后以 fullScreenCover 呈现，
-//   入场动画在 onAppear（首帧已提交）后才置位启动；动画本身只是
-//   View 状态变更，不在启动路径做任何计算或落盘。
-// - 视觉只走 V6Tokens 单源，不新立色值；弹簧/时长走 V6Tokens 令牌。
-// - Reduce Motion：开启时入场动画降级为短淡入（无缩放/位移），
-//   降级决策走 `LaunchExperienceGate.entranceStyle` 纯函数（可单测）。
+// 三层区分（V6.1 B1，V61-023…029，D-7/D-8）：
+// 1. 静态 Launch Screen（project.yml UILaunchScreen：LaunchBackground
+//    双模底色 + BrandMark 静态图）——系统在进程启动前展示，**不能播
+//    动画**，职责仅防冷启动白/黑闪，与品牌动画层同底色同构图衔接；
+// 2. 品牌动画层（本文件 DailyBrandSplashView 日常开屏 ≤0.9s 可点按
+//    跳过 + LaunchExperienceView 首启介绍共用标识入场不播两遍）；
+// 3. 数据初始化（App init / ModelContainer）不被动画阻塞，动画只是
+//    View 状态变更，首页在动画层下照常渲染加载。
+//
+// 纪律：纯 View 层，无 IO/数据查询，不触 SwiftData/Repository/AI 链；
+// 完成状态只写 AppSettings 标记（onboarding_completed，既有存储）；
+// 标识取 App 图标图形（BrandMark 资产，由 AppIcon 图形抠图，D-7）；
+// 首启主按钮 ink 实心不用绿（D-8）；Reduce Motion 静态短淡入。
 
 /// 启动体验的展示与降级决策（纯函数，可单测）。
 enum LaunchExperienceGate {
@@ -28,6 +30,29 @@ enum LaunchExperienceGate {
         if isUITestMode && !forceShowForUITest { return false }
         return true
     }
+
+    /// 日常开屏（冷启动品牌动画）展示决策：
+    /// - 首启未完成 → 不播日常开屏（首启介绍即品牌入场，不播两遍）；
+    /// - UI 测试模式默认抑制，仅 `--v61-splash` 强制参数放行（截图采集）；
+    /// - 热启动不经此门（RootView 仅冷启动首帧置位，回前台不重播）；
+    /// - 深链冷启动由 RootView 在收到深链时立即跳过（直达目标）。
+    static func shouldShowDailySplash(hasCompletedOnboarding: Bool,
+                                      isUITestMode: Bool,
+                                      forceShowForUITest: Bool) -> Bool {
+        // UI 测试强制采集（--v61-splash）不受完成标记影响，保截图用例
+        // 不依赖跨用例持久状态；生产路径仍要求已完成首启。
+        if isUITestMode && forceShowForUITest { return true }
+        guard hasCompletedOnboarding else { return false }
+        if isUITestMode { return false }
+        return true
+    }
+
+    /// 日常开屏总时长上限（D-7：≤0.9s，含淡出衔接）。
+    static let dailySplashDuration: Double = 0.9
+    /// 淡出衔接时长（总时长内最后一段，首页轻微上浮同步）。
+    static let dailySplashFadeDuration: Double = 0.2
+    /// Reduce Motion 下静态标识淡入时长（随后短暂停留即淡出）。
+    static let reducedMotionFadeDuration: Double = 0.15
 
     /// 入场动画形态：Reduce Motion 开启 → 短淡入；否则完整入场动画。
     enum EntranceStyle: Equatable {
@@ -55,6 +80,19 @@ enum LaunchExperienceOptions {
         #endif
     }
 
+    /// DEBUG + UI 测试专用：`--v61-splash` 强制展示日常开屏并停留至
+    /// 点按跳过（供截图采集稳定取帧；生产时长由 Gate 常量锁定并单测，
+    /// 本钩子不改变生产路径）。Release 恒 false。
+    static var forceShowSplashForUITest: Bool {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        guard args.contains("--ui-testing") || args.contains("ui-testing") else { return false }
+        return args.contains("--v61-splash") || args.contains("v61-splash")
+        #else
+        return false
+        #endif
+    }
+
     /// DEBUG + UI 测试模式专用：`--v6-onboarding-reset` 在本次启动时先
     /// 清除首启完成标记。完成标记存于 UserDefaults、跨 UI 测试方法
     /// 持久（同一次 CI 运行内 App 不重装），单靠 `--v6-onboarding`
@@ -73,17 +111,138 @@ enum LaunchExperienceOptions {
     }
 }
 
-/// 品牌启动体验：品牌页（Logo 动画 + 品牌名 + 标语）+ 四项能力介绍页
+// MARK: - 品牌标识（App 图标图形，D-7）
+
+/// App 图标图形标识（BrandMark 资产：店面雨棚 + 叶子，透明底，
+/// 深浅画布均可读）。日常开屏与首启品牌页共用同一标识同构图，
+/// 与静态 Launch Screen 的 UIImageName 同源。
+struct BrandMarkView: View {
+    var width: CGFloat = 132
+
+    var body: some View {
+        Image("BrandMark")
+            .resizable()
+            .scaledToFit()
+            .frame(width: width)
+            .accessibilityHidden(true)
+    }
+}
+
+/// 品牌入场编排（日常开屏与首启品牌页共用）：
+/// 标识淡入微缩放 0–0.45s → 品牌名字距收拢淡入 0.25–0.6s →
+/// 标语淡入 0.45–0.7s。easeOut 曲线禁弹跳；Reduce Motion 静态淡入。
+struct BrandEntranceView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var markShown = false
+    @State private var nameShown = false
+    @State private var sloganShown = false
+
+    var body: some View {
+        VStack(spacing: 22) {
+            BrandMarkView()
+                .scaleEffect(reduceMotion || markShown ? 1 : 0.94)
+                .opacity(markShown ? 1 : 0)
+            VStack(spacing: 8) {
+                Text("你的小掌柜")
+                    .font(V6Tokens.largeTitle)
+                    .foregroundStyle(V6Tokens.ink)
+                    .tracking(nameShown || reduceMotion ? 0 : 6)
+                    .opacity(nameShown ? 1 : 0)
+                Text("轻量经营助手")
+                    .font(V6Tokens.subline)
+                    .foregroundStyle(V6Tokens.ink2)
+                    .opacity(sloganShown ? 1 : 0)
+            }
+        }
+        .onAppear { play() }
+    }
+
+    private func play() {
+        if reduceMotion {
+            withAnimation(.easeOut(duration: LaunchExperienceGate.reducedMotionFadeDuration)) {
+                markShown = true
+                nameShown = true
+                sloganShown = true
+            }
+            return
+        }
+        withAnimation(.easeOut(duration: 0.45)) { markShown = true }
+        withAnimation(.easeOut(duration: 0.35).delay(0.25)) { nameShown = true }
+        withAnimation(.easeOut(duration: 0.25).delay(0.45)) { sloganShown = true }
+    }
+}
+
+// MARK: - 日常开屏（冷启动 ≤0.9s，可点按跳过，不阻塞数据加载）
+
+/// 日常冷启动品牌动画层：canvas 底（与静态 Launch Screen 同色）+
+/// 品牌入场，0.7s 起整层淡出、0.9s 前移除，首页在其下已渲染。
+/// 点按任意处立即跳过；深链由 RootView 调用 onSkip 同路径跳过；
+/// 热启动不重播（RootView 状态仅冷启动首帧为真）。
+struct DailyBrandSplashView: View {
+    let onSkip: () -> Void
+    /// UI 测试强制采集时停留至点按（DEBUG 钩子，生产恒 false）。
+    var holdForUITest: Bool = false
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var fading = false
+    @State private var dismissed = false
+
+    var body: some View {
+        Button {
+            dismiss()
+        } label: {
+            ZStack {
+                V6Tokens.canvas.ignoresSafeArea()
+                BrandEntranceView()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(fading ? 0 : 1)
+        .accessibilityIdentifier("v61.launch.splash")
+        .accessibilityLabel("你的小掌柜，轻点跳过")
+        .task {
+            guard !holdForUITest else { return }
+            let hold = reduceMotion
+                ? 0.35
+                : LaunchExperienceGate.dailySplashDuration
+                    - LaunchExperienceGate.dailySplashFadeDuration
+            try? await Task.sleep(for: .seconds(hold))
+            guard !Task.isCancelled else { return }
+            dismiss()
+        }
+    }
+
+    private func dismiss() {
+        guard !dismissed else { return }
+        dismissed = true
+        if reduceMotion || holdForUITest {
+            onSkip()
+            return
+        }
+        withAnimation(.easeOut(duration: LaunchExperienceGate.dailySplashFadeDuration)) {
+            fading = true
+        }
+        Task {
+            try? await Task.sleep(
+                for: .seconds(LaunchExperienceGate.dailySplashFadeDuration))
+            onSkip()
+        }
+    }
+}
+
+// MARK: - 首启介绍（品牌页 + 四能力）
+
+/// 品牌启动体验：品牌页（标识入场 + 品牌名 + 标语）+ 四项能力介绍页
 /// （待办 / 日历 / 经营 / AI），分页式呈现。
-/// - 首启场景：RootView 以 fullScreenCover 呈现，`onFinish` 内落完成标记；
+/// - 首启场景：RootView 以 overlay 呈现（首帧即盖住首页，无闪现），
+///   `onFinish` 内落完成标记；
 /// - 设置重看：ProfileView 以 sheet 呈现，`onFinish` 仅关闭，不改完成标记。
 struct LaunchExperienceView: View {
     /// 走完介绍、点「跳过」或重看时关闭，三种出口统一走此回调。
     let onFinish: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var page = 0
-    @State private var brandShown = false
 
     private struct Capability: Identifiable {
         let id: String
@@ -107,10 +266,6 @@ struct LaunchExperienceView: View {
     /// 总页数 = 品牌页 1 + 能力页 4。
     private var pageCount: Int { Self.capabilities.count + 1 }
     private var isLastPage: Bool { page == pageCount - 1 }
-
-    private var entranceStyle: LaunchExperienceGate.EntranceStyle {
-        LaunchExperienceGate.entranceStyle(reduceMotion: reduceMotion)
-    }
 
     var body: some View {
         ZStack {
@@ -140,34 +295,35 @@ struct LaunchExperienceView: View {
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .animation(V6Tokens.motionQuick, value: page)
 
-                // 底部：页点 + 主按钮
+                // 底部：细长条进度（当前 accent 一处、余 hairline）+ 主按钮
                 VStack(spacing: 18) {
-                    HStack(spacing: 7) {
+                    HStack(spacing: 6) {
                         ForEach(0..<pageCount, id: \.self) { index in
-                            Circle()
-                                .fill(index == page ? V6Tokens.accent : V6Tokens.ink3)
-                                .frame(width: 7, height: 7)
+                            Capsule(style: .continuous)
+                                .fill(index == page ? V6Tokens.accent : V6Tokens.hairline)
+                                .frame(width: index == page ? 22 : 8, height: 4)
                         }
                     }
                     .accessibilityHidden(true)
 
+                    // D-8：首启主按钮 ink 实心不用绿，字色 canvas 成对反白。
                     if isLastPage {
                         Button("开始使用") { onFinish() }
                             .font(V6Tokens.label)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(V6Tokens.canvas)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
-                            .background(V6Tokens.primaryButton, in: Capsule(style: .continuous))
+                            .background(V6Tokens.ink, in: Capsule(style: .continuous))
                             .accessibilityIdentifier("v6.launch.start")
                     } else {
                         Button("下一页") {
                             withAnimation(V6Tokens.motionQuick) { page += 1 }
                         }
                         .font(V6Tokens.label)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(V6Tokens.canvas)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(V6Tokens.primaryButton, in: Capsule(style: .continuous))
+                        .background(V6Tokens.ink, in: Capsule(style: .continuous))
                         .accessibilityIdentifier("v6.launch.next")
                     }
                 }
@@ -177,49 +333,15 @@ struct LaunchExperienceView: View {
         }
         // 注意：根容器不得设 accessibilityIdentifier——SwiftUI 中祖先容器的
         // identifier 会向下覆盖子元素自设的 identifier（CI run 48450413544
-        // 的 AX 快照实证：跳过/下一页按钮被覆写为根 identifier 导致 UI 测试
-        // 找不到按钮）。识别锚点只设在品牌页/能力页/各按钮自身。
-        .onAppear {
-            // 首帧已提交后才启动入场动画，不阻塞冷启动路径。
-            switch entranceStyle {
-            case .animated:
-                withAnimation(V6Tokens.motionPanel) { brandShown = true }
-            case .reducedFade:
-                withAnimation(.easeOut(duration: V6Tokens.Duration.reduceMotionFade)) { brandShown = true }
-            }
-        }
+        // 的 AX 快照实证）。识别锚点只设在品牌页/能力页/各按钮自身。
     }
 
-    // MARK: 品牌页（Logo 动画 + 品牌名称 + 标语）
+    // MARK: 品牌页（与日常开屏共用标识入场，不播两遍）
 
     private var brandPage: some View {
         VStack(spacing: 22) {
             Spacer()
-            ZStack {
-                RoundedRectangle(cornerRadius: V6Tokens.Radius.panel, style: .continuous)
-                    .fill(V6Tokens.heroBackground)
-                    .frame(width: 104, height: 104)
-                    .shadow(color: V6Tokens.panelShadowColor,
-                            radius: V6Tokens.panelShadowRadius,
-                            y: V6Tokens.panelShadowY)
-                Image(systemName: "storefront.fill")
-                    .font(.system(size: 46, weight: .semibold))
-                    .foregroundStyle(V6Tokens.heroInk)
-            }
-            // Reduce Motion 时不缩放，仅淡入（降级决策见 entranceStyle）。
-            .scaleEffect(entranceStyle == .animated && !brandShown ? 0.86 : 1)
-            .opacity(brandShown ? 1 : 0)
-
-            VStack(spacing: 8) {
-                Text("你的小掌柜")
-                    .font(V6Tokens.largeTitle)
-                    .foregroundStyle(V6Tokens.ink)
-                Text("轻量经营助手")
-                    .font(V6Tokens.subline)
-                    .foregroundStyle(V6Tokens.ink2)
-            }
-            .opacity(brandShown ? 1 : 0)
-            .offset(y: entranceStyle == .animated && !brandShown ? 10 : 0)
+            BrandEntranceView()
             Spacer()
             Spacer()
         }
@@ -227,18 +349,18 @@ struct LaunchExperienceView: View {
         .accessibilityIdentifier("v6.launch.brand")
     }
 
-    // MARK: 能力介绍页
+    // MARK: 能力介绍页（图标中性面 + ink，绿仅页进度一处）
 
     private func capabilityPage(_ cap: Capability) -> some View {
         VStack(spacing: 22) {
             Spacer()
             ZStack {
                 Circle()
-                    .fill(V6Tokens.accentWash)
+                    .fill(V6Tokens.well)
                     .frame(width: 104, height: 104)
                 Image(systemName: cap.icon)
                     .font(.system(size: 44, weight: .semibold))
-                    .foregroundStyle(V6Tokens.accent)
+                    .foregroundStyle(V6Tokens.ink)
             }
             VStack(spacing: 8) {
                 Text(cap.title)

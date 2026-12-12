@@ -165,9 +165,10 @@ enum V371 {
 private extension UIColor {
     static var v371Canvas: UIColor {
         UIColor { traits in
+            // V6.1 统一画布 #0B0B0D / #FAF9F6
             traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0.030, green: 0.030, blue: 0.045, alpha: 1.0)   // 近黑
-                : UIColor(red: 0.955, green: 0.955, blue: 0.968, alpha: 1.0)   // 暖白
+                ? UIColor(red: 0x0B / 255, green: 0x0B / 255, blue: 0x0D / 255, alpha: 1.0)
+                : UIColor(red: 0xFA / 255, green: 0xF9 / 255, blue: 0xF6 / 255, alpha: 1.0)
         }
     }
 
@@ -187,19 +188,20 @@ private extension UIColor {
         }
     }
 
+    // V6.1 D-1/D-4：旧蓝色 Hero 渐变退场，定义中性化（存量引用零渲染消费）。
     static var v371HeroTop: UIColor {
         UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0.180, green: 0.380, blue: 0.880, alpha: 1.0)    // 暗色降亮度
-                : UIColor(red: 0.290, green: 0.610, blue: 1.000, alpha: 1.0)   // 能量蓝
+                ? UIColor(red: 0x1E / 255, green: 0x1E / 255, blue: 0x21 / 255, alpha: 1.0)
+                : UIColor.white
         }
     }
 
     static var v371HeroBottom: UIColor {
         UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0.110, green: 0.280, blue: 0.720, alpha: 1.0)
-                : UIColor(red: 0.170, green: 0.430, blue: 0.950, alpha: 1.0)
+                ? UIColor(red: 0x17 / 255, green: 0x17 / 255, blue: 0x1A / 255, alpha: 1.0)
+                : UIColor.white
         }
     }
 

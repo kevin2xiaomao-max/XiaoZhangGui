@@ -18,8 +18,13 @@ struct RootView: View {
     /// V3.9.1 P1-4:首页 chips 与待办页共享的筛选导航状态。
     @State private var todoNavigation = TodoNavigationState()
     @State private var showAIVoice = false
-    /// V6 Phase 1 批 2：品牌启动体验（首启介绍）的呈现状态。
-    @State private var showLaunchExperience = false
+    /// V6.1 B1 启动层状态机：undecided（首帧 canvas 遮罩，防首页闪现）→
+    /// splash（日常开屏 ≤0.9s）/ onboarding（首启介绍 overlay）/ done。
+    /// 仅冷启动首帧进入，热启动回前台不重播。
+    private enum LaunchPhase { case undecided, splash, onboarding, done }
+    @State private var launchPhase: LaunchPhase = .undecided
+    @State private var deepLinkArrivedDuringLaunch = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var modelContext
     @Environment(ThemeStore.self) private var themeStore
@@ -66,11 +71,16 @@ struct RootView: View {
             .accessibilityIdentifier(V371AccessibilityID.tabBusiness)
         }
         .tint(tabBarTint)
+        // 开屏淡出时首页轻微上浮衔接（Reduce Motion 不位移）。
+        .offset(y: launchPhase == .splash && !reduceMotion ? 8 : 0)
+        .animation(.easeOut(duration: LaunchExperienceGate.dailySplashFadeDuration),
+                   value: launchPhase == .splash)
         .onChange(of: tab) { _, _ in
             // V5 Phase 3 第 1 批：Tab 切换触感统一走 Haptic 单源——点击、
             // 深链与程序化切换同路径（Haptic 唯一定义点在 FloatingDock.swift）。
             Haptic.selection()
         }
+        .overlay { launchOverlay }
         .overlay { AppLockOverlay(manager: appLock) }
         .onChange(of: scenePhase) { _, phase in
             appLock.scenePhaseChanged(phase, enabled: settings.faceIDLockEnabled, isUITestMode: UITestMode.isEnabled)
@@ -97,16 +107,6 @@ struct RootView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
-        // V6 Phase 1 批 2：品牌启动体验。仅首启未完成时经 onAppear
-        // （首帧渲染后）置位呈现，不进冷启动同步路径；走完或跳过即落
-        // 完成标记（AppSettings.onboarding_completed），此后不再自动展示。
-        // 展示决策走 LaunchExperienceGate 纯函数（UI 测试模式默认抑制）。
-        .fullScreenCover(isPresented: $showLaunchExperience) {
-            LaunchExperienceView {
-                settings.hasCompletedOnboarding = true
-                showLaunchExperience = false
-            }
-        }
         .onAppear {
             appLock.lockIfEnabled(enabled: settings.faceIDLockEnabled, isUITestMode: UITestMode.isEnabled)
             // V6 毛利 B 案：首次进入写入统计启用日（UI 测试模式不写，
@@ -119,13 +119,49 @@ struct RootView: View {
             if LaunchExperienceOptions.shouldResetOnboardingForUITest {
                 settings.hasCompletedOnboarding = false
             }
-            if LaunchExperienceGate.shouldPresentOnLaunch(
-                hasCompletedOnboarding: settings.hasCompletedOnboarding,
-                isUITestMode: UITestMode.isEnabled,
-                forceShowForUITest: LaunchExperienceOptions.forceShowForUITest
-            ) {
-                showLaunchExperience = true
+            decideLaunchPhase()
+        }
+    }
+
+    /// 启动层（在 AppLock 之下，锁定隐私优先）：首帧 canvas 遮罩 →
+    /// 首启介绍 overlay（无首页闪现）或日常开屏（可跳过、不阻塞加载）。
+    @ViewBuilder
+    private var launchOverlay: some View {
+        switch launchPhase {
+        case .undecided:
+            V6Tokens.canvas.ignoresSafeArea()
+        case .splash:
+            DailyBrandSplashView(
+                onSkip: { launchPhase = .done },
+                holdForUITest: LaunchExperienceOptions.forceShowSplashForUITest
+            )
+        case .onboarding:
+            LaunchExperienceView {
+                settings.hasCompletedOnboarding = true
+                launchPhase = .done
             }
+        case .done:
+            EmptyView()
+        }
+    }
+
+    private func decideLaunchPhase() {
+        guard launchPhase == .undecided else { return }
+        if LaunchExperienceGate.shouldPresentOnLaunch(
+            hasCompletedOnboarding: settings.hasCompletedOnboarding,
+            isUITestMode: UITestMode.isEnabled,
+            forceShowForUITest: LaunchExperienceOptions.forceShowForUITest
+        ) {
+            launchPhase = .onboarding
+        } else if !deepLinkArrivedDuringLaunch,
+                  LaunchExperienceGate.shouldShowDailySplash(
+                    hasCompletedOnboarding: settings.hasCompletedOnboarding,
+                    isUITestMode: UITestMode.isEnabled,
+                    forceShowForUITest: LaunchExperienceOptions.forceShowSplashForUITest
+                  ) {
+            launchPhase = .splash
+        } else {
+            launchPhase = .done
         }
     }
 
@@ -140,6 +176,9 @@ struct RootView: View {
     }
 
     private func handleDeepLink(_ url: URL) {
+        // V6.1：深链冷启动跳过日常开屏直达目标（首启介绍不跳过）。
+        deepLinkArrivedDuringLaunch = true
+        if launchPhase == .splash { launchPhase = .done }
         // V3.3 Deep Link 契约（AppDeepLink，可单测）：xzg://voice、
         // xzg://quickrecord（quick 别名）、xzg://ai[?mode=voice]
         guard let route = AppDeepLink.route(url: url) else { return }

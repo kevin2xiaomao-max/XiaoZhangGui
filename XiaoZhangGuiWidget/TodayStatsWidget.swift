@@ -85,7 +85,7 @@ private enum WidgetBrand {
     // V5 Phase 4：accent 值 #1FA971 与 V400Tokens.brandGreen（图形专用绿）
     // 逐值一致，改走 V5Tokens 单源转发（值零变化）；warning/danger 为
     // iOS 系统语义橙/红等值色，无品牌单源对应，保留字面量（Phase 4 盘点登记）。
-    // V6 整改：色值统一走 V6Tokens 单源（深墨绿体系）。
+    // V6.1：色值走 V6Tokens 单源（中性主体 + accent 一处）。
     static let accent = V6Tokens.accent
     static let warning = V6Tokens.warningInk
     static let danger = V6Tokens.dangerText
@@ -100,12 +100,12 @@ struct TodayStatsWidget: Widget {
                 // V3.3 Widget 2.0：系统材质底（浅=米白中性、深=暗材质；
                 // Tinted 自动单色化、Clear/StandBy 下保证对比度）；锁屏 accessory 由系统忽略背景。
                 .containerBackground(for: .widget) {
-                    // V6 整改：与首页画布一致（暖白/深黑），锁屏 accessory 由系统忽略。
+                    // V6.1：中性画布（暖白/深黑），锁屏 accessory 由系统忽略。
                     V6Tokens.canvas
                 }
         }
         .configurationDisplayName("小掌柜工作台")
-        .description("一键问小掌柜、语音记录；今日营业额与现在最该做的两件事")
+        .description("一键问小掌柜、语音记录；今日计数与现在最该做的两件事")
         .supportedFamilies([
             .systemSmall, .systemMedium,
             .accessoryInline, .accessoryCircular, .accessoryRectangular,
@@ -125,7 +125,7 @@ struct TodayStatsEntryView: View {
             // V3.3 Widget 2.0：Small = 问小掌柜 + 语音记录（不再是营业额仪表盘）
             SmallWorkbenchView(snapshot: entry.snapshot)
         case .systemMedium:
-            // V3.3 Widget 2.0：Medium = 经营概览 + 快捷工作台（待办可勾选）
+            // Medium = 今日计数 + 下一件事 + 快捷工作台（D-2 不显营业额）
             MediumWorkbenchView(snapshot: entry.snapshot)
         case .accessoryInline:
             InlineView(snapshot: entry.snapshot)
@@ -156,13 +156,17 @@ private struct CircularView: View {
     let snapshot: BusinessSnapshot?
 
     var body: some View {
-        VStack(spacing: 0) {
-            Text("待办")
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(.secondary)
-            Text(verbatim: "\(snapshot?.todayTodoCount ?? 0)")
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .minimumScaleFactor(0.6)
+        ZStack {
+            AccessoryWidgetBackground()
+            VStack(spacing: 0) {
+                Text("待办")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+                Text(verbatim: "\(snapshot?.todayTodoCount ?? 0)")
+                    .font(.system(.callout, design: .rounded).weight(.bold))
+                    .minimumScaleFactor(0.6)
+                    .widgetAccentable()
+            }
         }
     }
 }
@@ -174,13 +178,15 @@ private struct RectangularView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 4) {
+                // 唯一绿：accent 圆点一处（着色模式经 widgetAccentable 保留层次）。
                 Circle().fill(WidgetBrand.accent).frame(width: 5, height: 5)
+                    .widgetAccentable()
                 Text("你的小掌柜")
-                    .font(.caption.weight(.semibold).smallCaps())
+                    .font(.caption.weight(.semibold))
             }
             // 隐私红线：锁屏不显示营业额与待办标题（可能含客户地址）。
             Text(verbatim: "待办 \(snapshot?.todayTodoCount ?? 0) · 配送 \(snapshot?.deliveringCustomerCount ?? 0) · 临期 \(snapshot?.urgentExpiryCount ?? 0)")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.caption.weight(.semibold))
                 .lineLimit(1)
             Text(verbatim: nextLine)
                 .font(.footnote)

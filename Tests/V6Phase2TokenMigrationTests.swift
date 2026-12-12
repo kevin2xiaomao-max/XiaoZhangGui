@@ -13,9 +13,8 @@ import XCTest
 /// 2. 页面风格层转发值不变：`V38TodoStyle.businessGreen` 与
 ///    `V38ScheduleStyle.accent` 解析色与 `V6Tokens.accent` 逐值一致
 ///    （品牌绿 Light #146B52 / Dark #2FBF71）；
-/// 3. 日历金语言值锁定：goldToday #D4A017 / goldRing #B8860B /
-///    goldInk #1A1D21 / calendarActionInk（Light #8A6400 / Dark #D4A017）
-///    在 V6Tokens 单源下逐值不变；
+/// 3. 日历中性 + accent（V6.1 D-9 金体系删除）：今日 ink 实心、
+///    选中 accent 环、操作 ink；accent 值 Light #146B52 / Dark #2FBF71；
 /// 4. 两页关键无障碍标识保留（screen.todo / screen.calendar / 待办进度区）。
 final class V6Phase2TokenMigrationTests: XCTestCase {
 
@@ -71,7 +70,8 @@ final class V6Phase2TokenMigrationTests: XCTestCase {
         XCTAssertFalse(schedule.contains("V5Tokens."), "日历页令牌引用须全部收编 V6Tokens")
         XCTAssertFalse(todo.contains("V5Tokens."), "待办页令牌引用须全部收编 V6Tokens")
         XCTAssertTrue(todo.contains("V6Tokens.accent"), "待办页 accent 须取自 V6Tokens")
-        XCTAssertTrue(schedule.contains("V6Tokens.goldToday"), "日历金须取自 V6Tokens")
+        XCTAssertTrue(schedule.contains("Circle().fill(V6Tokens.ink)"), "今日圆须为 ink 中性实心（D-9）")
+        XCTAssertFalse(schedule.contains("goldToday"), "日历金已删除（D-9）")
     }
 
     // MARK: - 2. 风格层转发值不变
@@ -87,16 +87,21 @@ final class V6Phase2TokenMigrationTests: XCTestCase {
         }
     }
 
-    // MARK: - 3. 日历金语言值锁定
+    // MARK: - 3. 日历中性 + accent 值锁定（D-9）
 
-    func testCalendarGoldValuesLockedInV6Tokens() {
-        assertComponents(V6Tokens.goldToday, 0xD4A017, "goldToday = 定案金 #D4A017")
-        assertComponents(V6Tokens.goldRing, 0xB8860B, "goldRing = #B8860B")
-        assertComponents(V6Tokens.goldInk, 0x1A1D21, "goldInk = #1A1D21")
-        XCTAssertEqual(resolved(V6Tokens.calendarActionInk, .light), uiColor(0x8A6400),
-                       "calendarActionInk Light = 可读金 #8A6400")
-        XCTAssertEqual(resolved(V6Tokens.calendarActionInk, .dark), uiColor(0xD4A017),
-                       "calendarActionInk Dark = #D4A017")
+    func testCalendarNeutralAccentValuesLockedInV6Tokens() {
+        XCTAssertEqual(resolved(V6Tokens.accent, .light), uiColor(0x146B52),
+                       "选中环 accent Light = #146B52")
+        XCTAssertEqual(resolved(V6Tokens.accent, .dark), uiColor(0x2FBF71),
+                       "选中环 accent Dark = #2FBF71")
+        XCTAssertEqual(resolved(V6Tokens.ink, .light), uiColor(0x111113),
+                       "今日圆 ink Light = #111113")
+        XCTAssertEqual(resolved(V6Tokens.ink, .dark), uiColor(0xF5F5F7),
+                       "今日圆 ink Dark = #F5F5F7")
+        XCTAssertEqual(resolved(V6Tokens.canvas, .light), uiColor(0xFAF9F6),
+                       "今日数字 canvas Light = #FAF9F6（成对反白）")
+        XCTAssertEqual(resolved(V6Tokens.canvas, .dark), uiColor(0x0B0B0D),
+                       "今日数字 canvas Dark = #0B0B0D（成对反白）")
     }
 
     // MARK: - 4. 关键标识保留

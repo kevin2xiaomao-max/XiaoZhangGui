@@ -9,7 +9,7 @@ import XCTest
 /// - 画布：Light 暖白 #FAF9F6 / Dark 深黑 #0B0B0D；
 /// - accent 与品牌绿单源逐值一致（Light #146B52 / Dark #2FBF71，
 ///   与 QuietAtlasTokens.accent、V400Tokens.greenInk 三方对齐）；
-/// - Dark 层级面为深墨绿阶、Light 层级面为暖白浅灰阶（逐值断言）；
+/// - Dark 层级面为中性深灰阶（V6.1 D-1 去墨绿）、Light 为暖白浅灰阶；
 /// - 圆角 / 间距 / 动效时长与 V5 现行规范逐值平移（与 QuietAtlasTokens /
 ///   V5Motion 对齐）。
 ///
@@ -72,7 +72,7 @@ final class V6TokensContractTests: XCTestCase {
         }
     }
 
-    // MARK: - 层级面（Light 暖白浅灰 / Dark 深墨绿）
+    // MARK: - 层级面（Light 暖白浅灰 / Dark 中性深灰，D-1）
 
     func testSurfaceRampMatchesV6Spec() {
         // Light：浅灰层级（暖灰阶）
@@ -81,24 +81,24 @@ final class V6TokensContractTests: XCTestCase {
                        "Light well = 暖灰 #F0EFE9")
         XCTAssertEqual(resolved(V6Tokens.hairline, .light), uiColor(0xE2E0D8),
                        "Light hairline = 暖灰 #E2E0D8")
-        XCTAssertEqual(resolved(V6Tokens.mist, .light), uiColor(0xECEEE8))
-        // Dark：深墨绿层级
-        XCTAssertEqual(resolved(V6Tokens.sheet, .dark), uiColor(0x10140F),
-                       "Dark sheet = 深墨绿 #10140F")
-        XCTAssertEqual(resolved(V6Tokens.surface, .dark), uiColor(0x151A14),
-                       "Dark surface = 深墨绿 #151A14")
-        XCTAssertEqual(resolved(V6Tokens.surfaceElevated, .dark), uiColor(0x1B211A),
-                       "Dark surfaceElevated = 深墨绿 #1B211A")
-        XCTAssertEqual(resolved(V6Tokens.well, .dark), uiColor(0x1E251D),
-                       "Dark well = 深墨绿 #1E251D")
-        XCTAssertEqual(resolved(V6Tokens.hairline, .dark), uiColor(0x2C362B),
-                       "Dark hairline = 深墨绿 #2C362B")
-        XCTAssertEqual(resolved(V6Tokens.mist, .dark), uiColor(0x131A13),
-                       "Dark mist = 墨绿雾 #131A13")
+        XCTAssertEqual(resolved(V6Tokens.mist, .light), uiColor(0xEDEBE6))
+        // Dark：中性深灰层级（D-1，亮度档位同原墨绿阶、仅去绿相）
+        XCTAssertEqual(resolved(V6Tokens.sheet, .dark), uiColor(0x101012),
+                       "Dark sheet = 中性 #101012")
+        XCTAssertEqual(resolved(V6Tokens.surface, .dark), uiColor(0x17171A),
+                       "Dark surface = 中性 #17171A")
+        XCTAssertEqual(resolved(V6Tokens.surfaceElevated, .dark), uiColor(0x1E1E21),
+                       "Dark surfaceElevated = 中性 #1E1E21")
+        XCTAssertEqual(resolved(V6Tokens.well, .dark), uiColor(0x232326),
+                       "Dark well = 中性 #232326")
+        XCTAssertEqual(resolved(V6Tokens.hairline, .dark), uiColor(0x2E2E33),
+                       "Dark hairline = 中性 #2E2E33")
+        XCTAssertEqual(resolved(V6Tokens.mist, .dark), uiColor(0x161618),
+                       "Dark mist = 中性雾 #161618")
     }
 
-    /// Dark 层级面必须是墨绿阶而非中性灰阶：绿分量不低于红/蓝分量。
-    func testDarkSurfacesAreInkGreenNotNeutralGray() {
+    /// Dark 层级面必须是中性灰阶（D-1）：三通道差 ≤ 0x03，无绿相。
+    func testDarkSurfacesAreNeutralNotInkGreen() {
         let darkSurfaces: [(String, Color)] = [
             ("sheet", V6Tokens.sheet),
             ("surface", V6Tokens.surface),
@@ -110,8 +110,8 @@ final class V6TokensContractTests: XCTestCase {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
             XCTAssertTrue(resolvedColor.getRed(&r, green: &g, blue: &b, alpha: &a),
                           "\(name) 应可解析为 RGB")
-            XCTAssertGreaterThanOrEqual(g, r, "Dark \(name) 绿分量 ≥ 红分量（墨绿阶）")
-            XCTAssertGreaterThanOrEqual(g, b, "Dark \(name) 绿分量 ≥ 蓝分量（墨绿阶）")
+            XCTAssertLessThanOrEqual(abs(g - r), 3 / 255, "Dark \(name) 中性（G≈R）")
+            XCTAssertLessThanOrEqual(abs(g - b), 3 / 255, "Dark \(name) 中性（G≈B）")
         }
     }
 
@@ -121,7 +121,10 @@ final class V6TokensContractTests: XCTestCase {
         for style in [UIUserInterfaceStyle.light, .dark] {
             XCTAssertEqual(resolved(V6Tokens.heroBackground, style),
                            resolved(V400Tokens.heroBackground, style),
-                           "深墨绿 Hero 与 V400Tokens 逐值平移")
+                           "中性 Hero 面与 V400Tokens 逐值一致（D-4）")
+            XCTAssertEqual(resolved(V6Tokens.heroInk, style),
+                           resolved(V6Tokens.ink, style),
+                           "heroInk = ink（中性面成对文字）")
             XCTAssertEqual(resolved(V6Tokens.infoInk, style),
                            resolved(V400Tokens.infoInk, style))
             XCTAssertEqual(resolved(V6Tokens.warningInk, style),
@@ -129,6 +132,10 @@ final class V6TokensContractTests: XCTestCase {
             XCTAssertEqual(resolved(V6Tokens.dangerText, style),
                            resolved(V400Tokens.dangerText, style))
         }
+        XCTAssertEqual(resolved(V6Tokens.heroBackground, .light), uiColor(0xFFFFFF),
+                       "Hero 面 Light = 白")
+        XCTAssertEqual(resolved(V6Tokens.heroBackground, .dark), uiColor(0x17171A),
+                       "Hero 面 Dark = 中性 #17171A")
         XCTAssertEqual(resolved(V6Tokens.errorInk, .light),
                        resolved(QuietAtlasTokens.errorInk, .light))
         XCTAssertEqual(resolved(V6Tokens.successInk, .dark),

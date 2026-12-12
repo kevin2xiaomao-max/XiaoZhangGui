@@ -43,7 +43,12 @@ targets:
         INFOPLIST_KEY_NSMicrophoneUsageDescription: 语音记一笔时需要使用麦克风进行识别
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: 用于将你的语音转换为经营记录
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # V6.1 B1 静态 Launch Screen（不能播动画）：双模底色 LaunchBackground
+        # (#FAF9F6/#0B0B0D) + BrandMark 静态图（App 图标图形），防冷启动
+        # 白/黑闪；品牌动画由 App 内 DailyBrandSplashView 承担（≤0.9s）。
+        INFOPLIST_KEY_UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: BrandMark
         INFOPLIST_KEY_UIUserInterfaceStyle: Automatic
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
         INFOPLIST_KEY_CFBundleURLTypes:

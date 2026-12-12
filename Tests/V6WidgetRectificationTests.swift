@@ -12,7 +12,7 @@ final class V6WidgetRectificationTests: XCTestCase {
 
     func testLockScreenAccessoriesDoNotShowRevenue() throws {
         let widget = try source("XiaoZhangGuiWidget/TodayStatsWidget.swift")
-        // accessory 三形态区段不得引用 todayRevenue（主屏 Medium 保留营业额）。
+        // accessory 三形态区段不得引用 todayRevenue（Medium 亦已按 D-2 隐藏）。
         let inline = try XCTUnwrap(widget.range(of: "private struct InlineView"))
         let lockSection = String(widget[inline.lowerBound...])
         XCTAssertFalse(lockSection.contains("todayRevenue"),
@@ -27,8 +27,14 @@ final class V6WidgetRectificationTests: XCTestCase {
                        "Live Activity 锁屏不得显示待办标题")
         XCTAssertFalse(live.contains("下一件：\\(todo)"),
                        "灵动岛不得显示待办标题")
-        XCTAssertTrue(live.contains("V6Tokens.brandGreen"),
-                      "品牌绿必须走 V6Tokens 单源")
+        XCTAssertTrue(live.contains("V6Tokens.accentOnDark"),
+                      "LA accent 必须走 V6Tokens 单源（恒深色面值）")
+        XCTAssertFalse(live.contains("brandGreen"),
+                       "brandGreen 退出 LA 主体（V6.1）")
+        XCTAssertFalse(live.contains("heroBackground"),
+                       "LA 深墨绿底已中性化（D-1/D-3）")
+        XCTAssertTrue(live.contains(".keylineTint(.white.opacity(0.35))"),
+                      "灵动岛 keyline 中性（D-3）")
         XCTAssertFalse(live.contains("0x3A/255"),
                        "蓝色冒充品牌绿的旧值不得复活")
     }
@@ -37,6 +43,17 @@ final class V6WidgetRectificationTests: XCTestCase {
         let workbench = try source("XiaoZhangGuiWidget/WidgetWorkbench.swift")
         XCTAssertTrue(workbench.contains("V6Tokens.accent"))
         XCTAssertFalse(workbench.contains("Georgia"),
-                       "金额字体与首页 Hero 同轨，不用衬线")
+                       "数字字体与首页 Hero 同轨，不用衬线")
+        // D-2：Medium 不显示营业额（左列计数 + 下一件事时间）。
+        XCTAssertFalse(workbench.contains("todayRevenue"),
+                       "Medium 默认隐藏营业额（D-2 隐私口径）")
+        XCTAssertFalse(workbench.contains("formatRevenue"),
+                       "Medium 不得格式化营业额（D-2）")
+        XCTAssertTrue(workbench.contains("今日待办"), "Medium 左列为今日计数")
+        XCTAssertTrue(workbench.contains("下一件事"), "Medium 显示下一件事时间")
+        XCTAssertTrue(workbench.contains("frame(width: 32, height: 32)"),
+                      "勾选命中区 ≥32pt（V61-008）")
+        XCTAssertFalse(workbench.contains("Color.orange"),
+                       "逾期色走 warningInk 令牌（V61-009）")
     }
 }

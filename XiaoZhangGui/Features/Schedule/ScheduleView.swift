@@ -4,18 +4,18 @@ import SwiftUI
 // MARK: - 日历（V3.8 重建 R3：Editorial + 日期锚点 Motion）
 //
 // 结构（MD §7 + `Docs/V38-Page-Motion-Spec.md` §3）：
-// - 顶部 editorial 日期标题 + 周条日期选择（状态点 + 金圆/金环）
+// - 顶部 editorial 日期标题 + 周条日期选择（状态点 + 今日 ink 圆/选中 accent 环）
 // - 当日事件/全天事项平面列表（细分割线）+ 当日详情 + 当日经营摘要
 //   （数据口径不变）
 //
 // 数据复用 CalendarAgenda + ScheduleAgenda；计算语义零改动（§15 受保护核心）。
 // V3.8 改动仅限展示层与密度状态，业务链（toggle/导航路由/数据派生）与 V3.7.1 一致。
 //
-// V3.9.2 PR-K · 日历页 V39 化(仅视觉层,零业务链改动):
-// - 今日 = 固定香槟金实心圆(heroGold) + 深墨字(heroInk),深浅系统同一份(WCAG ≈9:1)
-// - 选中 = 自适应金环(V39Style.gold),与首页/经营页的金语言对齐
-// - 密度 chips 激活 = 金底深墨字;「今天」按钮/「+」新增 = 金色操作色
-// - 事项状态点/完成绿等状态色语义不变(绿=收入/完成,蓝=待办,橙=临期)
+// V6.1 B1 · 日历金并入中性 + accent（D-9，仅视觉层,零业务链改动):
+// - 今日 = ink 实心圆 + canvas 字（深浅成对反白）
+// - 选中 = accent 环（周条唯一绿强调）
+// - 「今天」按钮/「+」新增 = ink 中性操作色
+// - 事项状态点语义不变（待办 accent 点为状态语义、临期橙）
 // - 红线:不动两段式勾选持久化。
 //
 // V6 Phase 2 第 3 批(2026-12-10 用户裁决):删除月历月视图——月网格、
@@ -25,8 +25,7 @@ import SwiftUI
 // hairline 描边 + 面板阴影、masthead 字阶放大,不再逐值不变。
 //
 // V6 Phase 2 第 1 批(仅视觉层):本页页面级视觉令牌收编至 V6Tokens——
-// 画布 v6Canvas、金语言(goldToday/goldRing/goldInk)与操作色 calendarActionInk
-// 改自 V6Tokens(与原 V5Tokens 转发逐值一致)、ink 阶文本、well 层级面、
+// 画布 v6Canvas、中性 + accent（D-9，金语言已删除）、ink 阶文本、well 层级面、
 // Radius.chip、Space(pageList/sectionGap/panelGap)。状态点语义色(绿=收入/
 // 蓝=待办/橙=临期)与共享组件(GroupSurface/SectionHeader/TimedRow/WorkRow/
 // V371Divider)不在本批迁移面;锚点布局/ghost 沉降/勾选状态机零改动。
@@ -152,7 +151,7 @@ struct ScheduleView: View {
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(V6Tokens.calendarActionInk)
+                        .foregroundStyle(V6Tokens.ink)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -183,9 +182,9 @@ struct ScheduleView: View {
                 Text(scheduleWeekdayText(selectedDate))
                     .font(V6Tokens.label)
                     .foregroundStyle(V6Tokens.secondaryInk)
-                // 金色签名短条（与 SectionHeader 绿竖条同族，日历页用金语言）。
+                // 中性签名短条（D-9：金条退场，绿不作标题装饰）。
                 Capsule(style: .continuous)
-                    .fill(V6Tokens.goldToday)
+                    .fill(V6Tokens.hairline)
                     .frame(width: 28, height: 4)
                     .accessibilityHidden(true)
             }
@@ -195,7 +194,7 @@ struct ScheduleView: View {
                 selectedDate = Date()
             }
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(V6Tokens.calendarActionInk)
+            .foregroundStyle(V6Tokens.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
@@ -543,8 +542,8 @@ struct ScheduleView: View {
     }
 
     /// 周条日期格：星期字 + 大日期数字 + 真实事项状态点；
-    /// 今日 = 定案金圆 #D4A017（浅底带 1pt 金环 #B8860B）；
-    /// 选中 = 金环 #B8860B（matchedGeometryEffect 以格为锚滑移）。
+    /// 今日 = ink 实心圆 + canvas 数字；选中 = accent 环
+    /// （matchedGeometryEffect 以格为锚滑移，周条唯一绿）。
     @ViewBuilder
     private func weekDayCell(_ date: Date) -> some View {
         let isSelected = date.isSameDay(as: selectedDate)
@@ -559,33 +558,27 @@ struct ScheduleView: View {
             VStack(spacing: 6) {
                 Text(weekdayShortText(date))
                     .font(V6Tokens.caption.weight(isToday ? .semibold : .regular))
-                    .foregroundStyle(isToday ? V6Tokens.calendarActionInk : V6Tokens.tertiaryInk)
+                    .foregroundStyle(isToday ? V6Tokens.ink : V6Tokens.tertiaryInk)
                 ZStack {
                     if isToday {
-                        // 今日 = 定案金圆 #D4A017 + 深墨数字——深浅系统同色。
-                        // 浅底金圆必须带 1pt 金环；选中时用 1.5pt 深墨环。
-                        Circle().fill(V6Tokens.goldToday)
+                        // 今日 = ink 实心圆（D-9 中性），数字 canvas 反白。
+                        Circle().fill(V6Tokens.ink)
                             .frame(width: 40, height: 40)
                     } else if isSelected {
-                        Circle().fill(V6Tokens.goldRing.opacity(0.14))
-                            .frame(width: 40, height: 40)
-                    }
-                    if isToday && !isSelected {
-                        Circle()
-                            .strokeBorder(V6Tokens.goldRing, lineWidth: 1)
+                        Circle().fill(V6Tokens.well)
                             .frame(width: 40, height: 40)
                     }
                     if isSelected {
                         // 选中环:全周条唯一实例,切换选中日期时滑到新格。
-                        // 金环;今日选中时用深墨环(金底上可见)。
+                        // accent 环为周条唯一绿强调（今日选中时压 ink 圆外圈可见）。
                         Circle()
-                            .strokeBorder(isToday ? V6Tokens.goldInk : V6Tokens.goldRing, lineWidth: 1.5)
+                            .strokeBorder(V6Tokens.accent, lineWidth: 1.5)
                             .frame(width: 40, height: 40)
                             .matchedGeometryEffect(id: "v6.schedule.selectionRing", in: selectionAnchor)
                     }
                     Text("\(calendar.component(.day, from: date))")
                         .font(isSelected || isToday ? V38ScheduleStyle.dayNumberFontEmphasized : V38ScheduleStyle.dayNumberFont)
-                        .foregroundStyle(isToday ? V6Tokens.goldInk : (isSelected ? V6Tokens.ink : V6Tokens.secondaryInk))
+                        .foregroundStyle(isToday ? V6Tokens.canvas : (isSelected ? V6Tokens.ink : V6Tokens.secondaryInk))
                 }
                 HStack(spacing: 2) {
                     if flags.hasRevenue { ScheduleEventDot(color: V6Tokens.ink) }
@@ -651,7 +644,7 @@ struct ScheduleView: View {
                         Spacer(minLength: 8)
                         if date.isSameDay(as: selectedDate) {
                             Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(V6Tokens.calendarActionInk)
+                                .foregroundStyle(V6Tokens.accent)
                                 .accessibilityHidden(true)
                         }
                     }

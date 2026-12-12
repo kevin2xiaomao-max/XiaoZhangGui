@@ -104,12 +104,9 @@ struct SectionHeader<Trailing: View>: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            // V3.9 PR-F：金色小竖条 = 全 App 统一的「高级感签名」。
-            // 4×16 圆角竖条,与标题基线对齐;无障碍隐藏(纯装饰)。
-            Capsule()
-                .fill(V400Tokens.brandGreen)
-                .frame(width: 4, height: 16)
-                .accessibilityHidden(true)
+            // V6.1 B1（V61-061）：绿竖条删除——55 处引用共用本单点定义，
+            // 去条后标题左移 12pt、行高/trailing/无障碍不变（影响评估见批报告）；
+            // 分节靠标题字重与留白，绿不作普通标题装饰。
             Text(title)
                 .font(V371.Typography.sectionTitle)
                 .foregroundStyle(V371.Colors.textPrimary)

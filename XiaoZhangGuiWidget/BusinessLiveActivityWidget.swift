@@ -4,8 +4,15 @@ import ActivityKit
 
 // MARK: - Live Activity：今日经营实况
 // 锁屏卡片 + 灵动岛（compact / minimal / expanded）
-// 设计参考：Flighty（强数字 + 状态着色）、Citymapper（紧凑态单指标）、
-// Things 3（空状态）、Apple WWDC23（品牌感带入灵动岛）
+//
+// V6.1 B1（V61-001…004，D-1/D-3）：
+// - 整卡中性深卡 #0B0B0D（删深墨绿铺底与品牌砖渐变），层次靠白阶面
+//   （白 4% 焦点/指标面 + 白 9% hairline）与白/白 55% 两阶文字；
+// - 绿预算：锁屏卡唯一绿 = 空态对勾实心 accent（D-3），其余图标/标签/
+//   胶囊全中性；灵动岛 compact/minimal accent 图标一处，expanded 全中性
+//   （临期 warningInk 为语义色），keyline 中性白；
+// - 字体改语义档（caption2…title3）随 Dynamic Type，数字等宽；
+// - 隐私红线不变：不显示营业额/利润/待办标题/客户地址，只显计数与时间。
 
 struct BusinessLiveActivityWidget: Widget {
     var body: some WidgetConfiguration {
@@ -19,7 +26,6 @@ struct BusinessLiveActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     IslandMetric(
                         icon: "checkmark.circle.fill",
-                        iconTint: BusinessLiveStyle.green,
                         label: "待办",
                         value: "\(BusinessLiveStyle.todoCount(context.state)) 件",
                         alignment: .leading
@@ -28,12 +34,13 @@ struct BusinessLiveActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.center) {
                     VStack(spacing: 2) {
                         Image(systemName: "storefront.fill")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.75))
                             .frame(width: 26, height: 26)
-                            .background(BusinessLiveStyle.green, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .background(.white.opacity(0.08),
+                                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                         Text("今日经营")
-                            .font(.system(size: 9, weight: .medium))
+                            .font(.caption2.weight(.medium))
                             .foregroundStyle(.white.opacity(0.55))
                     }
                 }
@@ -41,7 +48,6 @@ struct BusinessLiveActivityWidget: Widget {
                     VStack(alignment: .trailing, spacing: 3) {
                         IslandMetric(
                             icon: "person.2.fill",
-                            iconTint: .white.opacity(0.75),
                             label: "配送中",
                             value: "\(context.state.deliveringCustomerCount) 单",
                             alignment: .trailing
@@ -49,10 +55,10 @@ struct BusinessLiveActivityWidget: Widget {
                         if context.state.urgentExpiryCount > 0 {
                             Label {
                                 Text("临期 \(context.state.urgentExpiryCount)")
-                                    .font(.system(size: 10, weight: .semibold))
+                                    .font(.caption.weight(.semibold))
                             } icon: {
                                 Image(systemName: "exclamationmark.triangle.fill")
-                                    .font(.system(size: 8))
+                                    .font(.caption2)
                             }
                             .foregroundStyle(BusinessLiveStyle.amber)
                         }
@@ -63,34 +69,36 @@ struct BusinessLiveActivityWidget: Widget {
                         if context.state.nextTodoTitle != nil {
                             HStack(spacing: 6) {
                                 Image(systemName: "clock.badge.checkmark")
-                                    .font(.system(size: 11, weight: .semibold))
-                                    .foregroundStyle(BusinessLiveStyle.green)
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.white.opacity(0.75))
                                 // 隐私红线：锁屏/灵动岛不显示待办标题（可能含客户地址）。
                                 Text(verbatim: "下一件待办\(BusinessLiveStyle.timeSuffix(context.state.nextTodoTime))")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.subheadline.weight(.semibold))
                                     .lineLimit(1)
                                     .truncationMode(.tail)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                         } else {
                             Text("今天暂无待办")
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(.white.opacity(0.45))
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(.white.opacity(0.55))
                         }
                     }
                 }
             } compactLeading: {
+                // compact 唯一绿：accent 图标一处。
                 Image(systemName: "storefront.fill")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(BusinessLiveStyle.green)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(BusinessLiveStyle.accent)
             } compactTrailing: {
                 CompactTrailing(state: context.state)
             } minimal: {
                 Image(systemName: "storefront.fill")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(BusinessLiveStyle.green)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(BusinessLiveStyle.accent)
             }
-            .keylineTint(BusinessLiveStyle.green.opacity(0.6))
+            // D-3：keyline 中性，不用绿描边。
+            .keylineTint(.white.opacity(0.35))
         }
     }
 }
@@ -104,33 +112,32 @@ private struct CompactTrailing: View {
         if state.urgentExpiryCount > 0 {
             HStack(spacing: 2) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 8, weight: .semibold))
+                    .font(.caption2.weight(.semibold))
                 Text(verbatim: "\(state.urgentExpiryCount)")
             }
-            .font(.system(size: 12, weight: .semibold))
+            .font(.footnote.weight(.semibold))
             .foregroundStyle(BusinessLiveStyle.amber)
         } else if state.deliveringCustomerCount > 0 {
             HStack(spacing: 2) {
                 Image(systemName: "person.2.fill")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.caption2.weight(.semibold))
                 Text(verbatim: "\(state.deliveringCustomerCount)")
             }
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(BusinessLiveStyle.green)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.white.opacity(0.75))
         } else {
             Text(verbatim: "\(BusinessLiveStyle.todoCount(state))")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.footnote.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(.white.opacity(0.6))
         }
     }
 }
 
-// MARK: - 灵动岛展开指标块
+// MARK: - 灵动岛展开指标块（图标中性白 75%，数字白）
 
 private struct IslandMetric: View {
     let icon: String
-    let iconTint: Color
     let label: String
     let value: String
     let alignment: HorizontalAlignment
@@ -139,15 +146,15 @@ private struct IslandMetric: View {
         VStack(alignment: alignment, spacing: 3) {
             Label {
                 Text(label)
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.caption2.weight(.medium))
                     .foregroundStyle(.white.opacity(0.55))
             } icon: {
                 Image(systemName: icon)
-                    .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(iconTint)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.75))
             }
             Text(verbatim: value)
-                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .font(.system(.title3, design: .rounded).weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(.white)
         }
@@ -155,7 +162,7 @@ private struct IslandMetric: View {
     }
 }
 
-// MARK: - 锁屏卡片
+// MARK: - 锁屏卡片（中性深卡）
 
 private struct LockScreenLiveActivityView: View {
     let state: BusinessActivityAttributes.ContentState
@@ -164,7 +171,6 @@ private struct LockScreenLiveActivityView: View {
 
     var body: some View {
         ZStack {
-            // 实体背景保持锁屏上的可读性；颜色只用于状态和重点数字。
             BusinessLiveStyle.deepBackground
                 .ignoresSafeArea()
 
@@ -177,35 +183,29 @@ private struct LockScreenLiveActivityView: View {
         }
     }
 
-    // MARK: 头部：品牌砖 + 标题 + 更新时间
+    // MARK: 头部：中性砖 + 标题 + 更新时间（无绿，唯一绿留给空态对勾）
 
     private var headerRow: some View {
         HStack(spacing: 10) {
             Image(systemName: "storefront.fill")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.white)
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.75))
                 .frame(width: 34, height: 34)
-                .background(
-                    LinearGradient(
-                        colors: [BusinessLiveStyle.green, V6Tokens.primaryButton],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ),
-                    in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                )
+                .background(.white.opacity(0.08),
+                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text("今日经营")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.subheadline.weight(.bold))
                     .foregroundStyle(.white)
                 Text(state.updatedAt, style: .time)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.55))
             }
             Spacer(minLength: 0)
         }
     }
 
-    // MARK: 焦点卡：下一件 / 空状态
+    // MARK: 焦点卡：下一件 / 空状态（空态对勾为全卡唯一绿，D-3）
 
     @ViewBuilder
     private var nextFocusCard: some View {
@@ -213,27 +213,29 @@ private struct LockScreenLiveActivityView: View {
             Group {
                 if state.nextTodoTitle != nil {
                     Image(systemName: "clock.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(BusinessLiveStyle.green)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.75))
                 } else {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.footnote.weight(.bold))
                         .foregroundStyle(.white)
                 }
             }
             .frame(width: 32, height: 32)
             .background(
-                (state.nextTodoTitle != nil ? BusinessLiveStyle.green.opacity(0.16) : BusinessLiveStyle.green),
+                state.nextTodoTitle != nil
+                    ? AnyShapeStyle(.white.opacity(0.08))
+                    : AnyShapeStyle(BusinessLiveStyle.accent),
                 in: Circle()
             )
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(state.nextTodoTitle != nil ? "下一件" : "今日事项已清空")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(state.nextTodoTitle != nil ? BusinessLiveStyle.green : .white.opacity(0.75))
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.55))
                 // 隐私红线：锁屏不显示待办标题与营业额相关文案。
                 Text(state.nextTodoTitle != nil ? "打开 App 查看详情" : "辛苦啦，今天都安排好了")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -243,17 +245,21 @@ private struct LockScreenLiveActivityView: View {
 
             if let time = state.nextTodoTime {
                 Text(time, style: .time)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.footnote.weight(.semibold))
                     .monospacedDigit()
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.white.opacity(0.75))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(BusinessLiveStyle.green.opacity(0.22), in: Capsule())
+                    .background(.white.opacity(0.10), in: Capsule())
             }
         }
         .padding(11)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(.white.opacity(0.09), lineWidth: 1)
+        )
     }
 
     // MARK: 底部指标条：待办 / 配送 / 临期
@@ -283,6 +289,10 @@ private struct LockScreenLiveActivityView: View {
         }
         .padding(.vertical, 9)
         .background(.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(.white.opacity(0.09), lineWidth: 1)
+        )
     }
 
     private var stripDivider: some View {
@@ -301,31 +311,33 @@ private struct MetricCell: View {
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: icon)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(tint)
             Text(verbatim: "\(value)")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(.system(.callout, design: .rounded).weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(.white)
             Text(label)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(.white.opacity(0.5))
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.white.opacity(0.55))
         }
         .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label) \(value)")
     }
 }
 
 // MARK: - 样式与辅助
 
 enum BusinessLiveStyle {
-    /// 品牌绿
-    // Signed-widget-safe Ocean fallback; semantic amber/danger remain separate.
-    // V6 整改：原值 #3A70B7 实为蓝色，与品牌绿不符；改走 V6Tokens 单源。
-    static let green = V6Tokens.brandGreen
-    /// 临期琥珀
+    /// 恒深色面 accent（Dark accent #2FBF71 单源，V6Tokens.accentOnDark）。
+    /// 锁屏卡内仅空态对勾一处；灵动岛 compact/minimal 图标一处。
+    static let accent = V6Tokens.accentOnDark
+    /// 临期语义色（warningInk，深色值 #FFB340）。
     static let amber = V6Tokens.warningInk
-    /// 锁屏背景兜底色（渐变覆盖其上）
-    static let deepBackground = V6Tokens.heroBackground
+    /// 中性深卡底 #0B0B0D（与 Dark canvas 同值，恒定不随系统深浅漂移；
+    /// 锁屏卡在浅壁纸上亦为深卡保可读性）。
+    static let deepBackground = Color(red: 0x0B / 255, green: 0x0B / 255, blue: 0x0D / 255)
 
     /// todoCount 为可选字段，缺省时按有无下一件待办兜底为 1/0
     static func todoCount(_ state: BusinessActivityAttributes.ContentState) -> Int {

@@ -63,6 +63,28 @@ final class V6LaunchExperienceTests: XCTestCase {
             hasCompletedOnboarding: false, isUITestMode: true, forceShowForUITest: true))
     }
 
+    // MARK: 日常开屏决策（V6.1 D-7）
+
+    /// 已完成首启的生产冷启动 → 播日常开屏；首启未完成 → 不播（不播两遍）。
+    func testDailySplashGateMatrix() {
+        XCTAssertTrue(LaunchExperienceGate.shouldShowDailySplash(
+            hasCompletedOnboarding: true, isUITestMode: false, forceShowForUITest: false))
+        XCTAssertFalse(LaunchExperienceGate.shouldShowDailySplash(
+            hasCompletedOnboarding: false, isUITestMode: false, forceShowForUITest: false))
+        XCTAssertFalse(LaunchExperienceGate.shouldShowDailySplash(
+            hasCompletedOnboarding: true, isUITestMode: true, forceShowForUITest: false))
+        XCTAssertTrue(LaunchExperienceGate.shouldShowDailySplash(
+            hasCompletedOnboarding: true, isUITestMode: true, forceShowForUITest: true))
+    }
+
+    /// 日常开屏总时长 ≤0.9s（D-7），淡出包含在总时长内。
+    func testDailySplashDurationWithinBudget() {
+        XCTAssertLessThanOrEqual(LaunchExperienceGate.dailySplashDuration, 0.9)
+        XCTAssertLessThan(LaunchExperienceGate.dailySplashFadeDuration,
+                          LaunchExperienceGate.dailySplashDuration)
+        XCTAssertEqual(LaunchExperienceGate.reducedMotionFadeDuration, 0.15, accuracy: 0.001)
+    }
+
     // MARK: Reduce Motion 降级决策
 
     /// Reduce Motion 开启 → 入场降级为短淡入；关闭 → 完整动画。

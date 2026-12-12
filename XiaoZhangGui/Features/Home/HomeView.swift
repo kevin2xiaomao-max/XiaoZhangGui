@@ -289,7 +289,8 @@ struct HomeView: View {
                         Label(String(format: "%@%.1f%%", delta >= 0 ? "+" : "", delta),
                               systemImage: delta >= 0 ? "arrow.up.right" : "arrow.down.right")
                             .font(.footnote.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(delta >= 0 ? V6Tokens.accent : V371.Colors.red)
+                            // V6.1：变化中性色，方向由箭头 + 正负号表达。
+                            .foregroundStyle(V6Tokens.ink2)
                     }
                     Text("\(count) 笔收入")
                         .font(.footnote.monospacedDigit())

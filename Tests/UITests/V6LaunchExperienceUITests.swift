@@ -66,6 +66,34 @@ final class V6LaunchExperienceUITests: XCTestCase {
         XCTAssertTrue(element("screen.home").waitForExistence(timeout: 30), "开始使用后未回到首页")
     }
 
+    private func shot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    /// 日常开屏（V6.1 D-7）：`--v61-splash` 强制展示并停留（DEBUG 采集
+    /// 钩子，生产 ≤0.9s 由单测锁定）→ 深/浅截图 → 点按跳过直达首页。
+    func testDailySplashSkipAndScreenshots() {
+        launch(extraArgs: ["--v61-splash"])
+        XCTAssertTrue(element("v61.launch.splash").waitForExistence(timeout: 30),
+                      "日常开屏未出现")
+        shot("v61-splash-light")
+        element("v61.launch.splash").tap()
+        XCTAssertTrue(element("screen.home").waitForExistence(timeout: 30),
+                      "点按跳过后未直达首页")
+
+        app.terminate()
+        launch(extraArgs: ["--v61-splash", "v391-force-dark"])
+        XCTAssertTrue(element("v61.launch.splash").waitForExistence(timeout: 30),
+                      "深色日常开屏未出现")
+        shot("v61-splash-dark")
+        element("v61.launch.splash").tap()
+        XCTAssertTrue(element("screen.home").waitForExistence(timeout: 30),
+                      "深色点按跳过后未直达首页")
+    }
+
     /// 设置重看：无强制参数启动（介绍被抑制）→ 我的 → 「产品介绍」行
     /// → 介绍以 sheet 出现 → 跳过关闭后回到我的页。
     func testSettingsReplayEntry() {

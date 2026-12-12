@@ -4,16 +4,10 @@ import XCTest
 /// 纯 SwiftUI 视图不做渲染比对,xcodebuild test 在同一工作区,#filePath 定位源文件)。
 ///
 /// 锁定三件事:
-/// 1. 金语言落地:V4.0 日历 dayCell 用定案金(goldToday #D4A017 / goldInk #1A1D21 / goldRing #B8860B，
-///    设计 01 §9 + 用户 V4 指令，取代 V3.9.2 的 heroGold/heroInk/V39Style.gold)；chips 金底、操作色金暂保持 V39 金，
-///    待日历页全量换金时再统一；
-///    已批规约变更（V5 Phase 3 第 3 批，2026-12-07）：金引用单源收编至 V5Tokens
-///    （转发 V400Tokens 同值），本文件断言字面量随之重钉，金值与断言强度不变；
-///    已批规约变更（V6 Phase 2 第 1 批，2026-12-10）：金引用与操作色令牌源再
-///    收编至 V6Tokens（值定义层，与 V400Tokens 定案金逐值一致，由
-///    V6TokensContractTests / V6Phase2TokenMigrationTests 锁定），断言字面量
-///    随之重钉，金值与断言强度不变；
-/// 2. 旧蓝绿 accent 退场:ScheduleView 内不得再出现 V38ScheduleStyle.accent;
+/// 1. 日历中性 + accent（V6.1 D-9，2026-12-12 最终裁决）：金体系删除，
+///    今日 = ink 实心圆 + canvas 数字、选中 = accent 环（周条唯一绿）、
+///    操作色 = ink；断言随裁决重钉，强度不变（逐项正/反向断言）；
+/// 2. 旧风格 accent 退场:ScheduleView 内不得再出现 V38ScheduleStyle.accent;
 /// 3. 业务链零改动:两段式勾选/标识符全部保持;
 ///    已批规约变更（V6 Phase 2 第 3 批，2026-12-10 用户裁决）:月历月视图
 ///    删除——锚点布局/ghost 沉降随月网格一并移除，日期选择改由周条承接，
@@ -34,22 +28,24 @@ final class V392ScheduleContractTests: XCTestCase {
         )
     }
 
-    func testGoldLanguageApplied() throws {
+    func testNeutralAccentLanguageApplied() throws {
         let schedule = try source("XiaoZhangGui/Features/Schedule/ScheduleView.swift")
-        XCTAssertTrue(schedule.contains("V6Tokens.goldToday"), "今日圆必须用 V4 定案金 #D4A017(深浅系统同色；经 V6Tokens 单源)")
-        XCTAssertTrue(schedule.contains("V6Tokens.goldInk"), "金底必须配深墨字 goldInk #1A1D21(白字对比不足)")
-        XCTAssertTrue(schedule.contains("V6Tokens.goldRing.opacity(0.14)"), "选中淡底为金")
-        XCTAssertTrue(schedule.contains("fill(V6Tokens.goldToday)"), "今日圆底为金")
-        // 操作色:今天按钮 + 新增待办 = 金(至少两处 gold 前景)。
-        let foregroundGolds = schedule.components(separatedBy: ".foregroundStyle(V6Tokens.calendarActionInk)").count - 1
-        XCTAssertGreaterThanOrEqual(foregroundGolds, 2, "「今天」与「+」操作色须为金")
+        XCTAssertTrue(schedule.contains("Circle().fill(V6Tokens.ink)"), "今日圆须为 ink 中性实心（D-9）")
+        XCTAssertTrue(schedule.contains("isToday ? V6Tokens.canvas"), "今日数字须 canvas 成对反白")
+        XCTAssertTrue(schedule.contains(".strokeBorder(V6Tokens.accent, lineWidth: 1.5)"),
+                      "选中环须为 accent（周条唯一绿）")
+        XCTAssertFalse(schedule.contains("goldToday"), "金体系已删除（D-9）")
+        XCTAssertFalse(schedule.contains("calendarActionInk"), "金操作色已删除（D-9）")
+        // 操作色:今天按钮 + 新增待办 = ink 中性(至少两处)。
+        let inkActions = schedule.components(separatedBy: ".foregroundStyle(V6Tokens.ink)").count - 1
+        XCTAssertGreaterThanOrEqual(inkActions, 2, "「今天」与「+」操作色须为 ink 中性")
     }
 
     func testLegacyAccentFullyRetired() throws {
         let schedule = try source("XiaoZhangGui/Features/Schedule/ScheduleView.swift")
         XCTAssertFalse(
             schedule.contains("V38ScheduleStyle.accent"),
-            "V3.8 深绿 accent 已被 V39 金语言整体替代,不得混用"
+            "V3.8 旧 accent 已被 V6Tokens 中性 + accent 替代,不得混用"
         )
     }
 
@@ -69,7 +65,7 @@ final class V392ScheduleContractTests: XCTestCase {
         XCTAssertTrue(schedule.contains("v6.schedule.day."))
         XCTAssertTrue(schedule.contains("V371AccessibilityID.todoAdd"))
         XCTAssertTrue(schedule.contains("V371AccessibilityID.scrollEndCalendar"))
-        // 状态色语义:收入 ink 点/待办 accent 点仍在（视觉整改 P1-5）(金只接管「今日/选中/操作」,不碰状态色)。
+        // 状态色语义:收入 ink 点/待办 accent 点仍在（状态语义色保留）。
         XCTAssertTrue(schedule.contains("ScheduleEventDot(color: V6Tokens.ink)"))
         XCTAssertTrue(schedule.contains("ScheduleEventDot(color: V6Tokens.accent)"))
         XCTAssertTrue(schedule.contains("ScheduleEventDot(color: V371.Colors.orange)"))
@@ -77,11 +73,11 @@ final class V392ScheduleContractTests: XCTestCase {
 
     func testTodayMarkerUsesFixedPairForContrast() throws {
         let schedule = try source("XiaoZhangGui/Features/Schedule/ScheduleView.swift")
-        // 今日数字必须用 goldInk(金底深墨),不得回退白字。
+        // 今日 ink 圆数字必须 canvas 成对反白（深浅均高对比），不得固定白字。
         XCTAssertFalse(
             schedule.contains("isToday ? Color.white"),
-            "金底白字对比不足(P0-2 教训),今日数字必须深墨"
+            "固定白字在浅色 ink 圆外不可读，今日数字必须 canvas 成对"
         )
-        XCTAssertTrue(schedule.contains("isToday ? V6Tokens.goldInk"))
+        XCTAssertTrue(schedule.contains("isToday ? V6Tokens.canvas"))
     }
 }

@@ -15,7 +15,7 @@ import UIKit
 ///    不再作产品品牌强调色（信息语义蓝仍走 V400Tokens.infoInk，不经本 Token）。
 /// 2. Atlas 的卫星地图天幕不落地；护照卡的天幕语义改为首页 / 报告顶部的藏青数据区。
 /// 3. Olive Hashmark 的橄榄黄绿 #B3C249 不采用（近荧光绿）；Editorial 强调改用 Atlas 青 #0E6B6B 系。
-/// 4. 日历金不在此重定义：沿用 V400Tokens.goldToday / goldRing / goldInk（既有定案，日历专属）。
+/// 4. 日历金已按 V6.1 D-9 删除并入中性 + accent，不再有独立金色体系。
 /// 5. 品牌绿不废止但退出 Quiet Atlas 语义层：旧页面迁移完成前，V400Tokens 继续供未迁移页面使用。
 enum QuietAtlasTokens {
     private static func adaptive(light: UIColor, dark: UIColor) -> Color {
@@ -33,23 +33,23 @@ enum QuietAtlasTokens {
     }
 
     // MARK: - 画布与表面（Native §2）
-    /// 暖白画布 #F6F6F4 / 深色 #0B0B0D。禁用纯白与系统冷灰 #F2F2F7 作画布。
-    static var canvas: Color { adaptive(light: hex(0xF6F6F4), dark: hex(0x0B0B0D)) }
-    /// 顶部雾气色，仅作画布顶部渐变，不填充组件。
-    static var mist: Color { adaptive(light: hex(0xDCE5EB), dark: hex(0x141A20)) }
+    /// V6.1 统一画布 #FAF9F6 / #0B0B0D。禁用纯白与系统冷灰 #F2F2F7 作画布。
+    static var canvas: Color { adaptive(light: hex(0xFAF9F6), dark: hex(0x0B0B0D)) }
+    /// 顶部雾气色（中性，V6.1 D-1），仅作画布顶部渐变，不填充组件。
+    static var mist: Color { adaptive(light: hex(0xEDEBE6), dark: hex(0x161618)) }
     /// 玻璃面板填充：白 72% / 深灰 60%，须配合材质模糊使用（见 QAPanel）。
     static var glass: Color {
-        adaptive(light: rgba(255, 255, 255, 0.72), dark: rgba(44, 44, 48, 0.60))
+        adaptive(light: rgba(255, 255, 255, 0.72), dark: rgba(28, 28, 31, 0.60))
     }
     /// 更透的玻璃（压在藏青数据区上的面板用）。
     static var glassClear: Color {
-        adaptive(light: rgba(255, 255, 255, 0.50), dark: rgba(44, 44, 48, 0.40))
+        adaptive(light: rgba(255, 255, 255, 0.50), dark: rgba(28, 28, 31, 0.40))
     }
     /// 凹陷填充：分段控件轨道、选中药丸、进度轨道、chip。
-    static var well: Color { adaptive(light: hex(0xECECE9), dark: hex(0x2A2A2E)) }
+    static var well: Color { adaptive(light: hex(0xF0EFE9), dark: hex(0x232326)) }
     /// Atlas 式内容 Sheet 纯色面（表单 / 列表整页容器用，与玻璃面板二选一，不混用）。
-    static var sheet: Color { adaptive(light: hex(0xFFFFFF), dark: hex(0x111114)) }
-    static var hairline: Color { adaptive(light: hex(0xDCDCD8), dark: hex(0x303034)) }
+    static var sheet: Color { adaptive(light: hex(0xFFFFFF), dark: hex(0x101012)) }
+    static var hairline: Color { adaptive(light: hex(0xE2E0D8), dark: hex(0x2E2E33)) }
 
     // MARK: - 文本（Native §2）
     static var ink: Color { adaptive(light: hex(0x111113), dark: hex(0xF5F5F7)) }
@@ -57,7 +57,7 @@ enum QuietAtlasTokens {
     static var ink3: Color { adaptive(light: hex(0xB4B4B9), dark: hex(0x4A4A50)) }
 
     // MARK: - 唯一强调色（V5 修正 1：品牌绿，色值与 V400Tokens.greenInk 同源）
-    /// 每屏预算 2–4 处（Native 的琥珀预算规则平移）：选中态、当前行、图表已行进段、当前点。
+    /// V6.1 预算：每屏最多一处主要强调、每组件最多一处。
     /// 禁正文、禁大数字、禁面板填充。
     static var accent: Color { adaptive(light: hex(0x146B52), dark: hex(0x2FBF71)) }
     /// 强调色浅洗（次级操作底）。

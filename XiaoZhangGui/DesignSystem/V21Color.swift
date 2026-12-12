@@ -46,12 +46,12 @@ enum V21 {
         LinearGradient(colors: [Color(hex: 0x2FBF71), Color(hex: 0x168B68)], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
-    static let background = Color.v21Dynamic(light: 0xF3F8F5, dark: 0x0B0F0D)
-    static let backgroundSecondary = Color.v21Dynamic(light: 0xEAF3EE, dark: 0x101614)
+    static let background = Color.v21Dynamic(light: 0xFAF9F6, dark: 0x0B0B0D) // V6.1 统一画布
+    static let backgroundSecondary = Color.v21Dynamic(light: 0xF0EFE9, dark: 0x232326)
 
-    static let surfacePrimary = Color.v21Dynamic(light: 0xFFFFFF, dark: 0x1C1C1E)
-    static let surfaceGlass = Color.v21Dynamic(light: 0xFFFFFF, dark: 0x1C1C1E)
-    static let surfaceElevated = Color.v21Dynamic(light: 0xFFFFFF, dark: 0x2C2C2E)
+    static let surfacePrimary = Color.v21Dynamic(light: 0xFFFFFF, dark: 0x17171A)
+    static let surfaceGlass = Color.v21Dynamic(light: 0xFFFFFF, dark: 0x17171A)
+    static let surfaceElevated = Color.v21Dynamic(light: 0xFFFFFF, dark: 0x1E1E21)
 
     static let textPrimary = Color.v21Dynamic(light: 0x1A1D21, dark: 0xF5F5F7)
     static let textSecondary = Color.v21Dynamic(light: 0x3A3F47, dark: 0xC7C7CC)

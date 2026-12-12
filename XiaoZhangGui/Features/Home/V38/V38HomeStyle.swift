@@ -8,14 +8,10 @@ import SwiftUI
 /// - Page 16pt，Section 24pt，Group radius 20pt，行高 ≥60pt，触点 ≥44pt
 /// - Hero 数字 SF Rounded 等宽，54pt；不引入第三方字体
 enum V38HomeStyle {
-    /// Revenue Hero 深墨绿卡片底色（Light/Dark 通用，对照视觉稿）。
-    static var heroBackground: Color {
-        Color(red: 0.11, green: 0.29, blue: 0.24)
-    }
-    /// Hero 卡片上的次级文字（白色 82% 透明度）。
-    static var heroSecondary: Color {
-        .white.opacity(0.82)
-    }
+    /// Hero 面中性（V6.1 D-4，与 V6Tokens.heroBackground 同值）。
+    static var heroBackground: Color { V6Tokens.heroBackground }
+    /// Hero 面上的次级文字（ink2）。
+    static var heroSecondary: Color { V6Tokens.ink2 }
     /// 经营绿（Accent）。
     /// V5 Phase 3 第 3 批合一（2026-12-07 已批）：原固定色 #388C6B
     /// （red 0.22 / green 0.55 / blue 0.42，不随深浅变化）退场，与待办侧统一
@@ -53,11 +49,7 @@ struct V38HomeSectionHeader: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            // Quiet Atlas：分节竖条改用唯一强调蓝；标题改用 QA 分节字阶（17 semibold）。
-            Capsule()
-                .fill(QuietAtlasTokens.accent)
-                .frame(width: 4, height: 16)
-                .accessibilityHidden(true)
+            // V6.1 B1：分节绿竖条删除（同 SectionHeader 口径，绿不作标题装饰）。
             Text(title)
                 .font(QuietAtlasTokens.sectionHead)
                 .foregroundStyle(.primary)

@@ -17,13 +17,7 @@ enum V400Tokens {
                 blue: CGFloat(v & 0xFF) / 255, alpha: 1)
     }
 
-    // MARK: - 日历金（定案，仅日历可用）
-    /// 今日圆 #D4A017。浅底上必须带 1pt goldRing 环；金上只用 goldInk 文字，禁白字压金。
-    static let goldToday = Color(hex: 0xD4A017)
-    /// 选中环 #B8860B。
-    static let goldRing = Color(hex: 0xB8860B)
-    /// 金上唯一合法文字色 #1A1D21。
-    static let goldInk = Color(hex: 0x1A1D21)
+    // 日历金体系已删除（V6.1 D-9 并入中性 + accent）。
 
     // MARK: - 品牌绿（分流使用，禁混用）
     /// 图表 / 选中 / 图形专用 #1FA971。禁大面积、禁正文、禁浅底按钮。
@@ -39,33 +33,32 @@ enum V400Tokens {
         adaptive(light: hex(0x1FA971).withAlphaComponent(0.10), dark: hex(0x1FA971).withAlphaComponent(0.14))
     }
 
-    /// 首页 Hero 来自 fusion-kit 双主题表；不是品牌绿铺底。
-    static var heroBackground: Color { adaptive(light: hex(0x10382A), dark: hex(0x12352B)) }
-    static var heroInk: Color { adaptive(light: hex(0xEAF3EE), dark: hex(0xCBE9DA)) }
+    /// Hero 面 V6.1 D-4 中性化（与 V6Tokens.heroBackground/heroInk 同值）：
+    /// 白 / #17171A 底 + ink 字，禁深绿铺底。
+    static var heroBackground: Color { adaptive(light: hex(0xFFFFFF), dark: hex(0x17171A)) }
+    static var heroInk: Color { adaptive(light: hex(0x111113), dark: hex(0xF5F5F7)) }
     static var infoInk: Color { adaptive(light: hex(0x0856B3), dark: hex(0x409CFF)) }
     static var warningInk: Color { adaptive(light: hex(0xB25000), dark: hex(0xFFB340)) }
-    /// 日历操作文字：规范 §9 的可读金，区别于今日圆填充。
-    static var calendarActionInk: Color { adaptive(light: hex(0x8A6400), dark: hex(0xD4A017)) }
-
     // MARK: - 页面与纸面
+    /// V6.1 统一画布：Light #FAF9F6 / Dark #0B0B0D（原绿调底退场）。
     static var pageBackground: Color {
-        adaptive(light: hex(0xF3F8F5), dark: hex(0x0B0F0D))
+        adaptive(light: hex(0xFAF9F6), dark: hex(0x0B0B0D))
     }
     /// A 质感表面（报表 / 确认卡局部）#FCFBF7。
     static let paper = Color(hex: 0xFCFBF7)
     /// 收据纸面来自设计提交 cde375c 的 fusion-kit.jsx 双主题表。
-    /// Dark #131815；固定 #8E8E93 次文本对比度约 5.51:1（旧 elevated 底约 4.27:1）。
+    /// Dark 中性 #141416（V6.1 D-1 去墨绿）。
     static var paperAdaptive: Color {
-        adaptive(light: hex(0xFCFBF7), dark: hex(0x131815))
+        adaptive(light: hex(0xFCFBF7), dark: hex(0x141416))
     }
     static var surface: Color {
-        adaptive(light: hex(0xFFFFFF), dark: hex(0x1C1C1E))
+        adaptive(light: hex(0xFFFFFF), dark: hex(0x17171A))
     }
     static var secondaryInk: Color { adaptive(light: hex(0x3A3F47), dark: hex(0xC7C7CC)) }
     static var tertiaryInk: Color { adaptive(light: hex(0x5F646E), dark: hex(0x8E8E93)) }
-    static var fill: Color { adaptive(light: hex(0xEAF3EE), dark: hex(0x101614)) }
+    static var fill: Color { adaptive(light: hex(0xF0EFE9), dark: hex(0x232326)) }
     static var surfaceElevated: Color {
-        adaptive(light: hex(0xFFFFFF), dark: hex(0x2C2C2E))
+        adaptive(light: hex(0xFFFFFF), dark: hex(0x1E1E21))
     }
 
     // MARK: - 气泡与语义

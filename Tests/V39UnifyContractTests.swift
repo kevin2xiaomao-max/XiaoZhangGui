@@ -4,7 +4,7 @@ import XCTest
 /// V3.9 PR-F：设计语言统一(全 App)契约测试。
 ///
 /// 统一手段:升级共享组件单点生效——v371Canvas(默认底色→V39 渐变,主题系统保留)、
-/// SectionHeader(金色签名竖条)、经营页 Hero(与首页同语言深空蓝卡)。
+/// SectionHeader、经营页 Hero（V6.1 B1 后：分节去绿条、头卡中性面）。
 final class V39UnifyContractTests: XCTestCase {
 
     private func source(_ path: String) throws -> String {
@@ -34,12 +34,15 @@ final class V39UnifyContractTests: XCTestCase {
         )
     }
 
-    // MARK: - SectionHeader 金色签名(全 App)
+    // MARK: - SectionHeader 中性（V6.1 V61-061：绿条删除，55 处单点生效）
 
-    func testSectionHeaderHasGoldTick() throws {
+    func testSectionHeaderHasNoGreenTick() throws {
         let primitives = try source("XiaoZhangGui/DesignSystem/V371/V371Primitives.swift")
-        XCTAssertTrue(primitives.contains(".fill(V400Tokens.brandGreen)"), "SectionHeader 使用 Fusion 品牌绿标记")
-        XCTAssertTrue(primitives.contains(".accessibilityHidden(true)"), "装饰竖条必须无障碍隐藏")
+        let headerStart2 = try XCTUnwrap(primitives.range(of: "struct SectionHeader")?.lowerBound)
+        let headerEnd2 = try XCTUnwrap(primitives.range(of: "// MARK: - WorkRow")?.lowerBound)
+        let headerBody = primitives[headerStart2..<headerEnd2]
+        XCTAssertFalse(headerBody.contains("brandGreen"), "SectionHeader 不得有绿竖条（绿不作标题装饰）")
+        XCTAssertFalse(headerBody.contains("Capsule()"), "SectionHeader 装饰竖条已删除")
         // combine 断言只钉 SectionHeader 本体：同文件内 Hero 卡 / WorkRow 按钮行的
         // combine 是有意的（按钮行合并为单一可点元素），全文件扫描会误伤。
         let headerStart = try XCTUnwrap(primitives.range(of: "struct SectionHeader")?.lowerBound)
@@ -48,11 +51,10 @@ final class V39UnifyContractTests: XCTestCase {
         XCTAssertFalse(header.contains("children: .combine)"), "SectionHeader 不得 combine(会吞 trailing 元素标识符)")
     }
 
-    func testHomeSectionHeaderMatchesGlobalTick() throws {
+    func testHomeSectionHeaderHasNoGreenTick() throws {
         let homeStyle = try source("XiaoZhangGui/Features/Home/V38/V38HomeStyle.swift")
-        // Quiet Atlas（2026-12-03 用户批准改版）：首页分节竖条改用 QA 唯一品牌绿，
-        // 不再与共享组件的品牌绿竖条同源（共享 SectionHeader 本体不在本轮改动范围）。
-        XCTAssertTrue(homeStyle.contains(".fill(QuietAtlasTokens.accent)"), "首页 SectionHeader 竖条使用 Quiet Atlas 品牌绿")
+        XCTAssertFalse(homeStyle.contains(".fill(QuietAtlasTokens.accent)"),
+                       "首页分节头绿竖条已删除（同 SectionHeader 口径）")
     }
 
     // MARK: - 经营页 Hero 同语言
@@ -64,7 +66,7 @@ final class V39UnifyContractTests: XCTestCase {
         // 已批规约变更（V5 Phase 3 第 4 批，2026-12-07）：经营页 Token 引用单源收编
         // 至 V5Tokens（转发 QA/V400 同值），以下断言字面量随之重钉，强度不变。
         // V6 Phase 2 批 2（2026-12-10）：再收编至 V6Tokens（逐值一致），字面量随之重钉。
-        XCTAssertTrue(perf.contains("V6Tokens.heroBackground"), "经营页头卡使用深墨绿（视觉整改 P0-1）")
+        XCTAssertTrue(perf.contains("V6Tokens.heroBackground"), "经营页头卡使用中性面（V6.1 D-4）")
         XCTAssertFalse(perf.contains("passportNavy"), "经营页不得残留藏青渐变")
         XCTAssertTrue(perf.contains("V6Tokens.Radius.passport"), "经营页头卡使用护照圆角（V6Tokens 单源）")
         XCTAssertFalse(perf.contains("V39Palette.heroGradient"), "V4 不保留旧全色渐变")

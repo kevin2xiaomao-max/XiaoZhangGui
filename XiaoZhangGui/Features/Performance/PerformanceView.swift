@@ -105,7 +105,7 @@ struct PerformanceView: View {
         }
         .scrollIndicators(.hidden)
         .accessibilityIdentifier(V371AccessibilityID.screenBusiness)
-        // V6 Phase 2 批 2：经营页画布迁移至 V6 画布（暖白/深黑墨绿）。
+        // V6 Phase 2 批 2：经营页画布迁移至 V6 画布（暖白/深黑中性）。
         .v6Canvas()
         .onAppear { RecurringEngine.generateDue(context: context) }
         // V3.8.1 P0-2：共享浮动 Tab 栏底部避让（safeAreaInset，非内容内 Spacer）。
@@ -236,7 +236,7 @@ struct PerformanceView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("本月营业额")
                 .font(V38PerformanceStyle.heroLabel)
-                .foregroundStyle(V6Tokens.heroInk.opacity(0.72))
+                .foregroundStyle(V6Tokens.ink2)
             Text(Fmt.money(header.month))
                 .font(V38PerformanceStyle.heroAmount)
                 .foregroundStyle(V6Tokens.heroInk)
@@ -251,10 +251,15 @@ struct PerformanceView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        // V6 视觉整改 P0-1：经营头卡深墨绿纯色（与首页/启动/小组件同源），禁蓝紫渐变。
+        // V6.1 D-4：经营头卡中性主体面 + hairline（结构/字阶不变，
+        // 与 Revenue Hero 中性大数字同语言；禁深绿铺底）。
         .background(
             V6Tokens.heroBackground,
             in: RoundedRectangle(cornerRadius: V6Tokens.Radius.passport, style: .continuous)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: V6Tokens.Radius.passport, style: .continuous)
+                .strokeBorder(V6Tokens.hairline, lineWidth: 1)
         )
         .accessibilityIdentifier("v38.performance.hero")
     }
@@ -263,7 +268,7 @@ struct PerformanceView: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("今日")
                 .font(V371.Typography.rowSubtitle)
-                .foregroundStyle(V6Tokens.heroInk.opacity(0.72))
+                .foregroundStyle(V6Tokens.ink2)
             Text(Fmt.money(header.today))
                 .font(V38PerformanceStyle.secondaryAmount)
                 .foregroundStyle(V6Tokens.heroInk)
@@ -292,7 +297,7 @@ struct PerformanceView: View {
 
     @ViewBuilder
     private func changeBadge(_ header: PerformanceHeaderAggregates) -> some View {
-        // V4 纸面徽标使用可读的语义绿/红，保留涨跌方向与口径。
+        // V6.1：金额变化中性色，方向由箭头 + 文字表达（禁红绿涨跌）。
         if let change = header.changePercent {
             HStack(spacing: 4) {
                 Image(systemName: change >= 0 ? "arrow.up.right" : "arrow.down.right")
@@ -300,18 +305,14 @@ struct PerformanceView: View {
                 Text("\(String(format: "%.1f", abs(change)))% 较昨日")
                     .font(V371.Typography.badge)
             }
-            .foregroundStyle(change >= 0 ? V6Tokens.brandGreen : V6Tokens.dangerText)
+            .foregroundStyle(V6Tokens.ink2)
             .padding(.horizontal, 9)
             .padding(.vertical, 5)
-            .background(
-                Capsule().fill(
-                    V6Tokens.heroInk.opacity(0.12)
-                )
-            )
+            .background(Capsule().fill(V6Tokens.well))
         } else {
             Text("暂无昨日对比")
                 .font(V371.Typography.badge)
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(V6Tokens.ink2)
         }
     }
 

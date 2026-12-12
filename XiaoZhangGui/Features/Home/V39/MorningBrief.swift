@@ -331,7 +331,7 @@ enum MorningBriefNotifier {
     }
 }
 
-// MARK: - 首页晨报卡(V39 玻璃数据卡语言)
+// MARK: - 首页晨报卡（V6.1 D-10：主内容面中性实色，玻璃仅瞬态层）
 
 struct MorningBriefCard: View {
     let brief: MorningBrief
@@ -340,7 +340,7 @@ struct MorningBriefCard: View {
 
     var body: some View {
         Button(action: onTap) {
-            V38HomeGlassSurface(radius: 18) {
+            V5GlassSurface(radius: 18, tier: .none, fill: V6Tokens.surface) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Image(systemName: "sun.horizon.fill")

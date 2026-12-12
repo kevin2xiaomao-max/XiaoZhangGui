@@ -78,7 +78,7 @@ final class V6Phase2Batch2TokenMigrationTests: XCTestCase {
                       "备忘正文衬线阅读轨须保留")
 
         XCTAssertTrue(memo.contains("V6Tokens.accent"), "备忘页 accent 须取自 V6Tokens")
-        XCTAssertTrue(perf.contains("V6Tokens.heroBackground"), "经营头卡深墨绿须取自 V6Tokens（视觉整改 P0-1）")
+        XCTAssertTrue(perf.contains("V6Tokens.heroBackground"), "经营头卡中性面须取自 V6Tokens（V6.1 D-4）")
     }
 
     // MARK: - 2. 风格层转发值不变

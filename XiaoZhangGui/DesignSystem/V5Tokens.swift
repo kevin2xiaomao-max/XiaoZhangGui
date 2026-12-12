@@ -11,17 +11,16 @@ import UIKit
 /// 单源映射表（左 = 本层语义名，右 = 现值出处；值以出处文件为准，本表不复写数值，
 /// 仅注明已核对的关键锚点）：
 /// - 画布/表面：`canvas` / `mist` / `sheet` / `well` / `hairline` / `glass` / `glassClear`
-///   → `QuietAtlasTokens` 同名属性。锚点核对：`canvas` 现值 Light #F6F6F4 / Dark #0B0B0D，
-///   与用户 Phase 3 裁决「画布基底 = QA 中性」逐值一致（2026-12-07 实查）。
+///   → `QuietAtlasTokens` 同名属性。锚点核对：`canvas` 现值 Light #FAF9F6 / Dark #0B0B0D，
+///   V6.1 统一为 Light #FAF9F6 / Dark #0B0B0D。
 /// - 文本：`ink` / `ink2` / `ink3` → `QuietAtlasTokens` 同名属性。
 /// - 品牌强调：`accent` / `accentWash` → `QuietAtlasTokens` 同名属性
 ///   （现值 = 品牌绿 Light #146B52 / Dark #2FBF71，Phase 2 修正 1 定案）。
 /// - 品牌绿分流：`greenInk`（绿字）/ `brandGreen`（图形专用）/ `primaryButton`（主按钮实心底）/
 ///   `greenTint`（大面积绿唯一合法形态）→ `V400Tokens` 同名属性，禁混用纪律随出处注释。
-/// - 深墨绿 Hero：`heroBackground` / `heroInk` → `V400Tokens` 同名属性。
+/// - Hero 面（V6.1 D-4 中性化）：`heroBackground` / `heroInk` → `V400Tokens` 同名属性。
 /// - 护照卡：`passport*` → `QuietAtlasTokens` 同名属性（藏青数据区 / 绯红风险 / 青配送）。
-/// - 日历金（仅日历可用）：`goldToday` / `goldRing` / `goldInk` / `calendarActionInk`
-///   → `V400Tokens` 同名属性；非日历页面禁止引用本组。
+/// - 日历金已按 V6.1 D-9 删除（并入中性 + accent），本层不再转发。
 /// - 信息/警示/危险语义：`infoInk` / `warningInk` → `V400Tokens`；`dangerText` → `V400Tokens`；
 ///   `errorInk` / `successInk` → `QuietAtlasTokens`。
 /// - 历史表面（未迁移页面仍在用，迁移批次逐页收敛，本层仅转发登记）：
@@ -66,7 +65,7 @@ enum V5Tokens {
     static var primaryButton: Color { V400Tokens.primaryButton }
     static var greenTint: Color { V400Tokens.greenTint }
 
-    // MARK: - 深墨绿 Hero（V400Tokens）
+    // MARK: - Hero 面中性（V400Tokens，D-4）
     static var heroBackground: Color { V400Tokens.heroBackground }
     static var heroInk: Color { V400Tokens.heroInk }
 
@@ -81,12 +80,6 @@ enum V5Tokens {
     static var passportInk2: Color { QuietAtlasTokens.passportInk2 }
     static var passportInk3: Color { QuietAtlasTokens.passportInk3 }
     static var passportHairline: Color { QuietAtlasTokens.passportHairline }
-
-    // MARK: - 日历金（V400Tokens，仅日历可用）
-    static var goldToday: Color { V400Tokens.goldToday }
-    static var goldRing: Color { V400Tokens.goldRing }
-    static var goldInk: Color { V400Tokens.goldInk }
-    static var calendarActionInk: Color { V400Tokens.calendarActionInk }
 
     // MARK: - 信息 / 警示 / 危险语义
     static var infoInk: Color { V400Tokens.infoInk }

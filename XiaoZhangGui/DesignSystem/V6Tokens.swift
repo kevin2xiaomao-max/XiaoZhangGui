@@ -15,13 +15,14 @@ import UIKit
 /// - 画布：按 V6 计划第五节口径——Light 暖白 #FAF9F6（取代 QA 的 #F6F6F4，
 ///   向暖白方向微移一档）；Dark #0B0B0D（与 V5 画布深色同值，计划口径
 ///   「#0B0B0D 量级」）。
-/// - 层级面：Light 浅灰取暖灰阶（well #F0EFE9 / hairline #E2E0D8，相对 QA
-///   冷灰 #ECECE9 / #DCDCD8 同档位暖化）；Dark 按计划「深墨绿」定调，
-///   层级面整体改走墨绿阶（sheet #10140F / surface #151A14 /
-///   surfaceElevated #1B211A / well #1E251D / hairline #2C362B），
-///   取代 QA 的中性深灰阶；mist 深色同理改墨绿雾 #131A13。
-/// - 文本 ink 阶、护照卡、日历金、语义色、圆角、间距、阴影/顶光边、字体轨：
-///   逐值平移 QuietAtlasTokens / V400Tokens 现值（V6 计划未裁决变更，不动）。
+/// - 层级面：Light 浅灰取暖灰阶（well #F0EFE9 / hairline #E2E0D8）；
+///   V6.1 B1（D-1 全产品深色面中性化，2026-12-12 最终裁决）Dark 层级面
+///   由墨绿阶改中性深灰阶（sheet #101012 / surface #17171A /
+///   surfaceElevated #1E1E21 / well #232326 / hairline #2E2E33 /
+///   mist #161618），亮度档位与原墨绿阶同级、仅去绿相。
+/// - 文本 ink 阶、语义色、圆角、间距、阴影/顶光边、字体轨：
+///   逐值平移 QuietAtlasTokens / V400Tokens 现值。日历金体系已按 D-9
+///   删除（并入中性 + accent）；护照卡色保留定义供存量引用，B3+ 收编。
 /// - 动效：弹簧参数表继续用 `V5Motion`（六档定版值，本批不另立弹簧表）；
 ///   本层只承载时长令牌（quick 0.2 = QA motionQuick、fade 0.18 =
 ///   V5Motion.fade、reduceMotionFade 0.1 = V5Motion 的 RM 淡变时长，逐值平移）。
@@ -46,31 +47,31 @@ enum V6Tokens {
         UIColor(red: r / 255, green: g / 255, blue: b / 255, alpha: a)
     }
 
-    // MARK: - 画布与表面（V6：Light 暖白浅灰 / Dark 深黑墨绿）
+    // MARK: - 画布与表面（V6.1：Light 暖白浅灰 / Dark 深黑中性，D-1）
     /// 暖白画布 #FAF9F6 / 深黑 #0B0B0D。禁用纯白与系统冷灰 #F2F2F7 作画布（沿 QA 纪律）。
     static var canvas: Color { adaptive(light: hex(0xFAF9F6), dark: hex(0x0B0B0D)) }
     /// 顶部雾气色，仅作画布顶部渐变，不填充组件（沿 QA 纪律）。
-    static var mist: Color { adaptive(light: hex(0xECEEE8), dark: hex(0x131A13)) }
-    /// 内容 Sheet 纯色面（表单 / 列表整页容器用）：白 / 深墨绿 #10140F。
-    static var sheet: Color { adaptive(light: hex(0xFFFFFF), dark: hex(0x10140F)) }
-    /// 一般表面：白 / 深墨绿 #151A14。
-    static var surface: Color { adaptive(light: hex(0xFFFFFF), dark: hex(0x151A14)) }
-    /// 抬升表面：白 / 深墨绿 #1B211A。
-    static var surfaceElevated: Color { adaptive(light: hex(0xFFFFFF), dark: hex(0x1B211A)) }
-    /// 凹陷填充：分段控件轨道、选中药丸、进度轨道、chip。暖灰 #F0EFE9 / 墨绿 #1E251D。
-    static var well: Color { adaptive(light: hex(0xF0EFE9), dark: hex(0x1E251D)) }
-    static var hairline: Color { adaptive(light: hex(0xE2E0D8), dark: hex(0x2C362B)) }
-    /// 玻璃面板填充：白 72% / 墨绿灰 60%，须配合材质模糊使用。
+    static var mist: Color { adaptive(light: hex(0xEDEBE6), dark: hex(0x161618)) }
+    /// 内容 Sheet 纯色面（表单 / 列表整页容器用）：白 / 中性 #101012。
+    static var sheet: Color { adaptive(light: hex(0xFFFFFF), dark: hex(0x101012)) }
+    /// 一般表面：白 / 中性 #17171A。
+    static var surface: Color { adaptive(light: hex(0xFFFFFF), dark: hex(0x17171A)) }
+    /// 抬升表面：白 / 中性 #1E1E21。
+    static var surfaceElevated: Color { adaptive(light: hex(0xFFFFFF), dark: hex(0x1E1E21)) }
+    /// 凹陷填充：分段控件轨道、选中药丸、进度轨道、chip。暖灰 #F0EFE9 / 中性 #232326。
+    static var well: Color { adaptive(light: hex(0xF0EFE9), dark: hex(0x232326)) }
+    static var hairline: Color { adaptive(light: hex(0xE2E0D8), dark: hex(0x2E2E33)) }
+    /// 玻璃面板填充：白 72% / 中性深灰 60%，仅瞬态层（D-10），须配合材质模糊使用。
     static var glass: Color {
-        adaptive(light: rgba(255, 255, 255, 0.72), dark: rgba(22, 28, 22, 0.60))
+        adaptive(light: rgba(255, 255, 255, 0.72), dark: rgba(28, 28, 31, 0.60))
     }
-    /// 更透的玻璃（压在深色数据区上的面板用）。
+    /// 更透的玻璃（仅瞬态层压在深色区上时用，D-10）。
     static var glassClear: Color {
-        adaptive(light: rgba(255, 255, 255, 0.50), dark: rgba(22, 28, 22, 0.40))
+        adaptive(light: rgba(255, 255, 255, 0.50), dark: rgba(28, 28, 31, 0.40))
     }
-    /// A 质感纸面（报表 / 确认卡局部）：#FCFBF7 / #131815（平移 V400Tokens.paperAdaptive）。
+    /// A 质感纸面（报表 / 确认卡局部）：#FCFBF7 / 中性 #141416。
     static var paperAdaptive: Color {
-        adaptive(light: hex(0xFCFBF7), dark: hex(0x131815))
+        adaptive(light: hex(0xFCFBF7), dark: hex(0x141416))
     }
 
     // MARK: - 文本（逐值平移 QuietAtlasTokens）
@@ -81,8 +82,8 @@ enum V6Tokens {
     static var tertiaryInk: Color { adaptive(light: hex(0x5F646E), dark: hex(0x8E8E93)) }
 
     // MARK: - 品牌强调（品牌绿单源，与 V5 定案逐值一致）
-    /// 每屏预算 2–4 处（沿 QA 纪律）：选中态、当前行、图表已行进段、当前点。
-    /// 禁正文、禁大数字、禁面板填充。
+    /// V6.1 预算：每屏最多一处主要绿强调、每组件最多一处（选中态/当前点/
+    /// 主操作之一）。禁正文、禁大数字、禁面板填充、禁普通标题装饰。
     static var accent: Color { adaptive(light: hex(0x146B52), dark: hex(0x2FBF71)) }
     /// 强调色浅洗（次级操作底）：accent 10%（Light）/ 16%（Dark），平移 QA accentWash。
     static var accentWash: Color {
@@ -93,8 +94,12 @@ enum V6Tokens {
     // MARK: - 品牌绿分流（逐值平移 V400Tokens，禁混用纪律随出处）
     /// 绿色文本，与 accent 同值同源（Light #146B52 / Dark #2FBF71）。
     static var greenInk: Color { adaptive(light: hex(0x146B52), dark: hex(0x2FBF71)) }
-    /// 图表 / 选中 / 图形专用 #1FA971。禁大面积、禁正文、禁浅底按钮。
+    /// 图表图形专用 #1FA971。V6.1：退出普通文字与小组件/LA 主体；
+    /// 禁大面积、禁正文、禁浅底按钮，存量引用 B3+ 逐页收编至 accent/中性。
     static let brandGreen = Color(hex: 0x1FA971)
+    /// 恒深色面（锁屏 LA/灵动岛）上的 accent 固定值 = Dark accent #2FBF71，
+    /// 不随系统深浅漂移（浅色 accent #146B52 压黑底对比不足）。
+    static let accentOnDark = Color(hex: 0x2FBF71)
     /// 主按钮实心底 #146B52（白字 6.45:1），Light/Dark 同值。
     static let primaryButton = Color(hex: 0x146B52)
     /// 大面积绿唯一合法形态：brandGreen 10%（Light）/ 14%（Dark）底。
@@ -103,9 +108,12 @@ enum V6Tokens {
                  dark: hex(0x1FA971).withAlphaComponent(0.14))
     }
 
-    // MARK: - 深墨绿 Hero（逐值平移 V400Tokens）
-    static var heroBackground: Color { adaptive(light: hex(0x10382A), dark: hex(0x12352B)) }
-    static var heroInk: Color { adaptive(light: hex(0xEAF3EE), dark: hex(0xCBE9DA)) }
+    // MARK: - Hero 面（V6.1 D-4 中性化：经营头卡与 heroBackground 中性，
+    // 不破坏 Revenue Hero 结构；底/字成对自适应，禁再压深绿底）
+    /// 中性主体面：白 / #17171A（与 surface 同值，语义独立保留）。
+    static var heroBackground: Color { adaptive(light: hex(0xFFFFFF), dark: hex(0x17171A)) }
+    /// Hero 面上的主文字：ink 同值（#111113 / #F5F5F7）。
+    static var heroInk: Color { adaptive(light: hex(0x111113), dark: hex(0xF5F5F7)) }
 
     // MARK: - 护照卡渐变（逐值平移 QuietAtlasTokens，深浅两模不变色）
     /// 主数据卡：今日营业额 / 经营报告头卡。
@@ -123,15 +131,8 @@ enum V6Tokens {
     static let passportInk3 = Color.white.opacity(0.50)
     static let passportHairline = Color.white.opacity(0.22)
 
-    // MARK: - 日历金（逐值平移 V400Tokens，仅日历可用）
-    /// 今日圆 #D4A017。浅底上必须带 1pt goldRing 环；金上只用 goldInk 文字，禁白字压金。
-    static let goldToday = Color(hex: 0xD4A017)
-    /// 选中环 #B8860B。
-    static let goldRing = Color(hex: 0xB8860B)
-    /// 金上唯一合法文字色 #1A1D21。
-    static let goldInk = Color(hex: 0x1A1D21)
-    /// 日历操作文字：可读金，区别于今日圆填充。
-    static var calendarActionInk: Color { adaptive(light: hex(0x8A6400), dark: hex(0xD4A017)) }
+    // 日历金体系已删除（V6.1 D-9：并入中性 + accent，不留独立金色体系；
+    // 今日 = ink 实心、选中 = accent 环、操作 = ink，见 ScheduleView）。
 
     // MARK: - 语义（逐值平移 QuietAtlasTokens / V400Tokens）
     /// 优先文字与字重，颜色只作小字 / 小字形（沿 QA 纪律）。
