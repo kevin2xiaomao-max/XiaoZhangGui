@@ -97,7 +97,7 @@ final class V6TokensContractTests: XCTestCase {
                        "Dark mist = 中性雾 #161618")
     }
 
-    /// Dark 层级面必须是中性灰阶（D-1）：三通道差 ≤ 0x03，无绿相。
+    /// Dark 层级面必须是中性灰阶（D-1）：三通道差 ≤3 步（3.5/255 容浮点边界），无绿相。
     func testDarkSurfacesAreNeutralNotInkGreen() {
         let darkSurfaces: [(String, Color)] = [
             ("sheet", V6Tokens.sheet),
@@ -110,8 +110,8 @@ final class V6TokensContractTests: XCTestCase {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
             XCTAssertTrue(resolvedColor.getRed(&r, green: &g, blue: &b, alpha: &a),
                           "\(name) 应可解析为 RGB")
-            XCTAssertLessThanOrEqual(abs(g - r), 3 / 255, "Dark \(name) 中性（G≈R）")
-            XCTAssertLessThanOrEqual(abs(g - b), 3 / 255, "Dark \(name) 中性（G≈B）")
+            XCTAssertLessThanOrEqual(abs(g - r), 3.5 / 255, "Dark \(name) 中性（G≈R）")
+            XCTAssertLessThanOrEqual(abs(g - b), 3.5 / 255, "Dark \(name) 中性（G≈B）")
         }
     }
 
